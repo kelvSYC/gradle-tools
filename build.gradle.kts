@@ -139,6 +139,15 @@ listOf("checkKotlinAbi", "updateKotlinAbi").forEach { abiTask ->
     }
 }
 
+// The dependency license check of every component (licensee, from the shared conventions' com.kelvsyc.licenseCheck
+// switch): the check itself and the check that each core's own license exceptions are still used.
+tasks.register("checkLicense") {
+    components.forEach {
+        dependsOn(gradle.includedBuild(it).task(":licensee"))
+        dependsOn(gradle.includedBuild(it).task(":checkLicenseExceptions"))
+    }
+}
+
 tasks.register("test") {
     dependsOn(gradle.includedBuild("aggregation").task(":testing:testAggregateTestReport"))
     dependsOn(gradle.includedBuild("aggregation").task(":compat:test"))
@@ -162,6 +171,8 @@ tasks.register("check") {
     checkComponents.forEach {
         dependsOn(gradle.includedBuild(it).task(":verifyGradleLinkage"))
         dependsOn(gradle.includedBuild(it).task(":checkKotlinAbi"))
+        dependsOn(gradle.includedBuild(it).task(":licensee"))
+        dependsOn(gradle.includedBuild(it).task(":checkLicenseExceptions"))
         dependsOn(gradle.includedBuild(it).task(":verifyPomDependencyVersions"))
     }
 }

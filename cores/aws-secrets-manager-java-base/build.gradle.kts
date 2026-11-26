@@ -24,3 +24,12 @@ dependencies {
 
     testImplementation(libs.mockk)
 }
+
+licensee {
+    allowDependency("com.github.spotbugs", "spotbugs-annotations", "4.9.8") {
+        because(
+            "LGPL-2.1, verified by hand: an unbundled, unmodified transitive dependency of the AWS Secrets Manager " +
+                "caching client; allowed for this artifact and version only",
+        )
+    }
+}
