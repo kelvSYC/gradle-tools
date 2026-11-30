@@ -1,0 +1,27 @@
+name: Release label
+
+# Fails a pull request whose release:* labels are below what its own public-API change requires (the shared
+# release-label action of gradle-build-conventions; see AGENTS.md, Releasing).
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  release-label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check release label
+        uses: kelvSYC/gradle-build-conventions/.github/actions/release-label@9738d5f03eb0b2cdedae949dbbb82991e7e5b875 # v0.10.0
+        with:
+          base-sha: ${{ github.event.pull_request.base.sha }}
+          head-sha: ${{ github.event.pull_request.head.sha }}
+          labels: ${{ toJSON(github.event.pull_request.labels.*.name) }}

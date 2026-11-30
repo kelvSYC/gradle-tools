@@ -34,10 +34,12 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
           # Actions whose bumps may auto-merge: whole owners (actions/*, github/*, dependabot/*), gradle/actions with
-          # its subpaths (gradle/actions/setup-gradle), and anthropics/claude-code-action.
+          # its subpaths (gradle/actions/setup-gradle), anthropics/claude-code-action, and gradle-build-conventions'
+          # shared release actions (.github/actions/*, gated by that repository's required checks).
           is_allowed() {
             case "$1" in
               actions/* | github/* | dependabot/* | gradle/actions | gradle/actions/* | anthropics/claude-code-action) return 0 ;;
+              kelvSYC/gradle-build-conventions | kelvSYC/gradle-build-conventions/*) return 0 ;;
               *) return 1 ;;
             esac
           }

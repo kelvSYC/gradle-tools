@@ -37,8 +37,12 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     # Dependabot holds back releases younger than a few days by default, and drops versions with no release date.
+    # gradle-build-conventions' shared actions are ours (gated by its own CI) and tagged without GitHub Releases, so
+    # they come at once.
     cooldown:
       default-days: 3
+      exclude:
+        - "kelvSYC/gradle-build-conventions*"
     schedule:
       interval: daily
       time: "15:00"
