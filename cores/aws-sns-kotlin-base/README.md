@@ -79,13 +79,13 @@ tasks.register<PublishBatch>("notify") {
     service.set(sns)
     topicArn.set("arn:aws:sns:us-east-1:111122223333:my-topic")
 
-    registerEntry("module-a") { entry ->
-        entry.message.set("Module A built")
+    registerEntry("module-a") {
+        message.set("Module A built")
     }
-    registerEntry("module-b") { entry ->
-        entry.message.set("Module B built")
-        entry.subject.set("Build update")
-        entry.attributes.put("Severity", MessageAttributeValue {
+    registerEntry("module-b") {
+        message.set("Module B built")
+        subject.set("Build update")
+        attributes.put("Severity", MessageAttributeValue {
             dataType = "String"
             stringValue = "info"
         })

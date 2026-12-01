@@ -28,14 +28,15 @@ val sts = gradle.sharedServices.registerIfAbsent("sts", StsClientBuildService::c
 }
 ```
 
-Leave `region` unset to fall back to `DefaultAwsRegionProviderChain`. Leave `credentials` unset to fall back to
-`AnonymousCredentialsProvider`.
+Leave `regionId` unset to fall back to `DefaultAwsRegionProviderChain`. Leave `credentialSource` unset (call no
+credentials extension) to fall back to `AnonymousCredentialsProvider`.
 
 > [!NOTE]
-> For assume-role use cases, configure the AWS SDK's `StsAssumeRoleCredentialsProvider` and use it as the
-> `credentials` of the *target* client (e.g. an `S3ClientInfo`) rather than going through this plugin. Exposing
-> raw temporary credentials via a `ValueSource` is not supported, since `ValueSource` results may be cached or
-> logged.
+> Build service parameters hold only configuration-cache-serializable values, so an SDK credentials provider such
+> as `StsAssumeRoleCredentialsProvider` cannot be set on a client build service. For assume-role use cases, point
+> the *target* client's build service at a named profile that declares `role_arn` (`profileCredentials("...")`),
+> or use `AbstractAssumeRoleWorkAction` below. Exposing raw temporary credentials via a `ValueSource` is not
+> supported, since `ValueSource` results may be cached or logged.
 
 ## Value Sources
 
@@ -103,12 +104,11 @@ workerExecutor.noIsolation().submit(MyKmsAction::class) {
 }
 ```
 
-> **When to use this vs `StsAssumeRoleCredentialsProvider`:** If you only need to configure the
-> assumed-role credentials on an existing `BuildService`-backed client, use
-> `StsAssumeRoleCredentialsProvider` on that client's `AwsBuildServiceParams` directly —
-> no `AbstractAssumeRoleWorkAction` is needed. Use this WorkAction when you need the raw
-> temporary credentials at task execution time, for example to create a client dynamically or
-> to pass credentials to a non-AWS API.
+> **When to use this vs a profile:** If you only need a `BuildService`-backed client to run under
+> the assumed role, configure that client's `AwsBuildServiceParams` with `profileCredentials(...)`
+> for a profile that declares `role_arn` — no `AbstractAssumeRoleWorkAction` is needed. Use this
+> WorkAction when you need the raw temporary credentials at task execution time, for example to
+> create a client dynamically or to pass credentials to a non-AWS API.
 
 STS credentials self-expire at the end of the `duration` and have no explicit revocation API. The
 credential must not escape `doExecute`: storing it in a WorkParameters property (even `@get:Internal`),

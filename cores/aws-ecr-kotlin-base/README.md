@@ -62,7 +62,7 @@ for `docker login`. The first entry of the response's `authorizationData` list i
 
 ECR tokens are valid for up to 12 hours. The threat model of the pre-generation pattern is equivalent to the CI environment variable attack surface — no new exposure.
 
-**Task-execution use cases** (e.g. running `docker login` as a build step): use the `EcrClientBuildService` client directly inside a `WorkAction.execute()` body instead. To target a non-default registry, use the SDK directly.
+**Task-execution use cases** (e.g. running `docker login` as a build step): use the `AbstractGetAuthorizationToken` task or call the `EcrClientBuildService` client directly inside a `DefaultTask` `@TaskAction`. To target a non-default registry, use the SDK directly.
 
 ### `DescribeRepositoriesValueSource`
 

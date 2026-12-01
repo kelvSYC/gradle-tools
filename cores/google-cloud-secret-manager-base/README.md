@@ -22,7 +22,7 @@ Register the build service from a plugin or `build.gradle.kts`:
 val sm = gradle.sharedServices.registerIfAbsent("sm", SecretManagerServiceClientBuildService::class) {
     parameters {
         applicationDefault()
-        // serviceAccount(layout.projectDirectory.file("service-account.json"))
+        // serviceAccount(providers.provider { layout.projectDirectory.file("service-account.json") })
         // noCredentials()
     }
 }

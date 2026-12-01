@@ -37,8 +37,8 @@ val snsAsync = gradle.sharedServices.registerIfAbsent("sns-async", SnsAsyncClien
 }
 ```
 
-Leave `region` unset to fall back to `DefaultAwsRegionProviderChain`. Leave `credentials` unset to fall back to
-`AnonymousCredentialsProvider`.
+Leave `regionId` unset to fall back to `DefaultAwsRegionProviderChain`. Leave `credentialSource` unset (call no
+credentials extension) to fall back to `AnonymousCredentialsProvider`.
 
 ## WorkAction: `PublishAction`
 

@@ -35,8 +35,8 @@ val blobService = gradle.sharedServices.registerIfAbsent("blob-service", BlobSer
         defaultCredential()
         // managedIdentity()
         // clientSecret(tenantId, clientId, clientSecret)
-        // sasToken("sv=...")
-        // sharedKey("myaccount", accountKey)
+        // sasToken()               // SAS token read from AZURE_STORAGE_SAS_TOKEN at execution time
+        // sharedKey("myaccount")   // account key read from AZURE_STORAGE_ACCOUNT_KEY at execution time
     }
 }
 ```
@@ -86,7 +86,7 @@ Use `outputFiles` to wire outputs to downstream task inputs:
 ```kotlin
 someTask.configure {
     inputFile.set(tasks.named<BatchDownloadFromAzureBlobStorage>("downloadBlobs").flatMap {
-        it.outputFiles.getting("config").map { it.asFile }
+        it.outputFiles.map { files -> files.getValue("config") }
     })
 }
 ```

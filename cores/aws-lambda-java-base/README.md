@@ -35,8 +35,8 @@ val lambdaAsync = gradle.sharedServices.registerIfAbsent("lambdaAsync", LambdaAs
 }
 ```
 
-Both parameters are optional. Leave `region` unset to fall back to the SDK's `DefaultAwsRegionProviderChain`,
-and leave `credentials` unset to fall back to anonymous credentials.
+Both parameters are optional. Leave `regionId` unset to fall back to the SDK's `DefaultAwsRegionProviderChain`,
+and leave `credentialSource` unset to fall back to anonymous credentials.
 
 ## Value Sources
 
@@ -98,6 +98,21 @@ workerExecutor.noIsolation().submit(UpdateFunctionCodeAction::class) {
 }
 ```
 
+## Tasks
+
+### `UpdateFunctionCodeTask`
+
+Updates the deployment package (zip file) for a single Lambda function, using `LambdaClientBuildService`:
+
+```kotlin
+tasks.register<UpdateFunctionCodeTask>("updateFn") {
+    service.set(lambda)
+    functionName.set("my-fn")
+    zipFile.set(layout.buildDirectory.file("dist/my-fn.zip"))
+    publish.set(true)   // optional; defaults to false
+}
+```
+
 ## Tasks: Batch Code Update
 
 Updates the deployment package for multiple Lambda functions. Coordinates and content are specified
@@ -117,14 +132,14 @@ For BYO-client usage (without auto-registered build services), extend `AbstractS
 val updateAll = tasks.register<BatchUpdateFunctionCode>("updateAll") {
     service.set(lambda)
     registerArtifact("api") {
-        it.functionName.set("my-api-fn")
-        it.zipFile.set(layout.buildDirectory.file("dist/api.zip"))
-        it.publish.set(true)
+        functionName.set("my-api-fn")
+        zipFile.set(layout.buildDirectory.file("dist/api.zip"))
+        publish.set(true)
     }
     registerArtifact("worker") {
-        it.functionName.set("my-worker-fn")
-        it.zipFile.set(layout.buildDirectory.file("dist/worker.zip"))
-        it.publish.set(true)
+        functionName.set("my-worker-fn")
+        zipFile.set(layout.buildDirectory.file("dist/worker.zip"))
+        publish.set(true)
     }
     // waitForActive.set(false)  // opt out of post-update Active state wait
     versionArnsFile.set(layout.buildDirectory.file("lambda/version-arns.json"))

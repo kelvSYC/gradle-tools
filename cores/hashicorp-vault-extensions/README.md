@@ -6,7 +6,7 @@ Kotlin extension library for HashiCorp Vault integrations in Gradle build servic
 
 ```kotlin
 dependencies {
-    implementation("com.kelvsyc.gradle:hashicorp-vault-extensions:1.0.0")
+    implementation("com.kelvsyc.gradle:hashicorp-vault-extensions")
 }
 ```
 
@@ -79,25 +79,43 @@ abstract class FetchDatabaseCredentialsAction : WorkAction<FetchDatabaseCredenti
 }
 ```
 
-Register and use this action inside a task:
+Submit this action from a task that injects `WorkerExecutor`:
 
 ```kotlin
-tasks.register<JavaExec>("fetchDbCreds") {
-    val vault = gradle.sharedServices.registerIfAbsent("vault", MyVaultBuildService::class) {
-        parameters {
-            endpoint.set("https://vault.example.com:8200")
-            tokenAuth()
-        }
-    }
+abstract class FetchDbCreds @Inject constructor(
+    private val workerExecutor: WorkerExecutor,
+) : DefaultTask() {
+    @get:Internal
+    abstract val vault: Property<MyVaultBuildService>
 
-    val workQueue = workerExecutor.classLoaderIsolation()
-    doLast {
-        workQueue.submit(FetchDatabaseCredentialsAction::class) {
-            vault.set(vault)
-            role.set("my-db-role")
-            outputFile.set(layout.buildDirectory.file("secrets/db.env"))
+    @get:Input
+    abstract val role: Property<String>
+
+    @get:OutputFile
+    abstract val outputFile: RegularFileProperty
+
+    @TaskAction
+    fun fetch() {
+        workerExecutor.noIsolation().submit(FetchDatabaseCredentialsAction::class) {
+            vault.set(this@FetchDbCreds.vault)
+            role.set(this@FetchDbCreds.role)
+            outputFile.set(this@FetchDbCreds.outputFile)
         }
     }
+}
+
+val vaultService = gradle.sharedServices.registerIfAbsent("vault", MyVaultBuildService::class) {
+    parameters {
+        endpoint.set("https://vault.example.com:8200")
+        tokenAuth()
+    }
+}
+
+tasks.register<FetchDbCreds>("fetchDbCreds") {
+    vault.set(vaultService)
+    usesService(vaultService)
+    role.set("my-db-role")
+    outputFile.set(layout.buildDirectory.file("secrets/db.env"))
 }
 ```
 

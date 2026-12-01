@@ -4,9 +4,10 @@ A Gradle library providing config-cache-safe build service infrastructure for Az
 
 ## Dependency
 
-This library is a transitive dependency of the Azure Base plugins (`azure-blob-storage-base`,
-`azure-key-vault-base`). Direct use is only needed when building plugins that define new Azure
-client build services.
+This library is a transitive dependency of the Azure base libraries (`azure-app-configuration-base`,
+`azure-blob-storage-base`, `azure-container-apps-base`, `azure-container-registry-base`,
+`azure-functions-base`, `azure-key-vault-base`, `azure-service-bus-base`). Direct use is only needed
+when defining new Azure client build services.
 
 ```kotlin
 dependencies {
@@ -17,8 +18,9 @@ dependencies {
 ## `AzureBuildServiceParams`
 
 Config-cache-safe `BuildServiceParameters` interface for Azure SDK client build services. All
-fields are serializable primitives (Strings, enums); use the extension functions below to configure
-them rather than setting fields directly.
+fields are serializable (Strings, enums, `CredentialReference`); secrets are `CredentialReference`
+`*Ref` properties resolved at execution time, so they never enter the configuration cache. Use the
+extension functions below to configure them rather than setting fields directly.
 
 The service-specific endpoint (Storage account URL, Key Vault URL, etc.) is **not** part of this
 interface — each service extends `AzureBuildServiceParams` with its own endpoint property because
@@ -29,10 +31,10 @@ the endpoint shape differs per service.
 | `credentialSource` | `Property<AzureCredentialSource>` | Which credential to construct. Leave unset to skip credential configuration. |
 | `tenantId` | `Property<String>` | Azure AD tenant ID. Used by `CLIENT_SECRET`. |
 | `clientId` | `Property<String>` | Azure AD application/client ID. Used by `CLIENT_SECRET` and (optionally) `MANAGED_IDENTITY`. |
-| `clientSecret` | `Property<String>` | Azure AD client secret. Used by `CLIENT_SECRET`. |
-| `sasToken` | `Property<String>` | SAS token (no leading `?`). Used by `SAS_TOKEN`. |
+| `clientSecretRef` | `Property<CredentialReference>` | Where to find the Azure AD client secret. Used by `CLIENT_SECRET`. |
+| `sasTokenRef` | `Property<CredentialReference>` | Where to find the SAS token (no leading `?`). Used by `SAS_TOKEN`. |
 | `accountName` | `Property<String>` | Azure Storage account name. Used by `STORAGE_ACCOUNT_KEY`. |
-| `accountKey` | `Property<String>` | Azure Storage account key. Used by `STORAGE_ACCOUNT_KEY`. |
+| `accountKeyRef` | `Property<CredentialReference>` | Where to find the Azure Storage account key. Used by `STORAGE_ACCOUNT_KEY`. |
 
 ### Extension functions
 
@@ -45,9 +47,9 @@ gradle.sharedServices.registerIfAbsent("blob", BlobServiceClientBuildService::cl
         defaultCredential()                                                      // DefaultAzureCredential
         // managedIdentity()                                                     // System-assigned MI
         // managedIdentity("00000000-0000-0000-0000-000000000000")               // User-assigned MI
-        // clientSecret(tenantId, clientId, clientSecret)                        // Service principal
-        // sasToken("sv=2020-10-02&...")                                         // SAS token (Storage)
-        // sharedKey("myaccount", accountKey)                                    // Account key (Storage)
+        // clientSecret(tenantId, clientId)                                      // Service principal (AZURE_CLIENT_SECRET)
+        // sasToken()                                                            // SAS token (AZURE_STORAGE_SAS_TOKEN, Storage)
+        // sharedKey("myaccount")                                                // Account key (AZURE_STORAGE_ACCOUNT_KEY, Storage)
         // noCredentials()                                                       // Skip credential configuration
     }
 }
@@ -61,6 +63,10 @@ gradle.sharedServices.registerIfAbsent("blob", BlobServiceClientBuildService::cl
 | `clientSecret(tenant, client, secret)` | `ClientSecretCredentialBuilder()` |
 | `sasToken(token)` | `AzureSasCredential(token)` — Storage only |
 | `sharedKey(accountName, accountKey)` | `AzureNamedKeyCredential(accountName, accountKey)` — Storage only |
+
+The secret arguments are `CredentialReference`s and default to environment variables: `secret` to
+`AZURE_CLIENT_SECRET`, `token` to `AZURE_STORAGE_SAS_TOKEN` and `accountKey` to
+`AZURE_STORAGE_ACCOUNT_KEY`. For example, `sharedKey("myaccount", CredentialReference.SystemProperty("azure.accountKey"))`.
 
 ## `AbstractAzureClientBuildService<C, P>`
 

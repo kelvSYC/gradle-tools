@@ -1,6 +1,14 @@
 # aws-appconfig-java-base
 
-Gradle plugin providing AWS AppConfig integration via the AWS Java SDK v2.
+Kotlin library providing AWS AppConfig integration via the AWS Java SDK v2, built on `aws-java-extensions`.
+
+## Dependency
+
+```kotlin
+dependencies {
+    implementation("com.kelvsyc.gradle:aws-appconfig-java-base")
+}
+```
 
 ## Overview
 
@@ -16,7 +24,16 @@ Offers two independent halves:
 | `AppConfigClientBuildService` | Wraps `AppConfigClient` for management operations |
 | `AppConfigDataClientBuildService` | Wraps `AppConfigDataClient`; manages session tokens; exposes `fetchConfiguration()` |
 
-Register both via `gradle.sharedServices.registerIfAbsent(...)`, configured with `AwsBuildServiceParams` (region + credentials).
+Register both via `gradle.sharedServices.registerIfAbsent(...)`, configured with `AwsBuildServiceParams` (`regionId` + credentials):
+
+```kotlin
+val appConfigDataService = gradle.sharedServices.registerIfAbsent("appconfigdata", AppConfigDataClientBuildService::class) {
+    parameters {
+        regionId.set("us-east-1")
+        defaultCredentials()
+    }
+}
+```
 
 ## Pull
 

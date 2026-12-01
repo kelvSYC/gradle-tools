@@ -23,6 +23,7 @@ absent when the path does not resolve or the value is the wrong type.
 ```kotlin
 val host: Provider<String> = config.stringAt("server", "host")
 val port: Provider<Int>    = config.intAt("server", "port")
+val size: Provider<Long>   = config.longAt("server", "maxBytes")
 val debug: Provider<Boolean> = config.booleanAt("server", "debug")
 val ratio: Provider<Double> = config.doubleAt("server", "ratio")
 ```

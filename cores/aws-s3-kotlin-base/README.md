@@ -75,11 +75,13 @@ from the build service set on the task:
 ```kotlin
 tasks.register<BatchDownloadFromS3>("downloadArtifacts") {
     service.set(s3)
+    enableChecksumMode.set(true)  // optional, defaults to false
+    retries.set(3)                // optional, defaults to 1
 
-    registerArtifact("config") { artifact ->
-        artifact.bucket.set("my-bucket")
-        artifact.key.set("config/settings.json")
-        artifact.outputFile.set(layout.buildDirectory.file("config/settings.json"))
+    registerArtifact("config") {
+        bucket.set("my-bucket")
+        key.set("config/settings.json")
+        outputFile.set(layout.buildDirectory.file("config/settings.json"))
     }
 }
 
@@ -88,10 +90,10 @@ tasks.register<BatchUploadToS3>("uploadResults") {
     checksumAlgorithm.set(ChecksumAlgorithm.Sha256)  // optional
     retries.set(3)                                    // optional, defaults to 1
 
-    registerArtifact("result") { artifact ->
-        artifact.bucket.set("my-bucket")
-        artifact.key.set("results/output.json")
-        artifact.inputFile.set(layout.buildDirectory.file("output.json"))
+    registerArtifact("result") {
+        bucket.set("my-bucket")
+        key.set("results/output.json")
+        inputFile.set(layout.buildDirectory.file("output.json"))
     }
 }
 ```

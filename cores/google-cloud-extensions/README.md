@@ -4,8 +4,9 @@ A Gradle library providing config-cache-safe build service infrastructure for Go
 
 ## Dependency
 
-This library is a transitive dependency of the Google Cloud Base plugins (`google-cloud-storage-base`,
-`google-cloud-secret-manager-base`, `google-cloud-pubsub-base`, `google-cloud-artifact-registry-base`).
+This library is an `api` dependency of the Google Cloud base libraries (`google-cloud-storage-base`,
+`google-cloud-secret-manager-base`, `google-cloud-pubsub-base`, `google-cloud-artifact-registry-base`,
+`google-cloud-functions-base`, `google-cloud-kms-base`, `google-cloud-run-base`).
 Direct use is only needed when building plugins that define new Google Cloud client build services.
 
 ```kotlin
@@ -43,10 +44,10 @@ gradle.sharedServices.registerIfAbsent("storage", StorageClientBuildService::cla
         projectId.set("my-project")
         applicationDefault()                                                             // GoogleCredentials.getApplicationDefault()
         // noCredentials()                                                               // NoCredentials.getInstance()
-        // serviceAccount(layout.projectDirectory.file("service-account.json"))          // SA key from file
+        // serviceAccount(providers.provider { layout.projectDirectory.file("service-account.json") }) // SA key from file
         // serviceAccount()                                                              // SA key from GOOGLE_APPLICATION_CREDENTIALS_JSON env var
         // accessToken()                                                                 // Static token from GOOGLE_OAUTH2_TOKEN env var
-        // externalAccount(layout.projectDirectory.file("cred-config.json"))             // External account config from file
+        // externalAccount(providers.provider { layout.projectDirectory.file("cred-config.json") }) // External account config from file
         // externalAccount()                                                             // External account config from GOOGLE_EXTERNAL_ACCOUNT_CONFIG env var
         // workloadIdentity("//iam.googleapis.com/...", CredentialReference.EnvironmentVariable("OIDC_TOKEN"))
         // workloadIdentity("//iam.googleapis.com/...", CredentialReference.EnvironmentVariable("OIDC_TOKEN"), impersonateServiceAccount = "sa@project.iam.gserviceaccount.com")

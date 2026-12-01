@@ -63,7 +63,7 @@ registry-scoped service they reference.
 |---|---|---|---|
 | `endpoint` | `Property<String>` | Registry-scoped | Azure Container Registry endpoint URL, e.g. `https://{registryName}.azurecr.io` |
 | `credentialSource` | `Property<AzureCredentialSource>` | Registry-scoped | Which credential to construct. Set via the extension functions. Leave unset to skip credential configuration. |
-| `registryService` | `Property<ContainerRegistryClientBuildService>` | Repository-scoped | Reference to the registry-level build service |
+| `registryService` | `Property<ContainerRegistryClientBuildService>` | Repository-scoped | Reference to the registry-level build service (`Property<ContainerRegistryAsyncClientBuildService>` for `ContainerRepositoryAsyncClientBuildService`) |
 | `repositoryName` | `Property<String>` | Repository-scoped | The name of the container repository |
 
 Use the extension functions on `AzureBuildServiceParams` to configure credentials atomically (see

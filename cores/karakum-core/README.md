@@ -46,6 +46,8 @@ karakum {
 }
 ```
 
+For configurations the presets do not cover, set the full command tokens on `karakumCommand` (`ListProperty<String>`) directly; the first token is the executable.
+
 ## Auto-Registered Tasks
 
 When a Kotlin plugin is detected, `KarakumPlugin` registers a generation task and wires its output into the Kotlin source set.
@@ -97,7 +99,10 @@ tasks.register<KarakumTask>("generateExtraExternals") {
 Each `KarakumTask` delegates to `RunKarakumAction` via `WorkerExecutor.noIsolation()`. Use it directly when composing Karakum invocation inside a custom task:
 
 ```kotlin
-abstract class MyTask @Inject constructor(private val workers: WorkerExecutor) : DefaultTask() {
+abstract class MyTask @Inject constructor(
+    private val workers: WorkerExecutor,
+    private val layout: ProjectLayout,
+) : DefaultTask() {
     @TaskAction
     fun run() {
         workers.noIsolation().submit(RunKarakumAction::class) {

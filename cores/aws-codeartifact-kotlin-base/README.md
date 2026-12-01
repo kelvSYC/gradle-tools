@@ -21,7 +21,7 @@ dependencies {
 val codeArtifact = gradle.sharedServices.registerIfAbsent("ca", CodeArtifactClientBuildService::class) {
     parameters {
         region.set("us-east-1")
-        from(providers.credentials(AwsCredentials::class.java, "ca"))
+        staticCredentials() // reads AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY at execution time
     }
 }
 ```
@@ -99,7 +99,7 @@ abstract class MyAssetValueSource
     : AbstractGetGenericAssetValueSource<String, AbstractGetGenericAssetValueSource.Parameters>() {
 
     override fun doObtain(response: GetPackageVersionAssetResponse): String? =
-        response.asset?.decodeToString()
+        response.asset?.let { runBlocking { it.decodeToString() } }
 }
 ```
 

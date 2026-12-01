@@ -3,6 +3,14 @@
 Gradle build tooling for Azure Functions — deploy, invoke, and configure Azure Function Apps from
 your Gradle build.
 
+## Dependency
+
+```kotlin
+dependencies {
+    implementation("com.kelvsyc.gradle:azure-functions-base")
+}
+```
+
 ## Build Services
 
 Services must be registered manually in the consuming build script:
@@ -11,10 +19,10 @@ Services must be registered manually in the consuming build script:
 val functions = gradle.sharedServices.registerIfAbsent(
     "functions",
     FunctionAppClientBuildService::class.java
-) { spec ->
-    spec.parameters.subscriptionId.set(providers.environmentVariable("AZURE_SUBSCRIPTION_ID"))
-    spec.parameters.resourceGroup.set("my-resource-group")
-    spec.parameters.defaultCredential()
+) {
+    parameters.subscriptionId.set(providers.environmentVariable("AZURE_SUBSCRIPTION_ID"))
+    parameters.resourceGroup.set("my-resource-group")
+    parameters.defaultCredential()
 }
 ```
 
@@ -25,10 +33,10 @@ single function, chain it with `FunctionClientBuildService`:
 val functionService = gradle.sharedServices.registerIfAbsent(
     "myFunction",
     FunctionClientBuildService::class.java
-) { spec ->
-    spec.parameters.appService.set(functions)
-    spec.parameters.appName.set("my-function-app")
-    spec.parameters.functionName.set("my-function")
+) {
+    parameters.appService.set(functions)
+    parameters.appName.set("my-function-app")
+    parameters.functionName.set("my-function")
 }
 ```
 
@@ -62,7 +70,7 @@ val functionService = gradle.sharedServices.registerIfAbsent(
 | `DeployFunctionAppFromZip` | Wraps `ZipDeployFunctionAppAction`; `@InputFile zipFile` for up-to-date checking. |
 | `DeployFunctionAppFromPackage` | Wraps `RunFromPackageFunctionAppAction` with plain URL; `@Input appName` and `@Input packageUrl`. |
 | `AbstractDeployFunctionAppFromZip` | Abstract base; override `appService` without `@ServiceReference` tracking. |
-| `AbstractDeployFunctionAppFromPackage` | Abstract base for custom up-to-date inputs (blob ETag, upstream artifact). |
+| `AbstractDeployFunctionAppFromPackage` | Abstract base for custom up-to-date inputs (blob ETag, upstream artifact); implement `configureAction` to call `plainUrl` or `sasUrl`. |
 
 ## Deployment patterns
 
@@ -87,10 +95,10 @@ tasks.register<DeployFunctionAppFromPackage>("deployFunction") {
 ## Calling a function
 
 ```kotlin
-workerExecutor.noIsolation().submit(CallFunctionAction::class.java) { params ->
-    params.uri.set("https://myapp.azurewebsites.net/api/myfunction")
-    params.functionKey(CredentialReference.EnvironmentVariable("FUNCTION_KEY"))
-    params.payload.set("""{"key": "value"}""")
+workerExecutor.noIsolation().submit(CallFunctionAction::class.java) {
+    uri.set("https://myapp.azurewebsites.net/api/myfunction")
+    functionKey(CredentialReference.EnvironmentVariable("FUNCTION_KEY"))
+    payload.set("""{"key": "value"}""")
 }
 ```
 

@@ -162,8 +162,35 @@ tasks.compileJava(sourceSets["main"])          // → TaskProvider<JavaCompile>
 tasks.classes(sourceSets["main"])              // → TaskProvider<Task>
 tasks.jar(sourceSets["main"])                  // → TaskProvider<Jar>
 tasks.sourcesJar(sourceSets["main"])           // → TaskProvider<Jar>
+tasks.javadocJar(sourceSets["main"])           // → TaskProvider<Jar>
 tasks.processResources<Copy>(sourceSets["main"]) // → TaskProvider<Copy>
 ```
+
+## Configuration and Container Extensions
+
+### `ConfigurationContainerExtensions`
+
+Typed named lookups for source-set-derived configurations, returning a `NamedDomainObjectProvider` of the matching
+configuration role:
+
+```kotlin
+configurations.implementation(sourceSets["main"])   // → DependencyScopeConfiguration
+configurations.runtimeClasspath(sourceSets["main"]) // → ResolvableConfiguration
+configurations.runtimeElements(sourceSets["main"])  // → ConsumableConfiguration
+```
+
+Also available: `annotationProcessor`, `api`, `compileOnly`, `compileOnlyApi`, `runtimeOnly`, `compileClasspath`,
+`javadocElements`, and `sourcesElements`.
+
+### `DomainObjectContainerExtensions`
+
+`NamedDomainObjectCollection<T>.asSequence()` returns a lazy `Sequence` of the collection's elements as
+`NamedDomainObjectProvider`s.
+
+### `GradleExtensions`
+
+`Gradle.rootGradle` returns the root `Gradle` instance (the one with no parent), for example from within an included
+build.
 
 ## CI/CD Provider Objects (`ObjectFactoryObjects`)
 
@@ -271,7 +298,16 @@ logger.lifecycle { "Starting phase" }
 ```
 
 All methods accept either `message: () -> String` or `(Throwable, () -> String)`. Levels: `debug`, `info`, `lifecycle`,
-`quiet`, `warn`, `error`.
+`quiet`, `warn`, `error`, and `log(level, ...)` for a `LogLevel` chosen at run time.
+
+`GradleLoggerDelegate` supplies a Gradle `Logger` as a delegated property, typically in a companion object (it
+delegates to the existing logger of a `Task`, `Project` or script):
+
+```kotlin
+companion object {
+    private val logger by GradleLoggerDelegate
+}
+```
 
 ## Value Sources
 

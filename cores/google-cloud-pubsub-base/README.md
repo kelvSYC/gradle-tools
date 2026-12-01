@@ -22,7 +22,7 @@ dependencies {
 val pubsub = gradle.sharedServices.registerIfAbsent("pubsub", TopicAdminClientBuildService::class) {
     parameters {
         applicationDefault()
-        // serviceAccount(layout.projectDirectory.file("service-account.json"))
+        // serviceAccount(providers.provider { layout.projectDirectory.file("service-account.json") })
         // noCredentials()
     }
 }
@@ -67,9 +67,9 @@ tasks.register<PublishBatch>("notify") {
     service.set(pubsub)
     projectId.set("my-project")
     topicId.set("my-topic")
-    registerEntry("build-complete") { entry ->
-        entry.data.set("""{"status":"success"}""")
-        entry.attributes.put("env", "ci")
+    registerEntry("build-complete") {
+        data.set("""{"status":"success"}""")
+        attributes.put("env", "ci")
     }
 }
 ```
