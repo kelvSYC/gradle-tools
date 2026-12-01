@@ -21,10 +21,3 @@ dependencies {
     testImplementation(libs.kotest.property)
     testImplementation(libs.mockk)
 }
-
-licensee {
-    // Temporary: remove once kotlin-tools declares a license in its POMs (that repository decides its own license).
-    ignoreDependencies("com.kelvsyc.kotlin", "moshi-extensions") {
-        because("First-party kotlin-tools library; its POM declares no license yet")
-    }
-}
