@@ -28,8 +28,9 @@ val ecr = gradle.sharedServices.registerIfAbsent("ecr", EcrClientBuildService::c
 }
 ```
 
-Both parameters are optional. Leave `region` unset to fall back to the SDK's `DefaultAwsRegionProviderChain`,
-and leave `credentials` unset to fall back to anonymous credentials.
+Both `regionId` and the credentials extension call are optional. Leave `regionId` unset to fall back to the SDK's
+`DefaultAwsRegionProviderChain`, and omit the credentials call to fall back to anonymous credentials. See
+[aws-java-extensions](../aws-java-extensions) for the full set of credential configuration functions.
 
 ## Value Sources
 

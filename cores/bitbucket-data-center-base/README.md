@@ -20,14 +20,17 @@ dependencies {
 ```kotlin
 val bb = gradle.sharedServices.registerIfAbsent("bb", BitbucketServerClientBuildService::class) {
     parameters.baseUrl.set("https://bitbucket.example.com/")
-    parameters.token.set(providers.environmentVariable("BITBUCKET_TOKEN"))
+    parameters.bearerToken() // token from the BITBUCKET_TOKEN environment variable
+    // or: parameters.bearerToken(CredentialReference.SystemProperty("bitbucket.token"))
 }
 ```
 
 | Parameter | Type | Description |
 |---|---|---|
 | `baseUrl` | `Property<String>` | Base URL of the Bitbucket Data Center instance |
-| `token` | `Property<String>` | Personal access token for authentication |
+| `tokenRef` | `Property<CredentialReference>` | Where to find the personal access token, resolved at execution time |
+
+`bearerToken(token)` sets `tokenRef`; `token` defaults to `CredentialReference.EnvironmentVariable("BITBUCKET_TOKEN")`.
 
 ## Value Sources
 

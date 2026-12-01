@@ -26,7 +26,7 @@ val kms = gradle.sharedServices.registerIfAbsent("kms", KmsClientBuildService::c
 }
 ```
 
-Leave `region` unset to fall back to `DefaultAwsRegionProviderChain`. Leave `credentials` unset to fall back to
+Leave `regionId` unset to fall back to `DefaultAwsRegionProviderChain`. Omit the credentials call to fall back to
 `AnonymousCredentialsProvider`.
 
 ## Value Sources

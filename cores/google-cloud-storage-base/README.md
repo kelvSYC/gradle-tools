@@ -21,7 +21,7 @@ val gcs = gradle.sharedServices.registerIfAbsent("gcs", StorageClientBuildServic
     parameters {
         projectId.set("my-gcp-project")
         applicationDefault()
-        // serviceAccount(layout.projectDirectory.file("service-account.json"))
+        // serviceAccount(providers.provider { layout.projectDirectory.file("service-account.json") })
         // noCredentials()
     }
 }
@@ -37,14 +37,14 @@ list of supported credential sources.
 | `projectId` | `Property<String>` | GCP project ID. Leave unset to delegate to the SDK's default project resolution. |
 | `credentialSource` | `Property<GcpCredentialSource>` | Which credentials object to construct. Set via the extension functions. Leave unset to delegate to the SDK's default credential resolution. |
 | `credentialsFile` | `RegularFileProperty` | Service account JSON key file. Used when `credentialSource` is `SERVICE_ACCOUNT_JSON_FILE`. |
-| `credentialsJson` | `Property<String>` | Inline service account JSON. Used when `credentialSource` is `SERVICE_ACCOUNT_JSON_INLINE`. |
-| `accessToken` | `Property<String>` | Static OAuth2 access token. Used when `credentialSource` is `ACCESS_TOKEN`. |
+| `credentialsJsonRef` | `Property<CredentialReference>` | Reference to a service account JSON payload in an env var or system property. Used when `credentialSource` is `SERVICE_ACCOUNT_JSON_ENV`. |
+| `accessTokenRef` | `Property<CredentialReference>` | Reference to a static OAuth2 access token in an env var or system property. Used when `credentialSource` is `ACCESS_TOKEN`. |
 
 ### Credentials helpers
 
 `GoogleCredentialsExtensions` provides convenience extensions for materialising service account
 credentials from a file. These are no longer required for configuring `StorageClientBuildService`
-(use `parameters.serviceAccount(file)` instead) but remain useful for other consumers:
+(use `serviceAccount(file)` in `parameters` instead) but remain useful for other consumers:
 
 ```kotlin
 // From a RegularFile directly

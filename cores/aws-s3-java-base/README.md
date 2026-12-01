@@ -37,7 +37,7 @@ val s3Async = gradle.sharedServices.registerIfAbsent("s3-async", S3AsyncClientBu
 }
 ```
 
-Leave `region` unset to fall back to `DefaultAwsRegionProviderChain`. Leave `credentials` unset to fall back to
+Leave `regionId` unset to fall back to `DefaultAwsRegionProviderChain`. Leave `credentialSource` unset to fall back to
 `AnonymousCredentialsProvider`.
 
 ### Transfer manager (wraps an `S3AsyncClient`)
@@ -125,8 +125,8 @@ Use `outputFiles` to wire the outputs of `BatchDownloadFromS3` to inputs of othe
 
 ```kotlin
 tasks.register<MyProcessingTask>("process") {
-    inputFile.set(tasks.named<BatchDownloadFromS3>("downloadArtifacts").flatMap {
-        it.outputFiles.getting("config").map { it.asFile }
+    inputFile.set(tasks.named<BatchDownloadFromS3>("downloadArtifacts").flatMap { task ->
+        task.outputFiles.map { it.getValue("config") }
     })
 }
 ```

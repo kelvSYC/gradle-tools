@@ -16,7 +16,7 @@ ensuring full compatibility with Gradle's configuration cache.
   natively
 - **Type-safe**: Each service returns its concrete client type directly
 
-This library is the foundation for other plugins in this suite (`artifactory-base`, AWS plugins, GCP plugins, etc.).
+This library is the foundation for other libraries in this suite (`artifactory-base`, the AWS and GCP bases, etc.).
 
 ## Defining a Client Service
 
@@ -84,8 +84,44 @@ abstract class MyValueSource : ValueSource<String, MyValueSource.Parameters> {
 | `createClient()` | Abstract; subclasses implement to create the client from `parameters` |
 | `close()` | Closes the client if it implements `AutoCloseable` and was created |
 
+## Credentials
+
+Gradle's configuration cache stores the resolved value of every `BuildServiceParameters` property in plaintext, even
+when it was set from `providers.environmentVariable(...)`. Parameters that hold secrets are therefore
+`Property<CredentialReference>` properties, named with a `Ref` suffix (e.g. `passwordRef`, `tokenRef`). A
+`CredentialReference` stores only *where* the secret can be found; `createClient()` resolves it at execution time.
+
+| Variant | Resolves from |
+|---|---|
+| `CredentialReference.EnvironmentVariable(name)` | `System.getenv(name)` |
+| `CredentialReference.SystemProperty(name)` | `System.getProperty(name)` (a `systemProp.<name>` entry in `gradle.properties` is forwarded here) |
+| `CredentialReference.Literal(value)` | The value itself. **Stored in the configuration cache in plaintext**; prefer the other two |
+
+```kotlin
+abstract class MyClientBuildService :
+    AbstractClientBuildService<MyClient, MyClientBuildService.Params>() {
+
+    interface Params : BuildServiceParameters {
+        val endpoint: Property<String>
+        val tokenRef: Property<CredentialReference>
+    }
+
+    override fun createClient(): MyClient = MyClient(parameters.endpoint.get(), parameters.tokenRef.get().resolve())
+}
+
+val myClient = gradle.sharedServices.registerIfAbsent("my-client", MyClientBuildService::class) {
+    parameters.endpoint.set("https://example.com")
+    parameters.tokenRef.set(CredentialReference.EnvironmentVariable("MY_TOKEN"))
+}
+```
+
+| Member | Description |
+|---|---|
+| `resolve()` | Returns the credential value; throws `IllegalStateException` if the variable or property is not set |
+| `resolveOrNull()` | Returns the credential value, or `null` if the variable or property is not set |
+
 ## See Also
 
-- [artifactory-base](../artifactory-base) — Client plugin built on top of `clients-base`
+- [artifactory-base](../artifactory-base) — Client library built on top of `clients-base`
 - [Gradle Build Services](https://docs.gradle.org/current/userguide/build_services.html) — Gradle documentation on shared build services
 - [Gradle Providers](https://docs.gradle.org/current/userguide/lazy_configuration.html) — Gradle documentation on lazy evaluation

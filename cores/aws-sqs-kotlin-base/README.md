@@ -82,12 +82,12 @@ tasks.register<SendMessageBatch>("notify") {
     service.set(sqs)
     queueUrl.set("https://sqs.us-east-1.amazonaws.com/111122223333/my-queue")
 
-    registerEntry("module-a") { entry ->
-        entry.messageBody.set("Module A built")
+    registerEntry("module-a") {
+        messageBody.set("Module A built")
     }
-    registerEntry("module-b") { entry ->
-        entry.messageBody.set("Module B built")
-        entry.attributes.put("Severity", MessageAttributeValue {
+    registerEntry("module-b") {
+        messageBody.set("Module B built")
+        attributes.put("Severity", MessageAttributeValue {
             dataType = "String"
             stringValue = "info"
         })

@@ -19,8 +19,9 @@ dependencies {
 ```kotlin
 val artifactory = gradle.sharedServices.registerIfAbsent("artifactory", ArtifactoryClientBuildService::class) {
     parameters.url.set("https://mycompany.jfrog.io/artifactory")
-    parameters.username.set("user")
-    parameters.password.set("token")
+    // Password or API token read from ARTIFACTORY_PASSWORD at execution time
+    parameters.basicAuth("user")
+    // or: parameters.basicAuth("user", CredentialReference.SystemProperty("artifactory.password"))
 }
 ```
 
@@ -28,7 +29,10 @@ val artifactory = gradle.sharedServices.registerIfAbsent("artifactory", Artifact
 |---|---|---|
 | `url` | `Property<String>` | Artifactory server URL |
 | `username` | `Property<String>` | Artifactory username; leave unset for anonymous access |
-| `password` | `Property<String>` | Artifactory password or API token; leave unset for anonymous access |
+| `passwordRef` | `Property<CredentialReference>` | Reference to the Artifactory password or API token, resolved at execution time; leave unset for anonymous access |
+
+`basicAuth(username, password = CredentialReference.EnvironmentVariable("ARTIFACTORY_PASSWORD"))` sets
+`username` and `passwordRef`; `anonymous()` documents the default of leaving both unset.
 
 ## Value Source: `AbstractArtifactValueSource`
 
@@ -68,10 +72,10 @@ Download or upload multiple artifacts concurrently via `WorkerExecutor`. `Abstra
 ```kotlin
 tasks.register<BatchDownloadFromArtifactory>("download") {
     service.set(artifactory)
-    registerArtifact("config") { artifact ->
-        artifact.repository.set("generic-local")
-        artifact.path.set("config/settings.json")
-        artifact.outputFile.set(layout.buildDirectory.file("config/settings.json"))
+    registerArtifact("config") {
+        repository.set("generic-local")
+        path.set("config/settings.json")
+        outputFile.set(layout.buildDirectory.file("config/settings.json"))
     }
 }
 ```

@@ -18,15 +18,17 @@ dependencies {
 ## `AwsBuildServiceParams`
 
 Config-cache-safe `BuildServiceParameters` interface for AWS Kotlin SDK client build services. All fields are
-serializable primitives; use the extension functions below to configure them rather than setting fields directly.
+serializable values; credential fields hold a `CredentialReference` (from `clients-base`), so only the lookup metadata,
+not the secret, is stored in the configuration cache. Use the extension functions below to configure them rather than
+setting fields directly.
 
 | Property | Type | Description |
 |---|---|---|
 | `region` | `Property<String>` | AWS region identifier (e.g. `"us-east-1"`). Leave unset to delegate region resolution to the AWS SDK for Kotlin's default region provider chain. |
 | `credentialSource` | `Property<AwsCredentialSource>` | Which credentials provider to construct. Leave unset for anonymous mode (no `credentialsProvider` is assigned to the client). |
-| `accessKeyId` | `Property<String>` | Access key ID. Used when `credentialSource` is `STATIC`. |
-| `secretAccessKey` | `Property<String>` | Secret access key. Used when `credentialSource` is `STATIC`. |
-| `sessionToken` | `Property<String>` | Session token for temporary credentials. Optional; used when `credentialSource` is `STATIC`. |
+| `accessKeyIdRef` | `Property<CredentialReference>` | Reference to the access key ID, resolved at execution time. Used when `credentialSource` is `STATIC`. |
+| `secretAccessKeyRef` | `Property<CredentialReference>` | Reference to the secret access key, resolved at execution time. Used when `credentialSource` is `STATIC`. |
+| `sessionTokenRef` | `Property<CredentialReference>` | Reference to the session token for temporary credentials. Optional; used when `credentialSource` is `STATIC`. |
 | `credentialsProfile` | `Property<String>` | Named credentials profile. Used when `credentialSource` is `PROFILE`. |
 
 ### Extension functions
@@ -39,8 +41,9 @@ gradle.sharedServices.registerIfAbsent("s3", S3ClientBuildService::class) {
         region.set("us-east-1")
         defaultCredentials()               // DefaultChainCredentialsProvider
         // anonymous()                     // No credentialsProvider assigned (default)
-        // staticCredentials(akid, secret) // StaticCredentialsProvider with basic Credentials
-        // sessionCredentials(akid, secret, token) // StaticCredentialsProvider with session Credentials
+        // staticCredentials()              // StaticCredentialsProvider from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
+        // staticCredentials(CredentialReference.SystemProperty("aws.akid"), CredentialReference.SystemProperty("aws.secret"))
+        // sessionCredentials()             // StaticCredentialsProvider with session Credentials, also reading AWS_SESSION_TOKEN
         // profileCredentials("my-profile")        // ProfileCredentialsProvider
     }
 }
@@ -50,11 +53,11 @@ gradle.sharedServices.registerIfAbsent("s3", S3ClientBuildService::class) {
 |---|---|
 | `anonymous()` | No `credentialsProvider` is assigned; the AWS SDK for Kotlin falls back to its own default. |
 | `defaultCredentials()` | `DefaultChainCredentialsProvider` (env vars, `~/.aws/credentials`, EC2/ECS metadata, …) |
-| `staticCredentials(accessKey, secretKey)` | `StaticCredentialsProvider` with basic `Credentials` |
-| `sessionCredentials(accessKey, secretKey, token)` | `StaticCredentialsProvider` with session `Credentials` |
+| `staticCredentials(accessKey, secretKey)` | `StaticCredentialsProvider` with basic `Credentials`. Both arguments are `CredentialReference`s, defaulting to the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
+| `sessionCredentials(accessKey, secretKey, token)` | `StaticCredentialsProvider` with session `Credentials`. `CredentialReference` arguments, defaulting to `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN`. |
 | `profileCredentials(profile)` | `ProfileCredentialsProvider` for the named profile |
-| `from(Provider<PasswordCredentials>)` | `StaticCredentialsProvider`; maps `username` → `accessKeyId`, `password` → `secretAccessKey` |
-| `from(Provider<AwsCredentials>)` | `StaticCredentialsProvider`; maps Gradle `AwsCredentials` fields; uses session credentials when `sessionToken` is non-null |
+| `from(Provider<PasswordCredentials>)` | **Deprecated.** `StaticCredentialsProvider`; maps `username` → `accessKeyId`, `password` → `secretAccessKey`. Resolves the credentials at configuration time, storing their values in the configuration cache. |
+| `from(Provider<AwsCredentials>)` | **Deprecated.** `StaticCredentialsProvider`; maps Gradle `AwsCredentials` fields; uses session credentials when `sessionToken` is non-null. Resolves the credentials at configuration time, storing their values in the configuration cache. |
 
 ## `AbstractAwsKotlinClientBuildService<C, P>`
 

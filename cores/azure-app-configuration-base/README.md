@@ -247,12 +247,12 @@ For local development or CI environments without managed identity, authenticate 
 ```kotlin
 val appconfig = gradle.sharedServices.registerIfAbsent("appconfig", AppConfigurationClientBuildService::class) {
     parameters {
-        connectionStringRef.set(CredentialReference.ofEnvVar("APPCONFIG_CONNECTION_STRING"))
+        connectionStringRef.set(CredentialReference.EnvironmentVariable("APPCONFIG_CONNECTION_STRING"))
     }
 }
 ```
 
-When `connectionStringRef` is set, the `endpoint` and credential source are ignored — the connection string contains both the endpoint and the key. Do not store raw connection strings in `build.gradle.kts`; use an environment variable reference via `CredentialReference.ofEnvVar()` or `CredentialReference.ofSystemProperty()`.
+When `connectionStringRef` is set, the `endpoint` and credential source are ignored — the connection string contains both the endpoint and the key. Do not store raw connection strings in `build.gradle.kts`; use an environment variable or system property reference via `CredentialReference.EnvironmentVariable(...)` or `CredentialReference.SystemProperty(...)`.
 
 **Note on Key Vault references:** Settings whose content type marks them as Key Vault references are intentionally excluded from `GetConfigurationSettingValueSource` and `ListConfigurationSettingsValueSource`. Resolving Key Vault references at configuration time would write secret values to the Gradle configuration cache. Resolve Key Vault references inside a `WorkAction` using [azure-key-vault-base](../azure-key-vault-base) at task execution time instead.
 

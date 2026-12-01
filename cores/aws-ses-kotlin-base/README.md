@@ -33,14 +33,14 @@ default region provider chain. Omit the credentials call to skip the `credential
 case the SDK applies its own default behavior. See [aws-kotlin-extensions](../aws-kotlin-extensions) for the full
 set of credential configuration functions.
 
-## WorkActions
+## Tasks
 
-### `SendMailAction`
+### `SendMail`
 
 Sends a plain and/or HTML email via SES:
 
 ```kotlin
-workerExecutor.noIsolation().submit(SendMailAction::class) {
+tasks.register<SendMail>("notify") {
     service.set(ses)
     sender.set("no-reply@example.com")
     recipients.add("user@example.com")
@@ -52,12 +52,12 @@ workerExecutor.noIsolation().submit(SendMailAction::class) {
 }
 ```
 
-### `AbstractSendTemplatedMailAction`
+### `AbstractSendTemplatedMail`
 
-Extend this class to send a templated SES email. Subclasses must define a concrete `Parameters` interface extending
-`AbstractSendTemplatedMailAction.Parameters` and supply `templateJson`:
+Extend this task to send a templated SES email. Subclasses supply `templateJson` (for example, derived from their
+own input properties):
 
-| Parameter | Type | Description |
+| Property | Type | Description |
 |---|---|---|
 | `service` | `Property<SesClientBuildService>` | The shared build service |
 | `sender` | `Property<String>` | From address |
@@ -67,18 +67,15 @@ Extend this class to send a templated SES email. Subclasses must define a concre
 | `templateName` | `Property<String>` | SES template name |
 | `templateJson` | `Property<String>` | JSON string of template substitution values |
 
-### `AbstractSendRawMailAction`
+### `AbstractSendRawMail`
 
-Extend this class to send a raw MIME email. Subclasses must define a concrete `Parameters` interface extending
-`AbstractSendRawMailAction.Parameters` and supply `message`:
+Extend this task to send a raw MIME email. Subclasses supply `message`:
 
-| Parameter | Type | Description |
+| Property | Type | Description |
 |---|---|---|
 | `service` | `Property<SesClientBuildService>` | The shared build service |
 | `sender` | `Property<String>` | From address |
 | `message` | `Property<ByteArray>` | Raw MIME message bytes |
-
-## Tasks
 
 ### `SendBulkTemplatedMail`
 
@@ -91,13 +88,13 @@ tasks.register<SendBulkTemplatedMail>("notifyAll") {
     sender.set("no-reply@example.com")
     templateName.set("build-report")
     defaultTemplateData.set("{\"project\":\"my-project\"}")   // optional fallback
-    registerEntry("user1") { entry ->
-        entry.recipients.set(listOf("user1@example.com"))
-        entry.templateData.set("{\"project\":\"my-project\",\"status\":\"success\"}")
+    registerEntry("user1") {
+        recipients.set(listOf("user1@example.com"))
+        templateData.set("{\"project\":\"my-project\",\"status\":\"success\"}")
     }
-    registerEntry("user2") { entry ->
-        entry.recipients.set(listOf("user2@example.com"))
-        entry.ccAddresses.set(listOf("manager@example.com"))
+    registerEntry("user2") {
+        recipients.set(listOf("user2@example.com"))
+        ccAddresses.set(listOf("manager@example.com"))
     }
 }
 ```

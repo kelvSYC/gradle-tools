@@ -74,7 +74,10 @@ tasks.register<GitExport>("exportConfig") {
 Both tasks delegate to `GitRemoteArchiveAction`. Use it directly to build custom tasks that download remote archives:
 
 ```kotlin
-abstract class MyTask @Inject constructor(private val workers: WorkerExecutor) : DefaultTask() {
+abstract class MyTask @Inject constructor(
+    private val workers: WorkerExecutor,
+    private val layout: ProjectLayout,
+) : DefaultTask() {
     @TaskAction
     fun run() {
         workers.noIsolation().submit(GitRemoteArchiveAction::class) {
@@ -149,7 +152,10 @@ The task delegates to `GitHubRepoArchiveAction`. Use it directly for custom task
 Downloads assets from a GitHub release using `gh release download`.
 
 ```kotlin
-abstract class MyTask @Inject constructor(private val workers: WorkerExecutor) : DefaultTask() {
+abstract class MyTask @Inject constructor(
+    private val workers: WorkerExecutor,
+    private val layout: ProjectLayout,
+) : DefaultTask() {
     @TaskAction
     fun run() {
         workers.noIsolation().submit(DownloadGitHubReleaseArtifactAction::class) {
@@ -216,7 +222,10 @@ The task delegates to `GitLabRepoArchiveAction`. Use it directly for custom task
 Downloads assets from a GitLab release using `glab release download`.
 
 ```kotlin
-abstract class MyTask @Inject constructor(private val workers: WorkerExecutor) : DefaultTask() {
+abstract class MyTask @Inject constructor(
+    private val workers: WorkerExecutor,
+    private val layout: ProjectLayout,
+) : DefaultTask() {
     @TaskAction
     fun run() {
         workers.noIsolation().submit(DownloadGitLabReleaseArtifactAction::class) {

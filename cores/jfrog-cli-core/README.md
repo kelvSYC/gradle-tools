@@ -144,6 +144,7 @@ abstract class MyTask @Inject constructor(private val workers: WorkerExecutor) :
     @TaskAction
     fun run() {
         workers.noIsolation().submit(PublishBuildInfoAction::class) {
+            jfCommand.set("jf")
             serverUrl.set("https://artifactory.example.com")
             accessToken.set(System.getenv("JFROG_ACCESS_TOKEN"))
             buildName.set("my-app")
@@ -197,7 +198,7 @@ Use it via `providers.of(...)`:
 ```kotlin
 val latestVersion: Provider<String> = providers.of(LatestVersionValueSource::class) {
     parameters {
-        jfCommand.set(providers.which("jf"))
+        jfCommand.set("jf")
         serverUrl.set("https://artifactory.example.com")
         accessTokenRef.set(CredentialReference.EnvironmentVariable("JFROG_ACCESS_TOKEN"))
         repoKey.set("libs-release-local")
@@ -210,7 +211,7 @@ Base parameters declared in `AbstractArtifactorySearchValueSource.Parameters`:
 
 | Parameter | Type | Description |
 |---|---|---|
-| `jfCommand` | `Property<String>` | Path to the `jf` binary |
+| `jfCommand` | `Property<String>` | Path to the `jf` binary. The plugin's convention does not apply to value sources, so set it (`"jf"` resolves it from `PATH`). |
 | `serverUrl` | `Property<String>` | Artifactory server URL. Leave unset to use the CLI's configured default. |
 | `accessTokenRef` | `Property<CredentialReference>` | Reference to the JFrog access token. Leave unset to use the CLI's configured credentials. |
 

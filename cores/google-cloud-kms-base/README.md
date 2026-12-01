@@ -7,7 +7,7 @@ Gradle library providing `BuildService`, `ValueSource`, and `WorkAction` primiti
 
 ```kotlin
 // settings.gradle.kts
-pluginManagement {
+dependencyResolutionManagement {
     repositories {
         maven {
             url = uri("https://maven.pkg.github.com/kelvSYC/gradle-tools")

@@ -29,8 +29,8 @@ val sqs = gradle.sharedServices.registerIfAbsent("sqs", SqsClientBuildService::c
 }
 ```
 
-Both parameters are optional. Leave `region` unset to fall back to the SDK's `DefaultAwsRegionProviderChain`,
-and leave `credentials` unset to fall back to anonymous credentials.
+Both parameters are optional. Leave `regionId` unset to fall back to the SDK's `DefaultAwsRegionProviderChain`,
+and omit the credentials call (leaving `credentialSource` unset) to fall back to anonymous credentials.
 
 ## WorkAction: `SendMessageAction`
 
@@ -81,12 +81,12 @@ tasks.register<SendMessageBatch>("notify") {
     service.set(sqs)
     queueUrl.set("https://sqs.us-east-1.amazonaws.com/111122223333/my-queue")
 
-    registerEntry("module-a") { entry ->
-        entry.messageBody.set("Module A built")
+    registerEntry("module-a") {
+        messageBody.set("Module A built")
     }
-    registerEntry("module-b") { entry ->
-        entry.messageBody.set("Module B built")
-        entry.attributes.put("Severity", MessageAttributeValue.builder()
+    registerEntry("module-b") {
+        messageBody.set("Module B built")
+        attributes.put("Severity", MessageAttributeValue.builder()
             .dataType("String").stringValue("info").build())
     }
 }

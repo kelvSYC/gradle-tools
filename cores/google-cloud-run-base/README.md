@@ -244,8 +244,8 @@ for a separately-submitted execution:
 workerExecutor.noIsolation().submit(WaitForExecutionAction::class) {
     service.set(executions)
     executionName.set("projects/my-project/locations/us-central1/jobs/my-job/executions/abc123")
-    pollIntervalMs.set(5000)      // default
-    maxWaitTimeMs.set(1800000)    // 30 minutes (default)
+    pollIntervalMs.set(5000L)     // default
+    maxWaitTimeMs.set(1800000L)   // 30 minutes (default)
 }
 ```
 

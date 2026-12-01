@@ -21,7 +21,7 @@ dependencies {
 val kms = gradle.sharedServices.registerIfAbsent("kms", KmsClientBuildService::class) {
     parameters {
         region.set("us-east-1")
-        from(providers.credentials(AwsCredentials::class.java, "kms"))
+        staticCredentials() // reads AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY at execution time
     }
 }
 ```

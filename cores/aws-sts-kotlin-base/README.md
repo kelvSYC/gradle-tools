@@ -34,10 +34,11 @@ case the SDK applies its own default behavior. See [aws-kotlin-extensions](../aw
 set of credential configuration functions.
 
 > [!NOTE]
-> For assume-role use cases, configure the AWS SDK's `StsAssumeRoleCredentialsProvider` and use it as the
-> credentials provider of the *target* client (e.g. an `S3ClientBuildService`) rather than going through this
-> plugin. Exposing raw temporary credentials via a `ValueSource` is not supported, since `ValueSource` results
-> may be cached or logged.
+> Build service parameters hold only configuration-cache-serializable values, so an SDK credentials provider such
+> as `StsAssumeRoleCredentialsProvider` cannot be set on a client build service. For assume-role use cases, point
+> the *target* client's build service (e.g. an `S3ClientBuildService`) at a named profile that declares `role_arn`
+> (`profileCredentials("...")`), or use `AbstractAssumeRole` below. Exposing raw temporary credentials via a
+> `ValueSource` is not supported, since `ValueSource` results may be cached or logged.
 
 ## Value Sources
 
@@ -77,7 +78,7 @@ or the caller lacks `sts:DecodeAuthorizationMessage`).
 
 Assumes an AWS IAM role and produces temporary session credentials via the STS AssumeRole API.
 Subclasses must implement `doExecute(credential: AwsSessionCredential)` to consume the credential
-at execution time.
+at execution time. `doExecute` is not a `suspend` function, so wrap SDK calls in `runBlocking`.
 
 The credential is valid only within the `doExecute` call and must be used to construct a
 short-lived AWS SDK client. Storing the credential in any Gradle property or input violates
@@ -93,7 +94,9 @@ abstract class MyAssumeRole : AbstractAssumeRole() {
                 sessionToken = credential.sessionToken
             }
         }.use { client ->
-            client.describeKey(DescribeKeyRequest { keyId = "arn:aws:kms:us-east-1:..." })
+            runBlocking {
+                client.describeKey(DescribeKeyRequest { keyId = "arn:aws:kms:us-east-1:..." })
+            }
         }
     }
 }

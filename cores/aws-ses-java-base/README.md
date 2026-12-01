@@ -29,8 +29,8 @@ val ses = gradle.sharedServices.registerIfAbsent("ses", SesClientBuildService::c
 }
 ```
 
-Both parameters are optional. Leave `region` unset to fall back to the SDK's `DefaultAwsRegionProviderChain`,
-and leave `credentials` unset to fall back to anonymous credentials.
+Both parameters are optional. Leave `regionId` unset to fall back to the SDK's `DefaultAwsRegionProviderChain`,
+and leave `credentialSource` unset to fall back to anonymous credentials.
 
 ## WorkActions
 
@@ -90,13 +90,13 @@ tasks.register<SendBulkTemplatedMail>("notifyAll") {
     sender.set("no-reply@example.com")
     templateName.set("build-report")
     defaultTemplateData.set("{\"project\":\"my-project\"}")   // optional fallback
-    registerEntry("user1") { entry ->
-        entry.recipients.set(listOf("user1@example.com"))
-        entry.templateData.set("{\"project\":\"my-project\",\"status\":\"success\"}")
+    registerEntry("user1") {
+        recipients.set(listOf("user1@example.com"))
+        templateData.set("{\"project\":\"my-project\",\"status\":\"success\"}")
     }
-    registerEntry("user2") { entry ->
-        entry.recipients.set(listOf("user2@example.com"))
-        entry.ccAddresses.set(listOf("manager@example.com"))
+    registerEntry("user2") {
+        recipients.set(listOf("user2@example.com"))
+        ccAddresses.set(listOf("manager@example.com"))
     }
 }
 ```

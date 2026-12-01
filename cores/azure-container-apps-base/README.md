@@ -20,14 +20,14 @@ Services must be registered manually in the consuming build script. The root ser
 val environment = gradle.sharedServices.registerIfAbsent(
     "containerAppsEnvironment",
     ContainerAppsEnvironmentBuildService::class.java
-) { spec ->
-    spec.parameters.subscriptionId.set("00000000-0000-0000-0000-000000000000")
-    spec.parameters.resourceGroupName.set("my-resource-group")
-    spec.parameters.environmentName.set("my-environment")
-    spec.parameters.defaultCredential()
+) {
+    parameters.subscriptionId.set("00000000-0000-0000-0000-000000000000")
+    parameters.resourceGroupName.set("my-resource-group")
+    parameters.environmentName.set("my-environment")
+    parameters.defaultCredential()
     // or:
-    // spec.parameters.managedIdentity()
-    // spec.parameters.clientSecret(tenantId, clientId, secret)
+    // parameters.managedIdentity()
+    // parameters.clientSecret(tenantId, clientId, secret)
 }
 ```
 
@@ -46,9 +46,9 @@ To scope to a single container app:
 val app = gradle.sharedServices.registerIfAbsent(
     "myApp",
     ContainerAppBuildService::class.java
-) { spec ->
-    spec.parameters.environmentService.set(environment)
-    spec.parameters.containerAppName.set("my-app")
+) {
+    parameters.environmentService.set(environment)
+    parameters.containerAppName.set("my-app")
 }
 ```
 
@@ -58,9 +58,9 @@ To scope to a single container app job:
 val job = gradle.sharedServices.registerIfAbsent(
     "myJob",
     ContainerAppJobBuildService::class.java
-) { spec ->
-    spec.parameters.environmentService.set(environment)
-    spec.parameters.jobName.set("my-job")
+) {
+    parameters.environmentService.set(environment)
+    parameters.jobName.set("my-job")
 }
 ```
 
@@ -77,7 +77,7 @@ val job = gradle.sharedServices.registerIfAbsent(
 **`GetManagedEnvironmentValueSource`** — Returns the default domain of a managed environment (e.g. `my-env.eastus.azurecontainerapps.io`), or `null` if not found or the domain is not available.
 
 ```kotlin
-val provisioningState: Provider<String> = providers.of(GetManagedEnvironmentValueSource::class) {
+val defaultDomain: Provider<String> = providers.of(GetManagedEnvironmentValueSource::class) {
     parameters {
         service.set(environment)
     }
@@ -180,6 +180,8 @@ val status: Provider<String> = providers.of(GetJobExecutionValueSource::class) {
 workerExecutor.noIsolation().submit(CreateManagedEnvironmentAction::class) {
     service.set(environment)
     location.set("eastus")
+    logAnalyticsWorkspaceId.set("22222222-2222-2222-2222-222222222222")
+    logAnalyticsWorkspaceKey.set(CredentialReference.EnvironmentVariable("LOG_ANALYTICS_KEY"))
 }
 ```
 
@@ -200,6 +202,11 @@ workerExecutor.noIsolation().submit(CreateContainerAppAction::class) {
     service.set(environment)
     containerAppName.set("my-app")
     imageUri.set("myregistry.azurecr.io/myapp:1.0.0")
+    location.set("eastus")                // must match the environment region
+    ingressEnabled.set(true)              // optional; defaults to false
+    targetPort.set(8080)                  // required when ingressEnabled is true
+    minReplicas.set(0)                    // optional; defaults to 0
+    maxReplicas.set(10)                   // optional; defaults to 10
     envVars.set(mapOf("KEY" to "value"))  // optional
 }
 ```
@@ -251,8 +258,11 @@ workerExecutor.noIsolation().submit(CreateContainerAppJobAction::class) {
     service.set(environment)
     jobName.set("my-job")
     imageUri.set("myregistry.azurecr.io/myjob:1.0.0")
+    location.set("eastus")                // must match the environment region
     envVars.set(mapOf("KEY" to "value"))  // optional
     triggerType.set(JobTriggerType.SCHEDULED)            // or JobTriggerType.EVENT or JobTriggerType.MANUAL
+    cronExpression.set("0 * * * *")       // required for SCHEDULED
+    replicaCompletionCount.set(1)         // optional; defaults to 1
 }
 ```
 
@@ -279,7 +289,7 @@ workerExecutor.noIsolation().submit(DeleteContainerAppJobAction::class) {
 ```kotlin
 workerExecutor.noIsolation().submit(StartJobExecutionAction::class) {
     service.set(job)
-    outputFile.set(layout.buildDirectory.file("executions/execution-name.txt"))
+    executionNameFile.set(layout.buildDirectory.file("executions/execution-name.txt"))
 }
 ```
 
@@ -311,6 +321,16 @@ Each WorkAction has a corresponding `DefaultTask` subclass for convenience:
 | `StartJobExecution` | Wraps `StartJobExecutionAction` |
 | `StopJobExecution` | Wraps `StopJobExecutionAction` |
 
+The tasks take the same properties as their actions, except that the build service property is named after its type:
+`environmentService`, `containerAppService` or `jobService` instead of `service`.
+
+```kotlin
+tasks.register<UpdateContainerApp>("deployApp") {
+    containerAppService.set(app)
+    imageUri.set("myregistry.azurecr.io/myapp:2.0.0")
+}
+```
+
 ## Credential Configuration
 
 Configure credentials using extension functions on `ContainerAppsEnvironmentBuildService.Params`:
@@ -334,7 +354,7 @@ parameters.managedIdentity(clientId = "...")    // user-assigned
 parameters.clientSecret(
     tenantId = "00000000-0000-0000-0000-000000000000",
     clientId = "11111111-1111-1111-1111-111111111111",
-    secret = CredentialReference.ofEnvVar("AZURE_CLIENT_SECRET")
+    secret = CredentialReference.EnvironmentVariable("AZURE_CLIENT_SECRET")
 )
 ```
 

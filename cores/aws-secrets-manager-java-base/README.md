@@ -37,7 +37,7 @@ val smAsync = gradle.sharedServices.registerIfAbsent("sm-async", SecretsManagerA
 }
 ```
 
-Leave `region` unset to fall back to `DefaultAwsRegionProviderChain`. Leave `credentials` unset to fall back to
+Leave `regionId` unset to fall back to `DefaultAwsRegionProviderChain`. Leave `credentialSource` unset to fall back to
 `AnonymousCredentialsProvider`.
 
 ### Secret cache (wraps a `SecretsManagerClient`)

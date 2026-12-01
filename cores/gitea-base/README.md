@@ -22,10 +22,8 @@ dependencies {
 
 ```kotlin
 val gitea = gradle.sharedServices.registerIfAbsent("gitea", GiteaBearerClientBuildService::class) {
-    parameters.baseUrl.set("https://git.example.com/api/v1")
-    parameters.bearerToken.set("ghp_xxxx...")
-    // or use the extension helper:
-    // parameters.bearerToken.set(providers.environmentVariable("GITEA_TOKEN"))
+    parameters.baseUrl.set("https://git.example.com/")
+    parameters.tokenRef.set(CredentialReference.EnvironmentVariable("GITEA_TOKEN"))
 }
 ```
 
@@ -33,25 +31,23 @@ Convenience extension:
 
 ```kotlin
 val gitea = gradle.sharedServices.registerIfAbsent("gitea", GiteaBearerClientBuildService::class) {
-    parameters.baseUrl.set("https://git.example.com/api/v1")
-    parameters.bearerToken(providers)  // reads GITEA_TOKEN env var
+    parameters.baseUrl.set("https://git.example.com/")
+    parameters.bearerToken()  // reads the GITEA_TOKEN env var at execution time
 }
 ```
 
 | Parameter | Type | Description |
 |---|---|---|
-| `baseUrl` | `Property<String>` | Base URL for the REST API (e.g., `https://git.example.com/api/v1`) |
-| `bearerToken` | `Property<CredentialReference>` | Bearer token for authentication |
+| `baseUrl` | `Property<String>` | Base URL of the Gitea or Forgejo instance (e.g., `https://git.example.com/`) |
+| `tokenRef` | `Property<CredentialReference>` | Where to find the API access token |
 
 ### Basic Auth
 
 ```kotlin
 val gitea = gradle.sharedServices.registerIfAbsent("gitea", GiteaBasicClientBuildService::class) {
-    parameters.baseUrl.set("https://git.example.com/api/v1")
+    parameters.baseUrl.set("https://git.example.com/")
     parameters.username.set("myuser")
-    parameters.password.set("mypassword")
-    // or use the extension helper:
-    // parameters.basicAuth(providers)  // reads GITEA_PASSWORD env var
+    parameters.passwordRef.set(CredentialReference.EnvironmentVariable("GITEA_PASSWORD"))
 }
 ```
 
@@ -59,16 +55,19 @@ Convenience extension:
 
 ```kotlin
 val gitea = gradle.sharedServices.registerIfAbsent("gitea", GiteaBasicClientBuildService::class) {
-    parameters.baseUrl.set("https://git.example.com/api/v1")
-    parameters.basicAuth(providers)  // reads GITEA_PASSWORD env var
+    parameters.baseUrl.set("https://git.example.com/")
+    parameters.basicAuth("myuser")  // password from the GITEA_PASSWORD env var at execution time
 }
 ```
 
 | Parameter | Type | Description |
 |---|---|---|
-| `baseUrl` | `Property<String>` | Base URL for the REST API (e.g., `https://git.example.com/api/v1`) |
+| `baseUrl` | `Property<String>` | Base URL of the Gitea or Forgejo instance (e.g., `https://git.example.com/`) |
 | `username` | `Property<String>` | Gitea/Forgejo username |
-| `password` | `Property<CredentialReference>` | Gitea/Forgejo password or personal access token |
+| `passwordRef` | `Property<CredentialReference>` | Where to find the password or personal access token |
+
+Credentials are `CredentialReference`s (from `clients-base`): only the environment variable or system property
+name enters the configuration cache, and the value is resolved when the client is created.
 
 ## Value Sources
 
@@ -90,6 +89,8 @@ Both support early-termination via a predicate, avoiding unnecessary API calls.
 
 - `PostCommitStatusAction` — posts a build status to a commit
 - `CreatePullRequestCommentAction` — creates a comment on a pull request
+- `GetGiteaRepoArchiveAction` — downloads a repository archive (used by `GetGiteaRepoArchive`)
+- `DownloadGiteaReleaseArtifactAction` — downloads a release asset (used by `DownloadGiteaReleaseArtifact`)
 
 ## Tasks
 

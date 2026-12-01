@@ -89,17 +89,20 @@ automatically chunked to respect the namespace's per-batch size limit (256 KB fo
 ```kotlin
 tasks.register<SendMessageBatch>("notify") {
     service.set(sender)
-    registerEntry("module-a") { entry ->
-        entry.body.set("Module A built")
+    registerEntry("module-a") {
+        body.set("Module A built")
     }
-    registerEntry("module-b") { entry ->
-        entry.body.set("Module B built")
-        entry.subject.set("Build update")
-        entry.sessionId.set("session-b")
-        entry.applicationProperties.put("severity", "info")
+    registerEntry("module-b") {
+        body.set("Module B built")
+        subject.set("Build update")
+        sessionId.set("session-b")
+        applicationProperties.put("severity", "info")
     }
 }
 ```
+
+`SendMessageBatch` takes its client from `service`. To supply a `ServiceBusSenderClient` another way, extend
+`AbstractSendMessageBatch` and set its `client` property.
 
 ## Value Sources
 

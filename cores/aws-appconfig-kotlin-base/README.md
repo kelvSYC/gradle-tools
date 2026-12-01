@@ -1,6 +1,14 @@
 # aws-appconfig-kotlin-base
 
-Gradle plugin providing AWS AppConfig integration via the AWS Kotlin SDK.
+Kotlin library providing AWS AppConfig integration via the AWS Kotlin SDK, built on `aws-kotlin-extensions`.
+
+## Dependency
+
+```kotlin
+dependencies {
+    implementation("com.kelvsyc.gradle:aws-appconfig-kotlin-base")
+}
+```
 
 ## Overview
 
@@ -16,7 +24,16 @@ Offers two independent halves:
 | `AppConfigClientBuildService` | Wraps `AppConfigClient` for management operations |
 | `AppConfigDataClientBuildService` | Wraps `AppConfigDataClient`; manages session tokens; exposes `fetchConfiguration()` |
 
-Register both via `gradle.sharedServices.registerIfAbsent(...)`, configured with `AwsBuildServiceParams` (region + credentials).
+Register both via `gradle.sharedServices.registerIfAbsent(...)`, configured with `AwsBuildServiceParams` (`region` + credentials):
+
+```kotlin
+val appConfigService = gradle.sharedServices.registerIfAbsent("appconfig", AppConfigClientBuildService::class) {
+    parameters {
+        region.set("us-east-1")
+        defaultCredentials()
+    }
+}
+```
 
 `AppConfigDataClientBuildService.fetchConfiguration()` is a `suspend` function. Calling it from a task `@TaskAction` requires `runBlocking { }`.
 

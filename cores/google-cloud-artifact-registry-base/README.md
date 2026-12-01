@@ -20,7 +20,7 @@ dependencies {
 val ar = gradle.sharedServices.registerIfAbsent("ar", ArtifactRegistryClientBuildService::class) {
     parameters {
         applicationDefault()
-        // serviceAccount(layout.projectDirectory.file("service-account.json"))
+        // serviceAccount(providers.provider { layout.projectDirectory.file("service-account.json") })
         // noCredentials()
     }
 }

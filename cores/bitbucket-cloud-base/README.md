@@ -19,8 +19,8 @@ dependencies {
 
 ```kotlin
 val bb = gradle.sharedServices.registerIfAbsent("bb", BitbucketCloudClientBuildService::class) {
-    parameters.username.set("user")
-    parameters.password.set("app-password")
+    parameters.basicAuth("user") // app password from the BITBUCKET_APP_PASSWORD environment variable
+    // or: parameters.basicAuth("user", CredentialReference.SystemProperty("bitbucket.appPassword"))
     // baseUrl defaults to https://api.bitbucket.org/2.0/
 }
 ```
@@ -29,7 +29,10 @@ val bb = gradle.sharedServices.registerIfAbsent("bb", BitbucketCloudClientBuildS
 |---|---|---|
 | `baseUrl` | `Property<String>` | Base URL for the REST API; defaults to `https://api.bitbucket.org/2.0/` |
 | `username` | `Property<String>` | Bitbucket Cloud username |
-| `password` | `Property<String>` | Bitbucket Cloud app password |
+| `passwordRef` | `Property<CredentialReference>` | Where to find the Bitbucket Cloud app password, resolved at execution time |
+
+`basicAuth(username, password)` sets `username` and `passwordRef`; `password` defaults to
+`CredentialReference.EnvironmentVariable("BITBUCKET_APP_PASSWORD")`.
 
 ## Value Sources
 

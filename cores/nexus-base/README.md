@@ -15,7 +15,7 @@ dependencies {
 
 | Class | Client type |
 |---|---|
-| `NexusClientBuildService` | `NexusService` (internal Retrofit interface) |
+| `NexusClientBuildService` | `NexusService` (Retrofit interface) |
 
 Register an instance via `BuildServiceRegistry.registerIfAbsent`, then share it across value
 sources and work actions.
@@ -97,24 +97,24 @@ Download or upload multiple artifacts concurrently via `WorkerExecutor.noIsolati
 ```kotlin
 tasks.register<BatchDownloadFromNexus>("downloadAssets") {
     service.set(nexus)
-    registerArtifact("settings") { artifact ->
-        artifact.repository.set("generic-local")
-        artifact.path.set("config/settings.json")
-        artifact.outputFile.set(layout.buildDirectory.file("config/settings.json"))
+    registerArtifact("settings") {
+        repository.set("generic-local")
+        path.set("config/settings.json")
+        outputFile.set(layout.buildDirectory.file("config/settings.json"))
     }
-    registerArtifact("schema") { artifact ->
-        artifact.repository.set("generic-local")
-        artifact.path.set("schema/api.json")
-        artifact.outputFile.set(layout.buildDirectory.file("schema/api.json"))
+    registerArtifact("schema") {
+        repository.set("generic-local")
+        path.set("schema/api.json")
+        outputFile.set(layout.buildDirectory.file("schema/api.json"))
     }
 }
 
 tasks.register<BatchUploadToNexus>("publishAssets") {
     service.set(nexus)
-    registerArtifact("dist") { artifact ->
-        artifact.repository.set("generic-releases")
-        artifact.path.set("com/example/1.0/dist-1.0.zip")
-        artifact.inputFile.set(layout.buildDirectory.file("distributions/dist-1.0.zip"))
+    registerArtifact("dist") {
+        repository.set("generic-releases")
+        path.set("com/example/1.0/dist-1.0.zip")
+        inputFile.set(layout.buildDirectory.file("distributions/dist-1.0.zip"))
     }
 }
 ```

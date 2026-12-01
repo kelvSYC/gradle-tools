@@ -29,8 +29,8 @@ val codeartifact = gradle.sharedServices.registerIfAbsent("codeartifact", CodeAr
 }
 ```
 
-Both parameters are optional. Leave `region` unset to fall back to the SDK's `DefaultAwsRegionProviderChain`,
-and leave `credentials` unset to fall back to anonymous credentials.
+Both are optional. Leave `regionId` unset to fall back to the SDK's `DefaultAwsRegionProviderChain`, and
+call no credentials extension (leaving `credentialSource` unset) to fall back to anonymous credentials.
 
 ## Value Sources
 
@@ -197,7 +197,7 @@ Two concurrency models are available — choose based on which client you use:
 | `BatchGetGenericPackageVersionAsset` | `CodeartifactClient` (sync) | Gradle Worker API |
 | `AsyncBatchGetGenericPackageVersionAsset` | `CodeartifactAsyncClient` (async) | `CompletableFuture.allOf` |
 
-For BYO-client usage (without auto-registered build services), extend `AbstractWorkerBatchGetGenericPackageVersionAsset`
+For BYO-client usage (without a build service), extend `AbstractWorkerBatchGetGenericPackageVersionAsset`
 (sync) or `AbstractAsyncBatchGetGenericPackageVersionAsset` (async) and set the `service` or `client` property directly.
 
 ```kotlin
