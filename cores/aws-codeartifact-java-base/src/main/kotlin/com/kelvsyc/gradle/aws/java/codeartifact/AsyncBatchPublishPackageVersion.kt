@@ -27,8 +27,8 @@ import org.gradle.work.DisableCachingByDefault
  * }
  * ```
  *
- * For BYO-client usage (no auto-registration), extend [AbstractAsyncBatchPublishPackageVersion]
- * and set `client` directly.
+ * For a client not managed by a [CodeArtifactAsyncClientBuildService], extend
+ * [AbstractAsyncBatchPublishPackageVersion] and set `client` directly.
  *
  * For a Worker API-based approach using the synchronous client, use [BatchPublishPackageVersion].
  *

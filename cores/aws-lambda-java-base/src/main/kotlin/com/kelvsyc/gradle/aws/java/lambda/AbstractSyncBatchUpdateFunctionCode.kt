@@ -17,8 +17,8 @@ import software.amazon.awssdk.services.lambda.model.UpdateFunctionCodeRequest
  * `LastUpdateStatus` reaches `Successful` before proceeding to the next. There is no built-in retry
  * support — failures propagate immediately and stop the remaining updates.
  *
- * **BYO-service use:** Extend this class and set [service] directly. For automatic service registration via
- * `@ServiceReference`, extend [BatchUpdateFunctionCode] instead.
+ * **BYO-service use:** Extend this class and set [service] directly. For a task that declares
+ * `service` as a `@ServiceReference`, use [BatchUpdateFunctionCode] instead.
  *
  * @see BatchUpdateFunctionCode
  * @see AbstractAsyncBatchUpdateFunctionCode

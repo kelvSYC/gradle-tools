@@ -50,7 +50,6 @@ abstract class AbstractGetAuthorizationTokenWorkAction :
     interface Parameters : WorkParameters {
         /**
          * The build service managing the CodeArtifact client.
-         * Excluded from task snapshots.
          */
         @get:Internal
         val service: Property<CodeArtifactClientBuildService>

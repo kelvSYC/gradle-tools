@@ -16,14 +16,14 @@ import org.gradle.work.DisableCachingByDefault
  * tasks.register<AsyncBatchUpdateFunctionCode>("updateAll") {
  *     service.set(lambdaAsync)
  *     registerArtifact("api") {
- *         it.functionName.set("my-api-fn")
- *         it.zipFile.set(layout.buildDirectory.file("dist/api.zip"))
- *         it.publish.set(true)
+ *         functionName.set("my-api-fn")
+ *         zipFile.set(layout.buildDirectory.file("dist/api.zip"))
+ *         publish.set(true)
  *     }
  *     registerArtifact("worker") {
- *         it.functionName.set("my-worker-fn")
- *         it.zipFile.set(layout.buildDirectory.file("dist/worker.zip"))
- *         it.publish.set(true)
+ *         functionName.set("my-worker-fn")
+ *         zipFile.set(layout.buildDirectory.file("dist/worker.zip"))
+ *         publish.set(true)
  *     }
  *     versionArnsFile.set(layout.buildDirectory.file("lambda/version-arns.json"))
  * }

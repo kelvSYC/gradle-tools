@@ -11,7 +11,7 @@ import org.jfrog.artifactory.client.ArtifactoryClientBuilder
  * Build service managing an [Artifactory] client instance.
  *
  * Register an instance via [org.gradle.api.services.BuildServiceRegistry.registerIfAbsent], configuring
- * [Params.url], [Params.username], and [Params.password] as needed. The same registration can then be
+ * [Params.url], [Params.username], and [Params.passwordRef] as needed. The same registration can then be
  * shared with value sources, work actions and tasks via a `Property<ArtifactoryClientBuildService>` parameter.
  */
 abstract class ArtifactoryClientBuildService :

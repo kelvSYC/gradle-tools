@@ -27,8 +27,8 @@ import org.gradle.work.DisableCachingByDefault
  * val sdkZip: Provider<RegularFile> = downloadAll.flatMap { it.outputFileForArtifact("sdk") }
  * ```
  *
- * For BYO-client usage (no auto-registration), extend [AbstractAsyncBatchGetGenericPackageVersionAsset]
- * and set `client` directly.
+ * For a client not managed by a [CodeArtifactAsyncClientBuildService], extend
+ * [AbstractAsyncBatchGetGenericPackageVersionAsset] and set `client` directly.
  *
  * For a Worker API-based approach using the synchronous client, use [BatchGetGenericPackageVersionAsset].
  *

@@ -25,10 +25,10 @@ import org.gradle.api.tasks.Internal
  * the result to be cached.
  *
  * If the fetched asset may contain sensitive data, either:
- * - Use [GetGenericPackageVersionAssetAction] to download the asset to a file at task execution time, then read
- *   the file within the task action; or
- * - Call the [CodeArtifactClientBuildService] client directly inside a [org.gradle.workers.WorkAction.execute]
- *   body, where the result is never written to the cache.
+ * - Use the [GetGenericPackageVersionAsset] (or [BatchGetGenericPackageVersionAsset]) task to download the asset
+ *   to a file at task execution time, then read the file in the consuming task's action; or
+ * - Call the [CodeArtifactClientBuildService] client directly inside a `@TaskAction` body, where the result is
+ *   never written to the cache.
  *
  * If the fetched asset is non-sensitive (version manifests, changelogs, metadata), this `ValueSource` is safe to
  * use at configuration time.

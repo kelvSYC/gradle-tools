@@ -15,8 +15,8 @@ import javax.inject.Inject
  * worker executor manages thread-pool concurrency across submissions. There is no built-in retry support —
  * transient failures fail the worker action immediately.
  *
- * **BYO-service use:** Extend this class and set [service] directly. For automatic service registration via
- * `@ServiceReference`, extend [BatchGetGenericPackageVersionAsset] instead.
+ * **BYO-service use:** Extend this class and set [service] directly. For a task that declares
+ * `service` as a `@ServiceReference`, use [BatchGetGenericPackageVersionAsset] instead.
  *
  * @see BatchGetGenericPackageVersionAsset
  * @see AbstractAsyncBatchGetGenericPackageVersionAsset

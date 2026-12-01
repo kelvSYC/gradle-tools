@@ -24,7 +24,6 @@ abstract class WriteKvSecretAction : WorkAction<WriteKvSecretAction.Parameters> 
     interface Parameters : WorkParameters {
         /**
          * The Vault build service used to perform the write operation.
-         * Excluded from task snapshots.
          */
         @get:Internal
         val service: Property<VaultClientBuildService>
@@ -38,8 +37,9 @@ abstract class WriteKvSecretAction : WorkAction<WriteKvSecretAction.Parameters> 
         /**
          * The secret value to write.
          *
-         * This field is marked `@get:Internal` because it contains sensitive data.
-         * It does not contribute to task snapshots.
+         * Sensitive. Work parameters are never part of a task snapshot, so its `@get:Internal` has no
+         * effect; declare the value as `@get:Internal` on the submitting task so that it stays out of that
+         * task's snapshot. The configuration cache still stores a value known at configuration time.
          */
         @get:Internal
         val value: Property<String>

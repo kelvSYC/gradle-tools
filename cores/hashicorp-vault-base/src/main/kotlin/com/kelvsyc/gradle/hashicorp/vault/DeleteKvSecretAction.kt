@@ -22,7 +22,6 @@ abstract class DeleteKvSecretAction : WorkAction<DeleteKvSecretAction.Parameters
     interface Parameters : WorkParameters {
         /**
          * The Vault build service used to perform the delete operation.
-         * Excluded from task snapshots.
          */
         @get:Internal
         val service: Property<VaultClientBuildService>

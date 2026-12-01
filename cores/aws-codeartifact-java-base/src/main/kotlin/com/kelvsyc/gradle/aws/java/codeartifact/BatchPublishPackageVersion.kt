@@ -39,8 +39,8 @@ import org.gradle.work.DisableCachingByDefault
  * }
  * ```
  *
- * For BYO-service usage (no auto-registration), extend [AbstractWorkerBatchPublishPackageVersion]
- * and set `service` directly.
+ * To declare or wire `service` differently, extend [AbstractWorkerBatchPublishPackageVersion],
+ * whose `service` is a plain `@Internal` property.
  *
  * For an async-client-based approach, use [AsyncBatchPublishPackageVersion].
  *

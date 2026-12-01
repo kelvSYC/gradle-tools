@@ -48,7 +48,7 @@ interface VaultBuildServiceParams : BuildServiceParameters {
 
     /**
      * The AppRole role ID for [VaultCredentialSource.APP_ROLE] authentication.
-     * The role ID is non-sensitive and may appear in task snapshots.
+     * The role ID is non-sensitive. Like every build service parameter, it is stored in the configuration cache.
      */
     val roleId: Property<String>
 
