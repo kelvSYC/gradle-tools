@@ -5,7 +5,7 @@ import org.gradle.api.services.ServiceReference
 import org.gradle.work.DisableCachingByDefault
 
 /**
- * [DefaultTask] that updates the deployment package for multiple Lambda functions concurrently via
+ * [org.gradle.api.DefaultTask] that updates the deployment package for multiple Lambda functions concurrently via
  * `CompletableFuture`, wired to a [LambdaAsyncClientBuildService].
  *
  * All updates are initiated concurrently. Use [waitForActive] (default `true`) to control whether the task

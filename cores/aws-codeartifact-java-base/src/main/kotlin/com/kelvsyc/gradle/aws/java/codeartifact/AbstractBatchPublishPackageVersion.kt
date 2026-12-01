@@ -21,8 +21,8 @@ import javax.inject.Inject
 /**
  * Abstract root [DefaultTask] that publishes multiple assets to a CodeArtifact generic repository.
  *
- * Handles artifact registration and request building. Subclasses implement [doExecute] to provide
- * the actual upload concurrency model.
+ * Handles artifact registration and request building. Subclasses provide their own `@TaskAction`
+ * implementing the upload concurrency model.
  *
  * **`unfinished` flag:** When uploading multiple assets to the same package version (e.g., a jar and its
  * sources jar), set `unfinished = true` on all but the last asset. CodeArtifact marks the version as

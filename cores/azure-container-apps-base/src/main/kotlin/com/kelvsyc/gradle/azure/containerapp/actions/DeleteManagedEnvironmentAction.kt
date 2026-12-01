@@ -9,7 +9,7 @@ import org.gradle.workers.WorkParameters
 /**
  * [WorkAction] that deletes an Azure Container Apps managed environment.
  *
- * The environment name and resource group are read from the [service] parameters. Deletion fails
+ * The environment name and resource group are read from the [Parameters.service] parameters. Deletion fails
  * if the environment still contains container apps or jobs.
  */
 abstract class DeleteManagedEnvironmentAction : WorkAction<DeleteManagedEnvironmentAction.Parameters> {

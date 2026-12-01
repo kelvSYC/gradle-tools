@@ -9,10 +9,10 @@ import org.gradle.workers.WorkParameters
 
 /**
  * [WorkAction] that starts a manual execution of a Container App Job and writes the resulting
- * execution name to [executionNameFile].
+ * execution name to [Parameters.executionNameFile].
  *
  * The execution name can be consumed by downstream tasks (e.g. a polling task) via
- * [StartJobExecution.executionNameFile].
+ * [com.kelvsyc.gradle.azure.containerapp.tasks.StartJobExecution.executionNameFile].
  */
 abstract class StartJobExecutionAction : WorkAction<StartJobExecutionAction.Parameters> {
 

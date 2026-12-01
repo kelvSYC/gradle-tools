@@ -11,8 +11,8 @@ import org.gradle.api.tasks.Internal
  * Work action that polls a Cloud Run Job Execution until it reaches a terminal state.
  *
  * This action repeatedly fetches the execution status, waiting for either successful completion
- * or failure. Polls every [pollIntervalMs] milliseconds (default 5000ms). Raises an exception if
- * the execution is not complete after [maxWaitTimeMs] (default 30 minutes).
+ * or failure. Polls every [Parameters.pollIntervalMs] milliseconds (default 5000ms). Raises an exception if
+ * the execution is not complete after [Parameters.maxWaitTimeMs] (default 30 minutes).
  */
 abstract class WaitForExecutionAction : WorkAction<WaitForExecutionAction.Parameters> {
 

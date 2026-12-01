@@ -17,7 +17,8 @@ import javax.inject.Inject
  * [executionNameFile].
  *
  * The execution name written to [executionNameFile] can be read by downstream tasks — for
- * example, a task that polls for completion using [GetJobExecutionValueSource].
+ * example, a task that polls for completion using
+ * [com.kelvsyc.gradle.azure.containerapp.sources.GetJobExecutionValueSource].
  *
  * Delegates to [StartJobExecutionAction] via [WorkerExecutor.noIsolation].
  */

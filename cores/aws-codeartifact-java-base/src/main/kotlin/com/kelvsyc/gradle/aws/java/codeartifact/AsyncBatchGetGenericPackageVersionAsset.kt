@@ -5,7 +5,7 @@ import org.gradle.api.services.ServiceReference
 import org.gradle.work.DisableCachingByDefault
 
 /**
- * [DefaultTask] that downloads multiple assets from a CodeArtifact generic repository concurrently via
+ * [org.gradle.api.DefaultTask] that downloads multiple assets from a CodeArtifact generic repository concurrently via
  * `CompletableFuture`, wired to a [CodeArtifactAsyncClientBuildService].
  *
  * Register artifacts via [registerArtifact] and wire output files downstream with [outputFileForArtifact]:

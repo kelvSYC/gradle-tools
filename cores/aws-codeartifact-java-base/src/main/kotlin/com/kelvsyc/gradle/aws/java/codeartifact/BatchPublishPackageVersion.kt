@@ -5,7 +5,7 @@ import org.gradle.api.services.ServiceReference
 import org.gradle.work.DisableCachingByDefault
 
 /**
- * [DefaultTask] that publishes multiple assets to a CodeArtifact generic repository concurrently via the
+ * [org.gradle.api.DefaultTask] that publishes multiple assets to a CodeArtifact generic repository concurrently via the
  * Gradle Worker API, wired to a [CodeArtifactClientBuildService].
  *
  * Register artifacts via [registerArtifact]:

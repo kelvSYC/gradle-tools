@@ -5,9 +5,9 @@ import java.time.Instant
 /**
  * Temporary AWS session credentials issued by the AWS Security Token Service (STS) via an `AssumeRole` call.
  *
- * Instances of this class are produced at **task execution time** by [AbstractAssumeRoleWorkAction] subclasses
- * and passed to [AbstractAssumeRoleWorkAction.doExecute]. They must be consumed entirely within the
- * `doExecute` body — typically by constructing a short-lived AWS SDK client with a
+ * Instances of this class are produced at **task execution time** by subclasses of
+ * `AbstractAssumeRoleWorkAction` (in `aws-sts-java-base`) and passed to its `doExecute` function. They must be
+ * consumed entirely within the `doExecute` body — typically by constructing a short-lived AWS SDK client with a
  * `StaticCredentialsProvider` backed by these values.
  *
  * ## Configuration cache safety

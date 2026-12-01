@@ -11,8 +11,9 @@ import org.gradle.api.services.ServiceReference
  * environment.
  *
  * This is a chained service — it holds no credentials. The parent
- * [ContainerAppsEnvironmentBuildService] provides the [ContainerAppsApiManager] and resource
- * group; this service adds [jobName] to scope down to a single job.
+ * [ContainerAppsEnvironmentBuildService] provides the
+ * [com.azure.resourcemanager.appcontainers.ContainerAppsApiManager] and resource group; this service
+ * adds [Params.jobName] to scope down to a single job.
  *
  * [createClient] calls [com.azure.resourcemanager.appcontainers.fluent.JobsClient.getByResourceGroup]
  * and fails if the named job does not exist. Use [ContainerAppsEnvironmentBuildService] directly
@@ -26,8 +27,9 @@ abstract class ContainerAppJobBuildService :
      */
     interface Params : BuildServiceParameters {
         /**
-         * The parent environment service. Provides the [ContainerAppsApiManager] and resource
-         * group name. Credentials are managed entirely by this parent service.
+         * The parent environment service. Provides the
+         * [com.azure.resourcemanager.appcontainers.ContainerAppsApiManager] and resource group name.
+         * Credentials are managed entirely by this parent service.
          */
         @get:ServiceReference
         val environmentService: Property<ContainerAppsEnvironmentBuildService>

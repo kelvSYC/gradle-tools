@@ -5,7 +5,7 @@ import org.gradle.api.services.ServiceReference
 import org.gradle.work.DisableCachingByDefault
 
 /**
- * [DefaultTask] that updates the deployment package for multiple Lambda functions sequentially,
+ * [org.gradle.api.DefaultTask] that updates the deployment package for multiple Lambda functions sequentially,
  * wired to a [LambdaClientBuildService].
  *
  * Register functions via [registerArtifact]. Use [waitForActive] (default `true`) to control whether
