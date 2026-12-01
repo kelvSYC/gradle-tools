@@ -1,0 +1,66 @@
+package com.kelvsyc.gradle.jdbc
+
+import com.kelvsyc.gradle.clients.CredentialReference
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.provider.MapProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Classpath
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
+import org.gradle.workers.WorkerExecutor
+import javax.inject.Inject
+
+/**
+ * Base for tasks that run JDBC work: it holds the connection settings, and a subclass's task action submits an
+ * [AbstractJdbcWorkAction] to [workerExecutor] and fills its parameters with [connectionFrom].
+ *
+ * The `com.kelvsyc.gradle.jdbc` plugin adds the `jdbcDriverClasspath` configuration to [driverClasspath] of every task
+ * of this type. The task is never up to date by default, since Gradle cannot see the database's state; a subclass that
+ * declares real outputs can replace that with `outputs.upToDateWhen { }`.
+ *
+ * Designed to be extended. Takes no constructor parameters; [workerExecutor] is available to subclasses.
+ */
+abstract class AbstractJdbcTask : DefaultTask() {
+    /** The JDBC driver and anything it needs. */
+    @get:Classpath
+    abstract val driverClasspath: ConfigurableFileCollection
+
+    /** The JDBC URL. A password embedded in it is stored in the configuration cache; use [passwordRef] instead. */
+    @get:Input
+    abstract val url: Property<String>
+
+    /** The user name; optional. */
+    @get:Input
+    @get:Optional
+    abstract val user: Property<String>
+
+    /**
+     * Where to read the password at execution time; optional. Not a task input: it is a reference, not the secret,
+     * and changing where the password comes from is no reason to run again.
+     */
+    @get:Internal
+    abstract val passwordRef: Property<CredentialReference>
+
+    /** Further driver properties; `user` and `password` keys are rejected. Not secret-safe. */
+    @get:Input
+    abstract val connectionProperties: MapProperty<String, String>
+
+    /** The worker executor, for subclasses to submit their action. */
+    @get:Inject
+    protected abstract val workerExecutor: WorkerExecutor
+
+    init {
+        outputs.upToDateWhen { false }
+    }
+
+    /** Copies [task]'s connection settings into these work action parameters. */
+    protected fun AbstractJdbcWorkAction.Parameters.connectionFrom(task: AbstractJdbcTask) {
+        driverClasspath.from(task.driverClasspath)
+        url.set(task.url)
+        user.set(task.user)
+        passwordRef.set(task.passwordRef)
+        connectionProperties.set(task.connectionProperties)
+    }
+}
