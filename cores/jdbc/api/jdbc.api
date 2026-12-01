@@ -1,0 +1,18 @@
+public abstract class com/kelvsyc/gradle/jdbc/AbstractJdbcWorkAction : org/gradle/workers/WorkAction {
+	public fun <init> ()V
+	public final fun execute ()V
+	protected abstract fun execute (Ljava/sql/Connection;)V
+}
+
+public abstract interface class com/kelvsyc/gradle/jdbc/AbstractJdbcWorkAction$Parameters : org/gradle/workers/WorkParameters {
+	public abstract fun getConnectionProperties ()Lorg/gradle/api/provider/MapProperty;
+	public abstract fun getDriverClasspath ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getPasswordRef ()Lorg/gradle/api/provider/Property;
+	public abstract fun getUrl ()Lorg/gradle/api/provider/Property;
+	public abstract fun getUser ()Lorg/gradle/api/provider/Property;
+}
+
+public final class com/kelvsyc/gradle/jdbc/JdbcDriverNotFoundException : org/gradle/api/GradleException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
