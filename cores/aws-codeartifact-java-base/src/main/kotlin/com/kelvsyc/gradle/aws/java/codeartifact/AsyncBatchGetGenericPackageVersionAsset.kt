@@ -5,7 +5,7 @@ import org.gradle.api.services.ServiceReference
 import org.gradle.work.DisableCachingByDefault
 
 /**
- * [DefaultTask] that downloads multiple assets from a CodeArtifact generic repository concurrently via
+ * [org.gradle.api.DefaultTask] that downloads multiple assets from a CodeArtifact generic repository concurrently via
  * `CompletableFuture`, wired to a [CodeArtifactAsyncClientBuildService].
  *
  * Register artifacts via [registerArtifact] and wire output files downstream with [outputFileForArtifact]:
@@ -27,8 +27,8 @@ import org.gradle.work.DisableCachingByDefault
  * val sdkZip: Provider<RegularFile> = downloadAll.flatMap { it.outputFileForArtifact("sdk") }
  * ```
  *
- * For BYO-client usage (no auto-registration), extend [AbstractAsyncBatchGetGenericPackageVersionAsset]
- * and set `client` directly.
+ * For a client not managed by a [CodeArtifactAsyncClientBuildService], extend
+ * [AbstractAsyncBatchGetGenericPackageVersionAsset] and set `client` directly.
  *
  * For a Worker API-based approach using the synchronous client, use [BatchGetGenericPackageVersionAsset].
  *

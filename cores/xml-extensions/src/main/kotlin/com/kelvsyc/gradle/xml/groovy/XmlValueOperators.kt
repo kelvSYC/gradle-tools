@@ -8,7 +8,7 @@ import com.kelvsyc.kotlin.xml.XmlElement
  *
  * This extension is a **migration aid** for codebases transitioning from Groovy's `XmlSlurper`,
  * where dynamic property access like `root.dependencies.dependency` is idiomatic. In Kotlin,
- * prefer [XmlElement.element] or XPath queries via [com.kelvsyc.kotlin.xml.XmlElement.query]
+ * prefer [XmlElement.element] or XPath queries via [com.kelvsyc.kotlin.xml.query]
  * once the migration is complete.
  *
  * Remove the import of this package when the migration is finished.

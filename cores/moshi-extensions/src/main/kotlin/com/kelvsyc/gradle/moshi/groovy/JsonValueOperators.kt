@@ -10,8 +10,8 @@ import com.kelvsyc.kotlin.moshi.JsonValue
  *
  * This extension is a **migration aid** for codebases transitioning from Groovy's `JsonSlurper`,
  * where dynamic property access like `json.foo.bar` is idiomatic. In Kotlin, prefer the typed
- * accessors ([JsonValue.stringAt], [JsonValue.objectAt], etc.) or [JsonValue.at] for path-based
- * navigation once the migration is complete.
+ * accessors ([com.kelvsyc.kotlin.moshi.stringAt], [com.kelvsyc.kotlin.moshi.objectAt], etc.) or
+ * [JsonValue.at] for path-based navigation once the migration is complete.
  *
  * Remove the import of this package when the migration is finished.
  */
@@ -26,7 +26,7 @@ operator fun JsonValue.get(key: String): JsonValue? = when (this) {
  *
  * This extension is a **migration aid** for codebases transitioning from Groovy's `JsonSlurper`,
  * where indexed access like `json.items[0]` works on any parsed value. In Kotlin, prefer
- * [JsonValue.arrayAt] or [JsonValue.at] for path-based navigation once the migration is complete.
+ * [com.kelvsyc.kotlin.moshi.arrayAt] or [JsonValue.at] for path-based navigation once the migration is complete.
  *
  * Remove the import of this package when the migration is finished.
  */

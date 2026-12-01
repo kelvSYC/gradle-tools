@@ -20,8 +20,9 @@ import java.util.concurrent.ConcurrentHashMap
  * `LastUpdateStatus` reaches `Successful`. All futures are joined at the end of the task action. There is
  * no built-in retry support — failures propagate immediately. If any future fails, the task throws.
  *
- * **BYO-client use:** Extend this class and set [client] directly. For automatic service registration via
- * `@ServiceReference`, extend [AsyncBatchUpdateFunctionCode] instead.
+ * **BYO-client use:** Extend this class and set [client] directly. For a task whose client
+ * comes from the [LambdaAsyncClientBuildService] set on its `service` property, use
+ * [AsyncBatchUpdateFunctionCode] instead.
  *
  * @see AsyncBatchUpdateFunctionCode
  * @see AbstractSyncBatchUpdateFunctionCode

@@ -68,39 +68,38 @@ abstract class AbstractAssumeRoleWorkAction :
     /**
      * WorkParameters for [AbstractAssumeRoleWorkAction].
      *
-     * All fields except [service] and [externalId] contribute to task up-to-date checks.
+     * Work parameters are never part of a task's up-to-date check or snapshot: Gradle only serializes
+     * them for the worker, so input annotations on them have no effect. Whether a value reaches a task
+     * snapshot depends on how the submitting task declares it; declare a sensitive value such as
+     * [externalId] there as `@get:Internal`. The configuration cache still stores its value.
      */
     interface Parameters : WorkParameters {
         /**
          * The [StsClientBuildService] instance to use for the assume-role API call.
-         * Excluded from task snapshots to avoid serializing the underlying AWS SDK client.
          */
         @get:Internal
         val service: Property<StsClientBuildService>
 
         /**
          * The ARN of the IAM role to assume.
-         * Contributes to task up-to-date checks.
          */
         val roleArn: Property<String>
 
         /**
          * The name to tag this session with (used in CloudTrail and other AWS logs).
-         * Contributes to task up-to-date checks.
          */
         val roleSessionName: Property<String>
 
         /**
          * The duration of the temporary credential in seconds.
          * STS enforces a minimum of 900 seconds (15 minutes) and a maximum that varies by role.
-         * Contributes to task up-to-date checks.
          */
         val duration: Property<Long>
 
         /**
          * The external ID for cross-account trust (optional).
          * If the role's trust policy requires an external ID, set it here.
-         * Excluded from task snapshots to prevent logging sensitive values.
+         * Sensitive; see [Parameters] for keeping it out of the submitting task's snapshot.
          */
         @get:Internal
         val externalId: Property<String>

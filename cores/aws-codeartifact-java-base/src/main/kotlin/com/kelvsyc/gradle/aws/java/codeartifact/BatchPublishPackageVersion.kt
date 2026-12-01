@@ -5,7 +5,7 @@ import org.gradle.api.services.ServiceReference
 import org.gradle.work.DisableCachingByDefault
 
 /**
- * [DefaultTask] that publishes multiple assets to a CodeArtifact generic repository concurrently via the
+ * [org.gradle.api.DefaultTask] that publishes multiple assets to a CodeArtifact generic repository concurrently via the
  * Gradle Worker API, wired to a [CodeArtifactClientBuildService].
  *
  * Register artifacts via [registerArtifact]:
@@ -39,8 +39,8 @@ import org.gradle.work.DisableCachingByDefault
  * }
  * ```
  *
- * For BYO-service usage (no auto-registration), extend [AbstractWorkerBatchPublishPackageVersion]
- * and set `service` directly.
+ * To declare or wire `service` differently, extend [AbstractWorkerBatchPublishPackageVersion],
+ * whose `service` is a plain `@Internal` property.
  *
  * For an async-client-based approach, use [AsyncBatchPublishPackageVersion].
  *

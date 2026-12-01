@@ -16,8 +16,9 @@ import java.util.concurrent.CompletableFuture
  * All downloads are initiated immediately and joined at the end of the task action. There is no built-in
  * retry support — failures propagate immediately. If any future fails, the task throws.
  *
- * **BYO-client use:** Extend this class and set [client] directly. For automatic service registration via
- * `@ServiceReference`, extend [AsyncBatchGetGenericPackageVersionAsset] instead.
+ * **BYO-client use:** Extend this class and set [client] directly. For a task whose client
+ * comes from the [CodeArtifactAsyncClientBuildService] set on its `service` property, use
+ * [AsyncBatchGetGenericPackageVersionAsset] instead.
  *
  * @see AsyncBatchGetGenericPackageVersionAsset
  * @see AbstractWorkerBatchGetGenericPackageVersionAsset

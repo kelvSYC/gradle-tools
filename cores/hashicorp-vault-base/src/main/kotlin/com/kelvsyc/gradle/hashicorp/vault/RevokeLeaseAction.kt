@@ -25,14 +25,14 @@ abstract class RevokeLeaseAction : WorkAction<RevokeLeaseAction.Parameters> {
     interface Parameters : WorkParameters {
         /**
          * The Vault build service used to revoke the lease.
-         * Excluded from task snapshots.
          */
         @get:Internal
         val service: Property<VaultClientBuildService>
 
         /**
          * The Vault lease ID to revoke.
-         * Excluded from task snapshots as it is a sensitive runtime value.
+         * A sensitive runtime value. Work parameters are never part of a task snapshot; obtain the lease
+         * ID at execution time rather than from an input of the submitting task.
          */
         @get:Internal
         val leaseId: Property<String>

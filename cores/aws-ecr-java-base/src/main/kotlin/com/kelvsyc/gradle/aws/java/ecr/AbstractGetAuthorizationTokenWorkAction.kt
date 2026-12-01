@@ -43,7 +43,6 @@ abstract class AbstractGetAuthorizationTokenWorkAction :
     interface Parameters : WorkParameters {
         /**
          * The ECR build service used to retrieve the authorization token.
-         * Excluded from task snapshots.
          */
         @get:Internal
         val service: Property<EcrClientBuildService>

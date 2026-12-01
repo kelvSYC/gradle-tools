@@ -11,7 +11,7 @@ import org.gradle.api.services.ServiceReference
  *
  * This is a chained service — it does not hold credentials. The parent [FunctionAppClientBuildService]
  * provides the [com.azure.resourcemanager.appservice.AppServiceManager] and resource group;
- * this service adds [appName] and [functionName] to scope down to a single function.
+ * this service adds [Params.appName] and [Params.functionName] to scope down to a single function.
  *
  * The resolved [FunctionInfo] contains only non-sensitive metadata — no function keys or tokens.
  */

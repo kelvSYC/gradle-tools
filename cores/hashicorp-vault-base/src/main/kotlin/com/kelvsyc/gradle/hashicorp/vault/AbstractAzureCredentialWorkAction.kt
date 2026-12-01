@@ -37,10 +37,12 @@ import org.gradle.workers.WorkParameters
  *
  * ## Role sensitivity
  *
- * The [Parameters.role] property is not marked `@get:Internal` because the role name
- * is not a credential value — it contributes to Gradle's up-to-date checks. In
- * environments where role names are considered sensitive, mark the property
- * `@get:Internal` in the subclass parameters override.
+ * The [Parameters.role] name is not a credential value. Work parameters are never part of a
+ * task's up-to-date check or snapshot: Gradle only serializes and isolates them for the worker,
+ * and input annotations on them have no effect. Whether the role name reaches a task snapshot or
+ * the configuration cache depends on the task that submits this action. If role names are
+ * sensitive in your environment, declare the role on that task as `@get:Internal` rather than
+ * `@get:Input`; the configuration cache still stores its value.
  */
 abstract class AbstractAzureCredentialWorkAction :
     WorkAction<AbstractAzureCredentialWorkAction.Parameters> {
@@ -49,15 +51,13 @@ abstract class AbstractAzureCredentialWorkAction :
     interface Parameters : WorkParameters {
         /**
          * The Vault build service used to issue and revoke credentials.
-         * Excluded from task snapshots.
          */
         @get:Internal
         val service: Property<VaultClientBuildService>
 
         /**
-         * The Azure role configured in Vault. Not a credential value; contributes
-         * to Gradle's up-to-date checks. Mark `@get:Internal` in subclasses if the
-         * role name is considered sensitive in your environment.
+         * The Azure role configured in Vault. Not a credential value. See "Role sensitivity" in
+         * the class documentation for keeping it out of the submitting task's snapshot.
          */
         val role: Property<String>
     }

@@ -16,7 +16,7 @@ import retrofit2.converter.moshi.MoshiConverterFactory
  * Build service managing a [BitbucketCloudService] Retrofit client.
  *
  * Register an instance via [org.gradle.api.services.BuildServiceRegistry.registerIfAbsent], configuring
- * [Params.username] and [Params.password] (app password), and optionally [Params.baseUrl]. The same
+ * [Params.username] and [Params.passwordRef] (app password), and optionally [Params.baseUrl]. The same
  * registration can then be shared with value sources and work actions via a
  * `Property<BitbucketCloudClientBuildService>` parameter.
  */

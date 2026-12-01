@@ -5,7 +5,7 @@ import org.gradle.api.services.ServiceReference
 import org.gradle.work.DisableCachingByDefault
 
 /**
- * [DefaultTask] that updates the deployment package for multiple Lambda functions sequentially,
+ * [org.gradle.api.DefaultTask] that updates the deployment package for multiple Lambda functions sequentially,
  * wired to a [LambdaClientBuildService].
  *
  * Register functions via [registerArtifact]. Use [waitForActive] (default `true`) to control whether
@@ -16,9 +16,9 @@ import org.gradle.work.DisableCachingByDefault
  * tasks.register<BatchUpdateFunctionCode>("updateAll") {
  *     service.set(lambda)
  *     registerArtifact("api") {
- *         it.functionName.set("my-api-fn")
- *         it.zipFile.set(layout.buildDirectory.file("dist/api.zip"))
- *         it.publish.set(true)
+ *         functionName.set("my-api-fn")
+ *         zipFile.set(layout.buildDirectory.file("dist/api.zip"))
+ *         publish.set(true)
  *     }
  *     versionArnsFile.set(layout.buildDirectory.file("lambda/version-arns.json"))
  * }

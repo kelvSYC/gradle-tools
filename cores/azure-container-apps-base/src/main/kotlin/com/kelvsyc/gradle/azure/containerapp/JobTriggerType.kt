@@ -9,7 +9,10 @@ enum class JobTriggerType {
     /** Job must be started manually via the API or Gradle task. */
     MANUAL,
 
-    /** Job runs on a cron schedule defined in [CreateContainerAppJobAction.Parameters.cronExpression]. */
+    /**
+     * Job runs on a cron schedule defined in
+     * [com.kelvsyc.gradle.azure.containerapp.actions.CreateContainerAppJobAction.Parameters.cronExpression].
+     */
     SCHEDULED,
 
     /** Job runs in response to KEDA scale events. */

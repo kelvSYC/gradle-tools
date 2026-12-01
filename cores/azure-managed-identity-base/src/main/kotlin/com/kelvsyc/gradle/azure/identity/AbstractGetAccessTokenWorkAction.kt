@@ -52,7 +52,6 @@ abstract class AbstractGetAccessTokenWorkAction :
     interface Parameters : WorkParameters {
         /**
          * The managed identity build service used to retrieve the access token.
-         * Excluded from task snapshots.
          */
         @get:Internal
         val service: Property<ManagedIdentityCredentialBuildService>

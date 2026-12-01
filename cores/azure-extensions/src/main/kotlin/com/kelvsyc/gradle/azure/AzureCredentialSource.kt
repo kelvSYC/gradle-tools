@@ -45,7 +45,7 @@ enum class AzureCredentialSource {
 
     /**
      * Use an [com.azure.core.credential.AzureNamedKeyCredential] built from
-     * [AzureBuildServiceParams.accountName] and [AzureBuildServiceParams.accountKey].
+     * [AzureBuildServiceParams.accountName] and [AzureBuildServiceParams.accountKeyRef].
      *
      * Supported by Storage services. Key Vault does not support `AzureNamedKeyCredential`.
      */

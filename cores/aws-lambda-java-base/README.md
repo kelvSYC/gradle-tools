@@ -125,7 +125,7 @@ Two concurrency models are available — choose based on which client you use:
 | `BatchUpdateFunctionCode` | `LambdaClient` (sync) | Sequential |
 | `AsyncBatchUpdateFunctionCode` | `LambdaAsyncClient` (async) | `CompletableFuture.allOf` |
 
-For BYO-client usage (without auto-registered build services), extend `AbstractSyncBatchUpdateFunctionCode`
+To set the client or build service yourself, extend `AbstractSyncBatchUpdateFunctionCode`
 (sync) or `AbstractAsyncBatchUpdateFunctionCode` (async) and set the `service` or `client` property directly.
 
 ```kotlin

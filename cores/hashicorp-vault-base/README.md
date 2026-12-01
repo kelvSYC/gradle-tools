@@ -69,14 +69,14 @@ WorkActions for reading and writing Vault KV secrets:
 
 ### `WriteKvSecretAction`
 
-Writes a single key to a KV secrets engine path. The `service` and `value` parameters are marked `@get:Internal` for task caching.
+Writes a single key to a KV secrets engine path. Work parameters are never part of a task snapshot (see [Work parameters and snapshots](#work-parameters-and-snapshots)), so keep `value` out of the submitting task's inputs.
 
-| Parameter | Type | Snapshot | Description |
-|-----------|------|----------|-------------|
-| `service` | `Property<VaultClientBuildService>` | Excluded | Vault build service |
-| `path` | `Property<String>` | Included | KV path, e.g. `secret/data/myapp` (KV v2) |
-| `key` | `Property<String>` | Included | Key name within the secret |
-| `value` | `Property<String>` | Excluded | Secret value to write |
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `service` | `Property<VaultClientBuildService>` | Vault build service |
+| `path` | `Property<String>` | KV path, e.g. `secret/data/myapp` (KV v2) |
+| `key` | `Property<String>` | Key name within the secret |
+| `value` | `Property<String>` | Secret value to write (sensitive) |
 
 ```kotlin
 workerExecutor.noIsolation().submit(WriteKvSecretAction::class) {
@@ -89,12 +89,12 @@ workerExecutor.noIsolation().submit(WriteKvSecretAction::class) {
 
 ### `DeleteKvSecretAction`
 
-Deletes a KV path. The `service` parameter is marked `@get:Internal`.
+Deletes a KV path.
 
-| Parameter | Type | Snapshot | Description |
-|-----------|------|----------|-------------|
-| `service` | `Property<VaultClientBuildService>` | Excluded | Vault build service |
-| `path` | `Property<String>` | Included | KV path to delete |
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `service` | `Property<VaultClientBuildService>` | Vault build service |
+| `path` | `Property<String>` | KV path to delete |
 
 ```kotlin
 workerExecutor.noIsolation().submit(DeleteKvSecretAction::class) {
@@ -154,19 +154,14 @@ vault.get().withDatabaseCredential("my-db-role") { credential ->
 
 All abstract credential WorkActions expose these parameters:
 
-| Parameter | Type | Snapshot | Description |
-|-----------|------|----------|-------------|
-| `service` | `Property<VaultClientBuildService>` | Excluded | Vault build service |
-| `role` | `Property<String>` | Included | Role/roleset name (e.g. `my-db-role`) |
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `service` | `Property<VaultClientBuildService>` | Vault build service |
+| `role` | `Property<String>` | Role/roleset name (e.g. `my-db-role`) |
 
-**Note:** The `role` parameter is intentionally included in task snapshots because role names are not credentials — they are configuration. In environments where role names are sensitive, mark the parameter `@get:Internal` in your subclass:
+### Work parameters and snapshots
 
-```kotlin
-interface Parameters : AbstractDatabaseCredentialWorkAction.Parameters {
-    @get:Internal
-    override val role: Property<String>
-}
-```
+Work parameters are never part of a task's up-to-date check or snapshot: Gradle only serializes and isolates them for the worker, so input annotations such as `@get:Internal` on them have no effect. Whether a value such as the role name reaches a task snapshot or the configuration cache depends on the task that submits the action. Role names are not credentials, but if they are sensitive in your environment, declare the role on the submitting task as `@get:Internal` rather than `@get:Input`. The configuration cache still stores its value.
 
 ## Lease Revocation Strategy
 
