@@ -1,14 +1,9 @@
 package com.kelvsyc.gradle.jdbc
 
-import com.kelvsyc.gradle.clients.CredentialReference
-import com.kelvsyc.gradle.jdbc.internal.IsolatedJdbcConnector
-import org.gradle.api.file.ConfigurableFileCollection
-import org.gradle.api.provider.MapProperty
-import org.gradle.api.provider.Property
+import com.kelvsyc.gradle.jdbc.internal.JdbcConnections
 import org.gradle.workers.WorkAction
 import org.gradle.workers.WorkParameters
 import java.sql.Connection
-import java.util.Properties
 
 /**
  * Base for work actions that use a JDBC connection: implement [execute] with a [Connection].
@@ -25,27 +20,10 @@ import java.util.Properties
  */
 abstract class AbstractJdbcWorkAction<P : AbstractJdbcWorkAction.Parameters> : WorkAction<P> {
     /**
-     * Connection settings of [AbstractJdbcWorkAction].
+     * Parameters of [AbstractJdbcWorkAction]: the connection settings of [JdbcConnectionParameters]. Subclasses extend
+     * it with their own.
      */
-    interface Parameters : WorkParameters {
-        /** The JDBC driver and anything it needs; usually the `jdbcDriverClasspath` configuration. */
-        val driverClasspath: ConfigurableFileCollection
-
-        /** The JDBC URL. */
-        val url: Property<String>
-
-        /** The user name passed to the driver as `user`; optional. */
-        val user: Property<String>
-
-        /** Where to read the password at execution time, passed to the driver as `password`; optional. */
-        val passwordRef: Property<CredentialReference>
-
-        /**
-         * Further driver properties; optional. The keys `user` and `password` (in any case) are rejected: use [user]
-         * and [passwordRef]. These values are not secret-safe.
-         */
-        val connectionProperties: MapProperty<String, String>
-    }
+    interface Parameters : WorkParameters, JdbcConnectionParameters
 
     /**
      * Connects and runs [execute] with the connection, then closes it.
@@ -54,19 +32,7 @@ abstract class AbstractJdbcWorkAction<P : AbstractJdbcWorkAction.Parameters> : W
      * @throws JdbcDriverNotFoundException if no driver on the classpath accepts the URL
      */
     final override fun execute() {
-        val settings = parameters
-        val extra = settings.connectionProperties.getOrElse(emptyMap())
-        val reserved = extra.keys.filter { it.lowercase() in RESERVED_KEYS }
-        require(reserved.isEmpty()) {
-            "Connection properties $reserved are not allowed: set the user with 'user' and the password with 'passwordRef'."
-        }
-        val properties = Properties()
-        properties.putAll(extra)
-        settings.user.orNull?.let { properties.setProperty("user", it) }
-        settings.passwordRef.orNull?.let { properties.setProperty("password", it.resolve()) }
-        IsolatedJdbcConnector(settings.driverClasspath.files).use { connector ->
-            connector.connect(settings.url.get(), properties).use { execute(it) }
-        }
+        JdbcConnections.withConnection(parameters) { execute(it) }
     }
 
     /**
@@ -74,8 +40,4 @@ abstract class AbstractJdbcWorkAction<P : AbstractJdbcWorkAction.Parameters> : W
      * anything obtained from it beyond this call.
      */
     protected abstract fun execute(connection: Connection)
-
-    private companion object {
-        val RESERVED_KEYS = setOf("user", "password")
-    }
 }
