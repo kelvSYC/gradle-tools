@@ -20,7 +20,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check release label
-        uses: kelvSYC/gradle-build-conventions/.github/actions/release-label@9738d5f03eb0b2cdedae949dbbb82991e7e5b875 # v0.10.0
+        uses: kelvSYC/gradle-build-conventions/.github/actions/release-label@3647467881e44e2370eecc463029b823cc47fa1d # v0.10.2
         with:
           base-sha: ${{ github.event.pull_request.base.sha }}
           head-sha: ${{ github.event.pull_request.head.sha }}
