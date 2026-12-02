@@ -253,15 +253,27 @@ writes the value to a file, run when the value should be refreshed, and configur
 tasks.register<WriteReleaseVersion>("refreshReleaseVersion") {
     url = "jdbc:postgresql://db/releases"
     outputFile = layout.projectDirectory.file("release-version.txt")
+    outputs.upToDateWhen { false } // the value is in the database, which Gradle cannot see
 }
 
+// A default until the file exists, so that the build, and refreshReleaseVersion itself, still configures.
 val releaseVersion = providers.fileContents(layout.projectDirectory.file("release-version.txt")).asText
-    .orElse(providers.provider { error("Run ./gradlew refreshReleaseVersion first") })
+    .map { it.trim() }
+    .orElse("unknown")
 ```
 
 Run `./gradlew refreshReleaseVersion` when the value should change. Configuration then reads a file, which is cheap,
 works offline, and invalidates the configuration cache exactly when the file changes. Commit the file, or produce it
 in CI before the build, depending on whether the value belongs in version control.
+
+Two details make the recipe work:
+
+- **The refresh task must always run.** It has an output file, so without `outputs.upToDateWhen { false }` Gradle would
+  consider it up to date while its settings and the file are unchanged, and skip the query, keeping the old value.
+- **Configuration must not fail without the file.** Gradle configures the build before running any task, including
+  `refreshReleaseVersion`, so an error when the file is missing would stop the one command that creates it. Use a
+  default, and make the build logic that the value shapes handle it (skip, or fail only in the tasks that need the
+  real value).
 
 ### Secrets
 

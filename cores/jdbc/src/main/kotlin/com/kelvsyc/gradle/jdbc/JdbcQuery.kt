@@ -36,7 +36,7 @@ abstract class JdbcQuery : AbstractJdbcValueSource<List<Map<String, String?>>, J
         val parameters: ListProperty<Any>
     }
 
-    override fun validate() {
+    final override fun validate() {
         parameters.parameters.getOrElse(emptyList()).forEachIndexed { index, value ->
             require(SUPPORTED_TYPES.any { it.isInstance(value) }) {
                 "parameters[$index] has unsupported type ${value.javaClass.simpleName}; supported: " +
@@ -45,7 +45,7 @@ abstract class JdbcQuery : AbstractJdbcValueSource<List<Map<String, String?>>, J
         }
     }
 
-    override fun obtain(connection: Connection): List<Map<String, String?>> =
+    final override fun obtain(connection: Connection): List<Map<String, String?>> =
         connection.prepareStatement(parameters.query.get()).use { statement ->
             parameters.parameters.getOrElse(emptyList()).forEachIndexed { index, value ->
                 statement.setObject(index + 1, value)

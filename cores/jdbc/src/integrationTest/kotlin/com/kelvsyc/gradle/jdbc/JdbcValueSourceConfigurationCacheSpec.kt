@@ -24,6 +24,7 @@ private fun project(name: String, db: File, body: String): File {
             import com.kelvsyc.gradle.jdbc.JdbcQuery
             import com.kelvsyc.gradle.jdbc.RunSqlScripts
             import com.kelvsyc.gradle.jdbc.fixtures.PrintValue
+            import com.kelvsyc.gradle.jdbc.fixtures.WriteQueryValue
 
             apply(plugin = "com.kelvsyc.gradle.jdbc")
 
@@ -149,5 +150,39 @@ class JdbcValueSourceConfigurationCacheSpec : FunSpec({
             """
         )
         cc(dir, "print").output shouldContain "VALUE=3"
+    }
+
+    test("exit recipe: refresh works on a fresh checkout and picks up a changed value") {
+        val db = tempdir().resolve("db")
+        val seeder = Seeder(db)
+        // The README's "Moving off configuration-time reads" recipe, with this repository's fixture as the refresh task.
+        val dir = project(
+            "exit-recipe",
+            db,
+            """
+            tasks.register<WriteQueryValue>("refreshReleaseVersion") {
+                url.set(dbUrl)
+                query.set("select v from kv where k = 'version'")
+                outputFile.set(layout.projectDirectory.file("release-version.txt"))
+                outputs.upToDateWhen { false } // the value is in the database, which Gradle cannot see
+            }
+
+            // A default until the file exists, so that the build (and refreshReleaseVersion itself) still configures.
+            val releaseVersion = providers.fileContents(layout.projectDirectory.file("release-version.txt")).asText
+                .map { it.trim() }
+                .orElse("unknown")
+
+            // Read at the top level, as a value that shapes the build would be.
+            val version = releaseVersion.get()
+            tasks.register<PrintValue>("print") { value.set(version) }
+            """
+        )
+        cc(dir, "print").output shouldContain "VALUE=unknown"
+        seeder.set("1.0")
+        cc(dir, "refreshReleaseVersion")
+        cc(dir, "print").output shouldContain "VALUE=1.0"
+        seeder.set("2.0")
+        cc(dir, "refreshReleaseVersion")
+        cc(dir, "print").output shouldContain "VALUE=2.0"
     }
 })

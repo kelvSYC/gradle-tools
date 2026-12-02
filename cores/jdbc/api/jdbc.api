@@ -48,8 +48,8 @@ public abstract class com/kelvsyc/gradle/jdbc/JdbcExtension {
 public abstract class com/kelvsyc/gradle/jdbc/JdbcQuery : com/kelvsyc/gradle/jdbc/AbstractJdbcValueSource {
 	public fun <init> ()V
 	public synthetic fun obtain (Ljava/sql/Connection;)Ljava/lang/Object;
-	protected fun obtain (Ljava/sql/Connection;)Ljava/util/List;
-	protected fun validate ()V
+	protected final fun obtain (Ljava/sql/Connection;)Ljava/util/List;
+	protected final fun validate ()V
 }
 
 public abstract interface class com/kelvsyc/gradle/jdbc/JdbcQuery$Parameters : com/kelvsyc/gradle/jdbc/AbstractJdbcValueSource$Parameters {

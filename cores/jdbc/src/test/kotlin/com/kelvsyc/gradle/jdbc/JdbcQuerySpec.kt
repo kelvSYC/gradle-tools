@@ -10,6 +10,7 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.gradle.testfixtures.ProjectBuilder
+import java.lang.reflect.Modifier
 import java.math.BigDecimal
 import java.sql.Connection
 import java.time.LocalDate
@@ -94,5 +95,10 @@ class JdbcQuerySpec : FunSpec({
     test("rejects duplicate column labels") {
         val e = shouldThrow<IllegalStateException> { query(newUrl(), "select 1 as a, 2 as a") }
         e.message shouldContain "A"
+    }
+
+    test("cannot be customised by overriding validate or obtain") {
+        Modifier.isFinal(JdbcQuery::class.java.getDeclaredMethod("validate").modifiers) shouldBe true
+        Modifier.isFinal(JdbcQuery::class.java.getDeclaredMethod("obtain", Connection::class.java).modifiers) shouldBe true
     }
 })
