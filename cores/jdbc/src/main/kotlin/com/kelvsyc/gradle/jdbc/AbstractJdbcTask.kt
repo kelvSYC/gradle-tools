@@ -18,8 +18,9 @@ import javax.inject.Inject
  * [AbstractJdbcWorkAction] to [workerExecutor] and fills its parameters with [connectionFrom].
  *
  * The `com.kelvsyc.gradle.jdbc` plugin adds the `jdbcDriverClasspath` configuration to [driverClasspath] of every task
- * of this type. The task is never up to date by default, since Gradle cannot see the database's state; a subclass that
- * declares real outputs can replace that with `outputs.upToDateWhen { }`.
+ * of this type. A task that declares no outputs, like [RunSqlScripts], runs every time. A subclass that declares outputs
+ * is up to date when its inputs and outputs are unchanged, although Gradle cannot see the database's state: if its
+ * outputs depend on that state, it should add `outputs.upToDateWhen { false }`.
  *
  * Designed to be extended. Takes no constructor parameters; [workerExecutor] is available to subclasses.
  */
@@ -52,10 +53,6 @@ abstract class AbstractJdbcTask : DefaultTask() {
     /** The worker executor, for subclasses to submit their action. */
     @get:Inject
     protected abstract val workerExecutor: WorkerExecutor
-
-    init {
-        outputs.upToDateWhen { false }
-    }
 
     /** Copies [task]'s connection settings into these work action parameters. */
     protected fun AbstractJdbcWorkAction.Parameters.connectionFrom(task: AbstractJdbcTask) {

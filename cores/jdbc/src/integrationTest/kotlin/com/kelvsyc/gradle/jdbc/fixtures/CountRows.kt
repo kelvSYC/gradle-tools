@@ -17,6 +17,11 @@ abstract class CountRows : AbstractJdbcTask() {
     @get:OutputFile
     abstract val outputFile: RegularFileProperty
 
+    init {
+        // The count depends on the database, which Gradle cannot see.
+        outputs.upToDateWhen { false }
+    }
+
     /** Submits [CountRowsAction]. */
     @TaskAction
     fun count() {

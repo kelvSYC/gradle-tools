@@ -30,4 +30,17 @@ class SqlScriptSplitterSpec : FunSpec({
     test("a statement starts at its first non-blank line") {
         SqlScriptSplitter.split("\n\nselect 1\n", null) shouldBe listOf(SqlStatement("select 1", 3))
     }
+
+    test("comment-only statements are dropped") {
+        SqlScriptSplitter.split("-- seed data, intentionally empty\n", null).shouldBeEmpty()
+        SqlScriptSplitter.split("select 1\n/\n-- end\n", "/") shouldBe listOf(SqlStatement("select 1", 1))
+    }
+
+    test("a statement with comments and SQL is kept whole") {
+        SqlScriptSplitter.split("-- header\nselect 1", null) shouldBe listOf(SqlStatement("-- header\nselect 1", 1))
+    }
+
+    test("a leading byte order mark is removed") {
+        SqlScriptSplitter.split("\uFEFFselect 1", null) shouldBe listOf(SqlStatement("select 1", 1))
+    }
 })

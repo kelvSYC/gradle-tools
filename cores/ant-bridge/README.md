@@ -228,7 +228,7 @@ dependencies {
 ```
 
 This is a stop-gap. The [jdbc core](../jdbc/README.md) is where `<sql>` should end up: its `RunSqlScripts` task runs
-script files with the same row delimiters, and its `AbstractJdbcWorkAction` replaces `<sql>` calls mixed with other
+script files split on row delimiters (see its [Ant `<sql>` notes](../jdbc/README.md#ant-sql) for the differences), and its `AbstractJdbcWorkAction` replaces `<sql>` calls mixed with other
 logic, with no Ant left in the build.
 
 ### `filter(...)` with Ant filter readers

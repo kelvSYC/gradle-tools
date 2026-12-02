@@ -20,6 +20,19 @@ configure<DokkaExtension> {
     }
 }
 
+// The driver shim: plain Java defined at run time inside each isolated driver class loader. See INTERNALS.md for why
+// it is Java and why it ships as resources.
+val driverShim = sourceSets.create("driverShim")
+
+// Shim classes ship as resources under a non-class name: the plugin's loader never sees them as classes, and the main
+// source set has no Java for the javadoc task to reject.
+tasks.processResources {
+    from(driverShim.output.classesDirs) {
+        into("jdbc-driver-shim")
+        rename { "$it.bin" }
+    }
+}
+
 dependencies {
     api("com.kelvsyc.gradle:clients-base")
 

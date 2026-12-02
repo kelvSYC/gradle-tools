@@ -28,9 +28,9 @@ class AbstractJdbcTaskSpec : FunSpec({
         p.connectionProperties.get() shouldBe mapOf("MODE" to "PostgreSQL")
     }
 
-    test("is never up to date by default") {
+    test("adds no up-to-date predicate, so a subclass with outputs decides itself") {
         val t = task()
-        t.outputs.upToDateSpec.isSatisfiedBy(t) shouldBe false
+        t.outputs.upToDateSpec.isSatisfiedBy(t) shouldBe true
     }
 
     test("passwordRef is not a task input") {

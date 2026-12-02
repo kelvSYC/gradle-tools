@@ -36,7 +36,10 @@ layered class loaders is rarely the one holding the driver. Build scripts used t
 jar to the system class loader (`ClassLoader.systemClassLoader.addURL(...)`, broken since Java 9), to
 `buildscript.classLoader` or to `GroovyObject.class.classLoader`. This plugin does not use `DriverManager`: each action
 loads the drivers in a class loader of its own, finds them through `META-INF/services/java.sql.Driver` and connects to
-the one that accepts the URL.
+the one that accepts the URL. When the action finishes it deregisters the drivers it loaded from `DriverManager`,
+so repeated runs in a long-lived daemon do not accumulate driver classes. Drivers that start threads of their own
+(MySQL's connection cleanup thread, for example) can still keep one copy alive per run. How this works is described
+in [INTERNALS.md](INTERNALS.md).
 
 ## Connection settings
 
@@ -90,11 +93,13 @@ tasks.register<RunSqlScripts>("resetTestDatabase") {
 Without `delimiter`, each file is sent to the driver as one statement: fine for drivers that accept several statements
 in one call (H2, MySQL with `allowMultiQueries=true`, PostgreSQL), not for others. With it, `select 1 / 2` stays one
 statement and only a line holding just `/` splits. SQL is never parsed, so semicolons, `$$`-quoted bodies and PL/SQL
-blocks are not understood: write one statement per delimited block, or use Flyway or Liquibase. `autoCommit = true` is
-the default because DDL is not transactional on several databases (MySQL, Oracle).
+blocks are not understood: write one statement per delimited block, or use Flyway or Liquibase. Statements made only of
+blank lines and `--` comment lines are skipped, since several databases reject an empty query, and a leading UTF-8
+byte order mark is removed. `autoCommit = true` is the default because DDL is not transactional on several databases
+(MySQL, Oracle).
 
 A failing statement fails the task with `SqlScriptException`, naming the file, the statement's position and its first
-line. The task is never up to date and never cached, since Gradle cannot see the database.
+line. The task declares no outputs, so it runs every time, and it is never cached.
 
 ## Your own JDBC tasks
 
@@ -125,6 +130,10 @@ abstract class CountRows : AbstractJdbcTask() {
     @get:OutputFile
     abstract val outputFile: RegularFileProperty
 
+    init {
+        outputs.upToDateWhen { false } // the count depends on the database
+    }
+
     @TaskAction
     fun count() {
         workerExecutor.noIsolation().submit(CountRowsAction::class.java) {
@@ -140,7 +149,11 @@ abstract class CountRows : AbstractJdbcTask() {
 `AbstractJdbcTask` for subclasses. Any work queue works: the action isolates the driver itself, so the queue's
 isolation mode only decides where it runs (`processIsolation()` runs it in a worker process, which reads
 `passwordRef`'s environment variable or system property from its own environment), and the queue's classpath needs
-nothing. A task with real outputs can replace the default `outputs.upToDateWhen { false }`.
+nothing.
+
+A task without outputs runs every time. A task with outputs, like `CountRows`, is up to date when its inputs and
+outputs are unchanged, but Gradle cannot see the database: if the outputs depend on its state, add
+`outputs.upToDateWhen { false }` to the task's `init` block, as `CountRows` should.
 
 Use the connection with plain JDBC or a library of your choice (Exposed, jOOQ, kotliquery): add the library to your
 build logic's dependencies, as usual.
@@ -188,7 +201,18 @@ connection the action receives.
 
 ### Ant `<sql>`
 
-`RunSqlScripts` covers `<sql src="..." delimiter="/" delimitertype="row">` and `<sql>` with one statement per file.
+`<sql src="..." delimiter="/" delimitertype="row">`, and `<sql>` with one statement per file, map to `RunSqlScripts`,
+with these differences:
+
+- **Transactions.** Ant's `autocommit` defaults to `false`, running each source file in one transaction;
+  `RunSqlScripts` defaults to `autoCommit = true`. Set `autoCommit = false` for Ant's behaviour.
+- **Comments.** Ant (with the default `keepformat="false"`) drops lines starting with `--`, `//` or `REM`.
+  `RunSqlScripts` drops only statements made entirely of `--` lines and sends other comment lines to the driver with
+  the statement; `//` and `REM` lines are sent as they are.
+- **Delimiter case.** Ant matches a row delimiter case-sensitively; `RunSqlScripts` ignores case.
+- **Default delimiter.** Ant splits on `;` at the end of a line by default (`delimitertype="normal"`). `RunSqlScripts`
+  has no such mode: without `delimiter`, each file is one statement.
+
 Until a build can move, ant-bridge keeps an existing `<sql>` running; see its
 [`<sql>` recipe](../ant-bridge/README.md#ant-sql).
 

@@ -6,9 +6,13 @@ internal data class SqlStatement(val text: String, val startLine: Int)
 /**
  * Splits SQL script text into statements without parsing SQL: with no delimiter the whole text is one statement;
  * otherwise only lines consisting solely of the delimiter (ignoring case and surrounding whitespace) separate
- * statements. Blank statements are dropped.
+ * statements. Statements that are blank or only full-line `--` comments are dropped, since several databases reject
+ * an empty query. A leading byte order mark is removed.
  */
 internal object SqlScriptSplitter {
+    private const val LINE_COMMENT = "--"
+    private const val BYTE_ORDER_MARK = "\uFEFF"
+
     fun split(text: String, delimiter: String?): List<SqlStatement> {
         val statements = mutableListOf<SqlStatement>()
         val buffer = mutableListOf<String>()
@@ -16,12 +20,14 @@ internal object SqlScriptSplitter {
 
         fun flush() {
             val statement = buffer.joinToString("\n").trim()
-            if (statement.isNotEmpty()) statements += SqlStatement(statement, startLine)
+            if (buffer.any { it.isNotBlank() && !it.trim().startsWith(LINE_COMMENT) }) {
+                statements += SqlStatement(statement, startLine)
+            }
             buffer.clear()
             startLine = 0
         }
 
-        text.lines().forEachIndexed { index, line ->
+        text.removePrefix(BYTE_ORDER_MARK).lines().forEachIndexed { index, line ->
             if (delimiter != null && line.trim().equals(delimiter.trim(), ignoreCase = true)) {
                 flush()
             } else {

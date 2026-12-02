@@ -5,6 +5,7 @@ import com.kelvsyc.gradle.jdbc.TestH2
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import java.io.File
@@ -54,5 +55,13 @@ class IsolatedJdbcConnectorSpec : FunSpec({
         IsolatedJdbcConnector(listOf(rejectingDriverJar()) + TestH2.classpath).use { c ->
             c.connect("jdbc:h2:mem:d", Properties()).use { it.metaData.driverName shouldContain "H2" }
         }
+    }
+
+    test("deregisters the drivers it loaded from DriverManager when closed") {
+        val connector = IsolatedJdbcConnector(TestH2.classpath)
+        connector.connect("jdbc:h2:mem:e", Properties()).close()
+        connector.registeredDriverCount() shouldBeGreaterThan 0
+        connector.close()
+        connector.registeredDriverCount() shouldBe 0
     }
 })
