@@ -17,8 +17,18 @@ abstract class CountRowsAction : AbstractJdbcWorkAction<CountRowsAction.Paramete
     }
 
     override fun execute(connection: Connection) {
-        val rs = connection.createStatement().executeQuery("select count(*) from ${parameters.table.get()}")
-        rs.next()
-        parameters.outputFile.get().asFile.writeText(rs.getInt(1).toString())
+        // A table name cannot be a bound parameter: check it against the tables this fixture supports instead.
+        val table = parameters.table.get()
+        require(table in COUNTABLE_TABLES) { "Unsupported table: $table" }
+        connection.prepareStatement("select count(*) from $table").use { statement ->
+            statement.executeQuery().use { rows ->
+                rows.next()
+                parameters.outputFile.get().asFile.writeText(rows.getInt(1).toString())
+            }
+        }
+    }
+
+    private companion object {
+        val COUNTABLE_TABLES = setOf("t")
     }
 }

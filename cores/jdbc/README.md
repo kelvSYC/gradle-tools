@@ -106,24 +106,26 @@ connection that is closed when `execute` returns or throws; do not keep it, or a
 call.
 
 ```kotlin
-abstract class CountRowsAction : AbstractJdbcWorkAction<CountRowsAction.Parameters>() {
+abstract class CountBooksAction : AbstractJdbcWorkAction<CountBooksAction.Parameters>() {
     interface Parameters : AbstractJdbcWorkAction.Parameters {
-        val table: Property<String>
+        val author: Property<String>
         val outputFile: RegularFileProperty
     }
 
     override fun execute(connection: Connection) {
-        connection.prepareStatement("select count(*) from ${parameters.table.get()}").use { statement ->
-            val rows = statement.executeQuery()
-            rows.next()
-            parameters.outputFile.get().asFile.writeText(rows.getInt(1).toString())
+        connection.prepareStatement("select count(*) from books where author = ?").use { statement ->
+            statement.setString(1, parameters.author.get())
+            statement.executeQuery().use { rows ->
+                rows.next()
+                parameters.outputFile.get().asFile.writeText(rows.getInt(1).toString())
+            }
         }
     }
 }
 
-abstract class CountRows : AbstractJdbcTask() {
+abstract class CountBooks : AbstractJdbcTask() {
     @get:Input
-    abstract val table: Property<String>
+    abstract val author: Property<String>
 
     @get:OutputFile
     abstract val outputFile: RegularFileProperty
@@ -134,10 +136,10 @@ abstract class CountRows : AbstractJdbcTask() {
 
     @TaskAction
     fun count() {
-        workerExecutor.noIsolation().submit(CountRowsAction::class.java) {
-            connectionFrom(this@CountRows)
-            table.set(this@CountRows.table)
-            outputFile.set(this@CountRows.outputFile)
+        workerExecutor.noIsolation().submit(CountBooksAction::class.java) {
+            connectionFrom(this@CountBooks)
+            author.set(this@CountBooks.author)
+            outputFile.set(this@CountBooks.outputFile)
         }
     }
 }
@@ -149,9 +151,24 @@ isolation mode only decides where it runs (`processIsolation()` runs it in a wor
 `passwordRef`'s environment variable or system property from its own environment), and the queue's classpath needs
 nothing.
 
-A task without outputs runs every time. A task with outputs, like `CountRows`, is up to date when its inputs and
+A task without outputs runs every time. A task with outputs, like `CountBooks`, is up to date when its inputs and
 outputs are unchanged, but Gradle cannot see the database: if the outputs depend on its state, add
-`outputs.upToDateWhen { false }` to the task's `init` block, as `CountRows` should.
+`outputs.upToDateWhen { false }` to the task's `init` block, as `CountBooks` does.
+
+### Keep values out of the SQL text
+
+Task properties often come from outside the build script (`-P` properties, environment variables, files), so treat
+them as untrusted. Bind every value with a `?` placeholder and `setString`/`setInt`/`setObject`, as `CountBooksAction`
+does; never build SQL with a string template such as `"... where author = '${author}'"`.
+
+Placeholders cannot stand for identifiers (table and column names). When one must vary, check it against a fixed set
+of the names the task supports, and only then put it into the SQL text:
+
+```kotlin
+val table = parameters.table.get()
+require(table in setOf("books", "authors")) { "Unsupported table: $table" }
+connection.prepareStatement("select count(*) from $table").use { /* ... */ }
+```
 
 Use the connection with plain JDBC or a library of your choice (Exposed, jOOQ, kotliquery): add the library to your
 build logic's dependencies, as usual.
