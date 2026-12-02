@@ -21,6 +21,7 @@ Standalone Gradle plugins that solve a specific build problem. Apply them direct
 | `aws-lambda-jvm-plugin` | `com.kelvsyc.gradle.aws-lambda-jvm` (and `.runtime`, `.fat-package`, `.thin-package`, `.layered`) | Composable JVM Lambda packaging plugins: fat-JAR and thin-JAR deployment ZIPs | 8.14 |
 | `aws-lambda-jvm-deploy-plugin` | `com.kelvsyc.gradle.aws-lambda-jvm.deploy`, `.layered-deploy`, `.upload` | Wires the `aws-lambda-jvm-plugin` deployment ZIP to an AWS Lambda upload task | 8.14 |
 | `ant-bridge` | `com.kelvsyc.gradle.ant-bridge` | Configuration-cache-safe bridge for legacy Ant usage past Gradle 10: Ant property loading as a `ValueSource`, Ant calls in tasks via the Worker API | 8.14 |
+| `jdbc` | `com.kelvsyc.gradle.jdbc` | Task-time SQL with JDBC drivers loaded from a dependency configuration in an isolated class loader; `RunSqlScripts` and bases for your own tasks | 8.14 |
 
 All plugin IDs are prefixed with `com.kelvsyc.gradle.`. A core's plugin IDs are not derived from its directory name; each is declared in the core's `gradlePlugin` block.
 

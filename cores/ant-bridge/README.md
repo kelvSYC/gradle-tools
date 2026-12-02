@@ -217,6 +217,20 @@ antBridge.importBuild('build.xml') { taskName { "ant-$it" } }
 The old form, `antBridge.importBuild('build.xml') { t -> "ant-$t" }`, still compiles, but the closure is then the
 configuration action: its result is ignored and no task is renamed.
 
+### Ant `<sql>`
+
+`<sql>` needs its JDBC driver on the Ant classpath. Add the driver to `antBridge` and keep the call as it is:
+
+```kotlin
+dependencies {
+    antBridge("org.postgresql:postgresql:42.7.4")
+}
+```
+
+This is a stop-gap. The [jdbc core](../jdbc/README.md) is where `<sql>` should end up: its `RunSqlScripts` task runs
+script files with the same row delimiters, and its `AbstractJdbcWorkAction` replaces `<sql>` calls mixed with other
+logic, with no Ant left in the build.
+
 ### `filter(...)` with Ant filter readers
 
 `filter(ReplaceTokens::class, ...)` and the other Ant filter readers do not need the bridge. See

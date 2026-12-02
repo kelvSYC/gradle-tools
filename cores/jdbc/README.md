@@ -1,0 +1,201 @@
+# jdbc
+
+Run your own SQL from Gradle tasks. The plugin loads JDBC drivers from a dependency configuration in an isolated class
+loader and hands your code a `java.sql.Connection`, with no driver on the build script classpath, no class loader hacks
+and full configuration cache support. `RunSqlScripts` runs `.sql` files; `AbstractJdbcWorkAction` and
+`AbstractJdbcTask` are the bases for your own JDBC tasks.
+
+It fixes driver loading and nothing else that JDBC already does: there is no connection pool, no migration history and
+no query API (see [What this is not](#what-this-is-not)).
+
+## Supported Gradle versions
+
+Gradle 8.14 and later, running on JDK 21 or newer. Drivers must be JDBC 4 (every driver since Java 6 is).
+
+## Applying the plugin and adding a driver
+
+```kotlin
+plugins {
+    id("com.kelvsyc.gradle.jdbc")
+}
+
+dependencies {
+    jdbcDriver("org.postgresql:postgresql:42.7.4")
+}
+```
+
+The plugin creates the `jdbcDriver` dependency scope, where drivers are declared, and the resolvable
+`jdbcDriverClasspath` configuration, which it adds to `driverClasspath` of every JDBC task. Repositories come from the
+project's own `repositories { }`. A task that needs a different set of drivers replaces the default:
+`driverClasspath.setFrom(configurations.named("otherDrivers"))`.
+
+### Why drivers need this
+
+`java.sql.DriverManager` only hands out drivers whose class its caller's class loader can see, which in Gradle's
+layered class loaders is rarely the one holding the driver. Build scripts used to work around that by adding the driver
+jar to the system class loader (`ClassLoader.systemClassLoader.addURL(...)`, broken since Java 9), to
+`buildscript.classLoader` or to `GroovyObject.class.classLoader`. This plugin does not use `DriverManager`: each action
+loads the drivers in a class loader of its own, finds them through `META-INF/services/java.sql.Driver` and connects to
+the one that accepts the URL.
+
+## Connection settings
+
+Every JDBC task, and the parameters of every JDBC action, have:
+
+| Property | Type | Notes |
+|---|---|---|
+| `driverClasspath` | `ConfigurableFileCollection` | The driver and anything it needs; defaults to `jdbcDriverClasspath` |
+| `url` | `Property<String>` | The JDBC URL |
+| `user` | `Property<String>` | Optional |
+| `passwordRef` | `Property<CredentialReference>` | Optional; read when the task runs (see below) |
+| `connectionProperties` | `MapProperty<String, String>` | Optional further driver properties; `user` and `password` keys are rejected |
+
+### Credentials
+
+`passwordRef` takes a `CredentialReference` from `clients-base`, which names where the password is, not the password:
+
+```kotlin
+passwordRef.set(CredentialReference.EnvironmentVariable("DB_PASSWORD"))
+passwordRef.set(CredentialReference.SystemProperty("db.password")) // e.g. systemProp.db.password in gradle.properties
+```
+
+The password is read when the action runs, so it never enters the configuration cache, and a different password does
+not invalidate the cache. Keep secrets out of the other settings:
+
+- `CredentialReference.Literal("...")` stores the password itself in the configuration cache in plaintext. Use it only
+  for local, throwaway databases.
+- `url`, `user` and `connectionProperties` are task inputs: their values are stored in the configuration cache and
+  are part of build cache keys. A password in the URL is stored with it. `connectionProperties` rejects the keys `user`
+  and `password` (in any case) when the task runs, but cannot recognize other secret-bearing driver properties.
+
+## Running scripts: `RunSqlScripts`
+
+```kotlin
+tasks.register<RunSqlScripts>("resetTestDatabase") {
+    url = "jdbc:postgresql://localhost/test"
+    user = "app"
+    passwordRef = CredentialReference.EnvironmentVariable("DB_PASSWORD")
+    scripts.from("db/reset.sql", "db/seed.sql")
+    delimiter = "/"
+}
+```
+
+| Property | Default | Notes |
+|---|---|---|
+| `scripts` | | Run in the collection's order |
+| `delimiter` | none | A line consisting solely of it (ignoring case and surrounding whitespace) ends a statement |
+| `autoCommit` | `true` | `true`: each statement commits as it runs. `false`: each file is one transaction, rolled back if a statement fails |
+| `encoding` | `UTF-8` | The scripts' character encoding |
+
+Without `delimiter`, each file is sent to the driver as one statement: fine for drivers that accept several statements
+in one call (H2, MySQL with `allowMultiQueries=true`, PostgreSQL), not for others. With it, `select 1 / 2` stays one
+statement and only a line holding just `/` splits. SQL is never parsed, so semicolons, `$$`-quoted bodies and PL/SQL
+blocks are not understood: write one statement per delimited block, or use Flyway or Liquibase. `autoCommit = true` is
+the default because DDL is not transactional on several databases (MySQL, Oracle).
+
+A failing statement fails the task with `SqlScriptException`, naming the file, the statement's position and its first
+line. The task is never up to date and never cached, since Gradle cannot see the database.
+
+## Your own JDBC tasks
+
+Extend `AbstractJdbcWorkAction` for the work and `AbstractJdbcTask` for the task. The action receives an open
+connection that is closed when `execute` returns or throws; do not keep it, or anything obtained from it, beyond the
+call.
+
+```kotlin
+abstract class CountRowsAction : AbstractJdbcWorkAction<CountRowsAction.Parameters>() {
+    interface Parameters : AbstractJdbcWorkAction.Parameters {
+        val table: Property<String>
+        val outputFile: RegularFileProperty
+    }
+
+    override fun execute(connection: Connection) {
+        connection.prepareStatement("select count(*) from ${parameters.table.get()}").use { statement ->
+            val rows = statement.executeQuery()
+            rows.next()
+            parameters.outputFile.get().asFile.writeText(rows.getInt(1).toString())
+        }
+    }
+}
+
+abstract class CountRows : AbstractJdbcTask() {
+    @get:Input
+    abstract val table: Property<String>
+
+    @get:OutputFile
+    abstract val outputFile: RegularFileProperty
+
+    @TaskAction
+    fun count() {
+        workerExecutor.noIsolation().submit(CountRowsAction::class.java) {
+            connectionFrom(this@CountRows)
+            table.set(this@CountRows.table)
+            outputFile.set(this@CountRows.outputFile)
+        }
+    }
+}
+```
+
+`connectionFrom(task)` copies the connection settings into the action's parameters. `workerExecutor` is injected into
+`AbstractJdbcTask` for subclasses. Any work queue works: the action isolates the driver itself, so the queue's
+isolation mode only decides where it runs (`processIsolation()` runs it in a worker process, which reads
+`passwordRef`'s environment variable or system property from its own environment), and the queue's classpath needs
+nothing. A task with real outputs can replace the default `outputs.upToDateWhen { false }`.
+
+Use the connection with plain JDBC or a library of your choice (Exposed, jOOQ, kotliquery): add the library to your
+build logic's dependencies, as usual.
+
+## Migration recipes
+
+### `groovy.sql.Sql` with a class loader hack
+
+Before:
+
+```groovy
+configurations { driver }
+dependencies { driver 'org.postgresql:postgresql:42.7.4' }
+
+tasks.register('seed') {
+    doLast {
+        configurations.driver.each { ClassLoader.systemClassLoader.addURL(it.toURI().toURL()) }
+        def sql = Sql.newInstance(url, user, password, 'org.postgresql.Driver')
+        sql.execute("insert into ...")
+    }
+}
+```
+
+If the code is fixed SQL, `RunSqlScripts` replaces it. If it has logic (reading rows, branching on them), move it into
+an `AbstractJdbcWorkAction`. To keep Groovy's `Sql` API, wrap the connection with kotlin-tools'
+[`groovy-sql-extensions`](https://github.com/kelvSYC/kotlin-tools) (`com.kelvsyc.kotlin:groovy-sql-extensions`, 0.8.0
+or later), which binds every query value as a parameter:
+
+```kotlin
+override fun execute(connection: Connection) {
+    val db = SqlDatabase.borrowing(connection) // the connection stays owned by the action, which closes it
+    db.rows { "select * from books where author = ${param(parameters.author.get())}" }
+}
+```
+
+Gradle does not bundle `groovy-sql` (Gradle 9.9 ships Groovy 4.0.33 without it), so add `groovy-sql` to your build
+logic's dependencies yourself, at the version of the Groovy line your Gradle runs, next to `groovy-sql-extensions`.
+This keeps Groovy opt-in; nothing in this plugin needs it.
+
+### `Class.forName` and `DriverManager` in build logic
+
+Code that registers a driver with `Class.forName("...")` and calls `DriverManager.getConnection(...)` belongs in an
+`AbstractJdbcWorkAction`: declare the driver in `jdbcDriver`, set the same URL and user on the task, and use the
+connection the action receives.
+
+### Ant `<sql>`
+
+`RunSqlScripts` covers `<sql src="..." delimiter="/" delimitertype="row">` and `<sql>` with one statement per file.
+Until a build can move, ant-bridge keeps an existing `<sql>` running; see its
+[`<sql>` recipe](../ant-bridge/README.md#ant-sql).
+
+## What this is not
+
+- **A connection pool or shared connection.** Each action opens one connection and closes it.
+- **A migration tool.** For versioned schema changes, use Flyway or Liquibase.
+- **A query API.** Use plain JDBC, a query library, or `groovy-sql-extensions` over the connection.
+- **Configuration-time database reads.** Reading build inputs from a database makes every build depend on it, cache
+  hit or not; there is no `ValueSource` for it.
