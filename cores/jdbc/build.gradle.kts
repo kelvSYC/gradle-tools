@@ -45,15 +45,26 @@ val h2TestDeps = configurations.dependencyScope("h2TestDeps")
 val h2TestClasspath = configurations.resolvable("h2TestClasspath") {
     extendsFrom(h2TestDeps.get())
 }
+// MySQL Connector/J, likewise off every test classpath: loading it starts a cleanup thread that the connector must stop.
+val mysqlTestDeps = configurations.dependencyScope("mysqlTestDeps")
+val mysqlTestClasspath = configurations.resolvable("mysqlTestClasspath") {
+    extendsFrom(mysqlTestDeps.get())
+}
 dependencies {
     h2TestDeps(local.h2)
+    mysqlTestDeps(local.mysql.connector.j)
 }
 
 tasks.withType<Test>().configureEach {
     val h2Classpath = files(h2TestClasspath)
+    val mysqlClasspath = files(mysqlTestClasspath)
     inputs.files(h2Classpath).withNormalizer(ClasspathNormalizer::class.java)
+    inputs.files(mysqlClasspath).withNormalizer(ClasspathNormalizer::class.java)
     jvmArgumentProviders.add(CommandLineArgumentProvider {
-        listOf("-Djdbc.test.h2Classpath=${h2Classpath.files.joinToString(File.pathSeparator)}")
+        listOf(
+            "-Djdbc.test.h2Classpath=${h2Classpath.files.joinToString(File.pathSeparator)}",
+            "-Djdbc.test.mysqlClasspath=${mysqlClasspath.files.joinToString(File.pathSeparator)}",
+        )
     })
 }
 

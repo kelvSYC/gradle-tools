@@ -36,10 +36,8 @@ layered class loaders is rarely the one holding the driver. Build scripts used t
 jar to the system class loader (`ClassLoader.systemClassLoader.addURL(...)`, broken since Java 9), to
 `buildscript.classLoader` or to `GroovyObject.class.classLoader`. This plugin does not use `DriverManager`: each action
 loads the drivers in a class loader of its own, finds them through `META-INF/services/java.sql.Driver` and connects to
-the one that accepts the URL. When the action finishes it deregisters the drivers it loaded from `DriverManager`,
-so repeated runs in a long-lived daemon do not accumulate driver classes. Drivers that start threads of their own
-(MySQL's connection cleanup thread, for example) can still keep one copy alive per run. How this works is described
-in [INTERNALS.md](INTERNALS.md).
+the one that accepts the URL. Each run cleans up after itself; see
+[Memory in long-lived daemons](#memory-in-long-lived-daemons).
 
 ## Connection settings
 
@@ -157,6 +155,25 @@ outputs are unchanged, but Gradle cannot see the database: if the outputs depend
 
 Use the connection with plain JDBC or a library of your choice (Exposed, jOOQ, kotliquery): add the library to your
 build logic's dependencies, as usual.
+
+## Memory in long-lived daemons
+
+Every JDBC action loads its drivers in a fresh class loader, so a Gradle daemon that runs many JDBC tasks loads the
+driver many times. A class loader is freed only once nothing global refers to it, and drivers leave such references
+behind. When an action finishes, the plugin removes the ones it knows of, with nothing for you to configure:
+
+- **`DriverManager` registrations.** Every JDBC 4 driver registers itself with `java.sql.DriverManager` when it is
+  loaded, and `DriverManager` keeps it for the life of the JVM. The plugin deregisters every driver its class loader
+  loaded.
+- **MySQL Connector/J's cleanup thread.** Loading Connector/J (8.0 and later, and 5.1) starts its
+  `mysql-cj-abandoned-connection-cleanup` thread, which would keep running. The plugin stops it. Each action has its
+  own copy of the driver, so this does not affect other tasks or builds.
+
+Other drivers that start threads, keep `ThreadLocal`s on Gradle's worker threads or register JMX beans can still keep
+one copy of themselves in memory per run. The symptom is a daemon whose memory grows over many runs, ending in
+`OutOfMemoryError: Metaspace`. Stopping the daemon (`./gradlew --stop`) frees it. If a driver you use does this, please
+report it, so that it can be handled like Connector/J. How the cleanup works is described in
+[INTERNALS.md](INTERNALS.md).
 
 ## Migration recipes
 

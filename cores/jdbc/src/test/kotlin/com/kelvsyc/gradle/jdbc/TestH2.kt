@@ -8,3 +8,10 @@ object TestH2 {
     val classpath: List<File> =
         System.getProperty("jdbc.test.h2Classpath").split(File.pathSeparator).filter { it.isNotEmpty() }.map(::File)
 }
+
+/** MySQL Connector/J and its dependencies for tests, passed like [TestH2.classpath]; never on the test classpath. */
+object TestMySql {
+    /** Connector/J's jars. */
+    val classpath: List<File> =
+        System.getProperty("jdbc.test.mysqlClasspath").split(File.pathSeparator).filter { it.isNotEmpty() }.map(::File)
+}

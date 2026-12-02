@@ -1,6 +1,8 @@
 package com.kelvsyc.gradle.jdbc.internal
 
 import com.kelvsyc.gradle.jdbc.JdbcDriverNotFoundException
+import org.gradle.api.logging.Logger
+import org.gradle.api.logging.Logging
 import java.io.File
 import java.net.URL
 import java.net.URLClassLoader
@@ -35,11 +37,15 @@ internal class IsolatedJdbcConnector(private val classpath: Collection<File>) : 
 
     /**
      * Deregisters the drivers this connector loaded from `DriverManager`, where JDBC 4 drivers register themselves
-     * when loaded and which would otherwise keep them, and so this class loader, for the life of the JVM; then closes
+     * when loaded and which would otherwise keep them, and so this class loader, for the life of the JVM; stops the
+     * background threads of the drivers known to start one (see [DriverClassLoader.stopDriverThreads]); then closes
      * the class loader.
      */
     override fun close() {
-        loader.use { registrations.applyAsInt(true) }
+        loader.use {
+            registrations.applyAsInt(true)
+            it.stopDriverThreads()
+        }
     }
 
     /** The number of `DriverManager` registrations of drivers loaded by this connector's class loader. */
@@ -65,7 +71,32 @@ private class DriverClassLoader(urls: Array<URL>) : URLClassLoader(urls, getPlat
         return constructor.newInstance() as ToIntFunction<Boolean>
     }
 
+    /**
+     * Stops the background threads that known drivers start when loaded, which would otherwise keep this class loader
+     * alive: MySQL Connector/J's abandoned-connection cleanup thread (`uncheckedShutdown()`; `checkedShutdown()` does
+     * nothing unless the calling thread's context class loader is the driver's). Only classes this loader has already
+     * loaded are touched, so nothing is loaded or started here.
+     */
+    fun stopDriverThreads() {
+        THREAD_SHUTDOWNS.forEach { (className, method) ->
+            val type = findLoadedClass(className) ?: return@forEach
+            try {
+                type.getMethod(method).invoke(null)
+            } catch (e: ReflectiveOperationException) {
+                logger.warn("Could not stop the background thread of {}", className, e)
+            }
+        }
+    }
+
     private companion object {
+        val logger: Logger = Logging.getLogger(DriverClassLoader::class.java)
+
+        /** Classes whose static method stops a thread their driver starts: Connector/J 8 and later, then 5.1. */
+        val THREAD_SHUTDOWNS = listOf(
+            "com.mysql.cj.jdbc.AbandonedConnectionCleanupThread" to "uncheckedShutdown",
+            "com.mysql.jdbc.AbandonedConnectionCleanupThread" to "uncheckedShutdown",
+        )
+
         const val SHIM_DIRECTORY = "jdbc-driver-shim/"
         const val SHIM_CLASS = "com.kelvsyc.gradle.jdbc.internal.DriverRegistrations"
     }

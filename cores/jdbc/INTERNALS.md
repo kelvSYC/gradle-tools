@@ -38,5 +38,21 @@ defined *inside* the isolated loader. `DriverRegistrations` is that class:
 - `close()` calls it to deregister every registered driver whose class came from the isolated loader, then closes the
   loader. `registeredDriverCount()` calls it without deregistering, for tests.
 
-Drivers that start threads in their static initializers (MySQL's abandoned-connection cleanup thread, for example)
-still keep their class loader alive through those threads. Stopping them is driver-specific and is not attempted.
+## Stopping driver threads
+
+A thread a driver starts keeps its class loader alive as long as it runs (through its class, its `Runnable` and its
+context class loader). Stopping such threads is driver-specific, so `DriverClassLoader.stopDriverThreads()` knows a
+list of them (`THREAD_SHUTDOWNS`: a class name and a public static method that stops the thread) and, on `close()`,
+after deregistering, calls the method of each listed class that the loader has already loaded (`findLoadedClass`, so
+nothing is loaded or started by the cleanup). A failure is logged as a warning and does not fail the task.
+
+The list holds MySQL Connector/J's `AbandonedConnectionCleanupThread`, in both its 8.0+ (`com.mysql.cj.jdbc`) and
+5.1 (`com.mysql.jdbc`) packages. It calls `uncheckedShutdown()`: `checkedShutdown()` does nothing unless the calling
+thread's context class loader is the driver's, which a Gradle worker thread's is not. `uncheckedShutdown()` is safe
+because each class loader has its own copy of the class and of the thread. The test
+(`IsolatedJdbcConnectorSpec`, "stops MySQL Connector/J's cleanup thread when closed") loads Connector/J without a
+server: `ServiceLoader` loads it, which starts the thread, before reaching H2.
+
+To support another driver, add its class and method to the list and a test that loads the driver and checks the
+thread is gone after `close()`. Drivers that keep `ThreadLocal`s on worker threads or register JMX beans are not
+handled.

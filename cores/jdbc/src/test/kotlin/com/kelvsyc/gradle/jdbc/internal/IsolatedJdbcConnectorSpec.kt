@@ -2,9 +2,13 @@ package com.kelvsyc.gradle.jdbc.internal
 
 import com.kelvsyc.gradle.jdbc.JdbcDriverNotFoundException
 import com.kelvsyc.gradle.jdbc.TestH2
+import com.kelvsyc.gradle.jdbc.TestMySql
+import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -14,6 +18,7 @@ import java.sql.SQLException
 import java.util.Properties
 import java.util.jar.JarEntry
 import java.util.jar.JarOutputStream
+import kotlin.time.Duration.Companion.seconds
 
 class IsolatedJdbcConnectorSpec : FunSpec({
     fun rejectingDriverJar(): File {
@@ -63,5 +68,17 @@ class IsolatedJdbcConnectorSpec : FunSpec({
         connector.registeredDriverCount() shouldBeGreaterThan 0
         connector.close()
         connector.registeredDriverCount() shouldBe 0
+    }
+
+    test("stops MySQL Connector/J's cleanup thread when closed") {
+        fun cleanupThreads() = Thread.getAllStackTraces().keys.filter {
+            it.name == "mysql-cj-abandoned-connection-cleanup" && it.isAlive
+        }
+        // Connector/J first: ServiceLoader loads it, which starts its thread, before reaching H2.
+        val connector = IsolatedJdbcConnector(TestMySql.classpath + TestH2.classpath)
+        connector.connect("jdbc:h2:mem:g", Properties()).close()
+        cleanupThreads().shouldNotBeEmpty()
+        connector.close()
+        eventually(5.seconds) { cleanupThreads().shouldBeEmpty() }
     }
 })
