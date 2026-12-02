@@ -27,3 +27,15 @@ public final class com/kelvsyc/gradle/jdbc/JdbcDriverNotFoundException : org/gra
 	public fun <init> (Ljava/lang/String;)V
 }
 
+public final class com/kelvsyc/gradle/plugins/JdbcPlugin : org/gradle/api/Plugin {
+	public static final field Companion Lcom/kelvsyc/gradle/plugins/JdbcPlugin$Companion;
+	public static final field DRIVER_CLASSPATH_CONFIGURATION Ljava/lang/String;
+	public static final field DRIVER_CONFIGURATION Ljava/lang/String;
+	public fun <init> (Lorg/gradle/api/model/ObjectFactory;)V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public final class com/kelvsyc/gradle/plugins/JdbcPlugin$Companion {
+}
+

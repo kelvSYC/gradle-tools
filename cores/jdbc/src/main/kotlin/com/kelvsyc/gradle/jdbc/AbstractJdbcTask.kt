@@ -9,6 +9,7 @@ import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
+import org.gradle.work.DisableCachingByDefault
 import org.gradle.workers.WorkerExecutor
 import javax.inject.Inject
 
@@ -22,6 +23,7 @@ import javax.inject.Inject
  *
  * Designed to be extended. Takes no constructor parameters; [workerExecutor] is available to subclasses.
  */
+@DisableCachingByDefault(because = "Works on database state, which Gradle cannot see")
 abstract class AbstractJdbcTask : DefaultTask() {
     /** The JDBC driver and anything it needs. */
     @get:Classpath

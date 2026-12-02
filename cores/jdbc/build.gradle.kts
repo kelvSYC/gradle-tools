@@ -42,3 +42,10 @@ tasks.test {
         listOf("-Djdbc.test.h2Classpath=${h2Classpath.files.joinToString(File.pathSeparator)}")
     })
 }
+
+gradlePlugin {
+    plugins.register("jdbc") {
+        id = "com.kelvsyc.gradle.jdbc"
+        implementationClass = "com.kelvsyc.gradle.plugins.JdbcPlugin"
+    }
+}
