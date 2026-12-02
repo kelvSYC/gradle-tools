@@ -212,18 +212,31 @@ cache is reused from build to build.
 
 ### `providers.of(JdbcQuery::class)` and your own value sources
 
-For uses that `jdbc.query { }` does not fit, such as a project that does not apply the plugin or a value type other
-than rows of strings, use the value sources directly and wire the driver classpath yourself:
+For uses that `jdbc.query { }` does not fit, use the value sources directly and wire the driver classpath yourself:
+build logic where the plugin is on the classpath but not applied (`id("com.kelvsyc.gradle.jdbc") apply false`), a
+driver set of your own instead of `jdbcDriver`, or a value type other than rows of strings (your own value source,
+below):
 
 ```kotlin
+val reportingDriver = configurations.dependencyScope("reportingDriver")
+val reportingDriverClasspath = configurations.resolvable("reportingDriverClasspath") {
+    extendsFrom(reportingDriver.get())
+}
+dependencies {
+    "reportingDriver"("com.h2database:h2:2.5.252")
+}
+
 val rows = providers.of(JdbcQuery::class) {
     parameters {
-        driverClasspath.from(configurations.named("jdbcDriverClasspath"))
-        url = "jdbc:postgresql://db/releases"
+        driverClasspath.from(reportingDriverClasspath)
+        url = "jdbc:h2:file:/srv/reports/db"
         query = "select count(*) as n from releases"
     }
 }
 ```
+
+With the plugin applied, a different driver set can also go through `jdbc.query { }`: `driverClasspath.setFrom(...)`
+inside the block replaces `jdbcDriverClasspath`.
 
 To read another type, extend `AbstractJdbcValueSource<T, P>` and implement `obtain(connection: Connection): T?`. Check
 your parameters in `validate()`, which runs before connecting. The same rules apply: bind values, and read lazily.
@@ -235,7 +248,7 @@ recommended:
 
 | Use of the provider | Query runs | Configuration cache |
 |---|---|---|
-| Wired into a task input | once, when the task runs | reused |
+| Wired into a task input | once, when the task is about to run (also for its up-to-date check) | reused |
 | `get()` during configuration, value unchanged | once on every build, to check the cache | reused |
 | `get()` during configuration, value changed | twice: the check, then again while the build is configured again | discarded and rebuilt |
 
@@ -284,16 +297,18 @@ password out of them, not the values the query returns. Read secrets inside a ta
 
 ## Memory in long-lived daemons
 
-Every JDBC action loads its drivers in a fresh class loader, so a Gradle daemon that runs many JDBC tasks loads the
-driver many times. A class loader is freed only once nothing global refers to it, and drivers leave such references
-behind. When an action finishes, the plugin removes the ones it knows of, with nothing for you to configure:
+Every JDBC action and value source loads its drivers in a fresh class loader, so a Gradle daemon that runs many JDBC
+tasks or reads loads the driver many times. A value read during configuration does so on every build, including
+`./gradlew help`. A class loader is freed only once nothing global refers to it, and drivers leave such references
+behind. When an action or value source finishes, the plugin removes the ones it knows of, with nothing for you to
+configure:
 
 - **`DriverManager` registrations.** Every JDBC 4 driver registers itself with `java.sql.DriverManager` when it is
   loaded, and `DriverManager` keeps it for the life of the JVM. The plugin deregisters every driver its class loader
   loaded.
 - **MySQL Connector/J's cleanup thread.** Loading Connector/J (8.0 and later, and 5.1) starts its
-  `mysql-cj-abandoned-connection-cleanup` thread, which would keep running. The plugin stops it. Each action has its
-  own copy of the driver, so this does not affect other tasks or builds.
+  `mysql-cj-abandoned-connection-cleanup` thread, which would keep running. The plugin stops it. Each action and value
+  source has its own copy of the driver, so this does not affect other tasks or builds.
 
 Other drivers that start threads, keep `ThreadLocal`s on Gradle's worker threads or register JMX beans can still keep
 one copy of themselves in memory per run. The symptom is a daemon whose memory grows over many runs, ending in

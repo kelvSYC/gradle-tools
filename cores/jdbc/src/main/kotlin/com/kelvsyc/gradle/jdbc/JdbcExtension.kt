@@ -11,7 +11,7 @@ import javax.inject.Inject
  *
  * Abstract only so that Gradle can instantiate it; not designed to be extended.
  *
- * @param driverClasspath the resolved `jdbcDriverClasspath` configuration
+ * @param driverClasspath the `jdbcDriverClasspath` configuration, resolved only when a query runs
  * @param providers the project's provider factory
  */
 abstract class JdbcExtension @Inject constructor(
