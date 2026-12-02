@@ -318,6 +318,7 @@ public abstract class com/kelvsyc/gradle/ant/internal/AntExclusionExport : org/g
 
 public final class com/kelvsyc/gradle/ant/internal/AntRuntimeClassLoader : java/net/URLClassLoader {
 	public fun <init> (Ljava/util/List;)V
+	public fun close ()V
 }
 
 public final class com/kelvsyc/gradle/ant/internal/AntShim {

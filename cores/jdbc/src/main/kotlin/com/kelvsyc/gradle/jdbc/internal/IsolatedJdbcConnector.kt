@@ -91,7 +91,10 @@ private class DriverClassLoader(urls: Array<URL>) : URLClassLoader(urls, getPlat
     private companion object {
         val logger: Logger = Logging.getLogger(DriverClassLoader::class.java)
 
-        /** Classes whose static method stops a thread their driver starts: Connector/J 8 and later, then 5.1. */
+        /**
+         * Classes whose static method stops a thread their driver starts: Connector/J 8 and later, then 5.1. ant-bridge's
+         * `AntRuntimeClassLoader` has the same list; keep the two in step.
+         */
         val THREAD_SHUTDOWNS = listOf(
             "com.mysql.cj.jdbc.AbandonedConnectionCleanupThread" to "uncheckedShutdown",
             "com.mysql.jdbc.AbandonedConnectionCleanupThread" to "uncheckedShutdown",

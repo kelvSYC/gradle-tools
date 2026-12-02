@@ -54,5 +54,7 @@ because each class loader has its own copy of the class and of the thread. The t
 server: `ServiceLoader` loads it, which starts the thread, before reaching H2.
 
 To support another driver, add its class and method to the list and a test that loads the driver and checks the
-thread is gone after `close()`. Drivers that keep `ThreadLocal`s on worker threads or register JMX beans are not
+thread is gone after `close()`. ant-bridge cleans up its Ant class loaders the same way, with copies of
+`DriverRegistrations` and of this list (see its [INTERNALS.md](../ant-bridge/INTERNALS.md#jdbc-drivers)); change
+both. Drivers that keep `ThreadLocal`s on worker threads or register JMX beans are not
 handled.

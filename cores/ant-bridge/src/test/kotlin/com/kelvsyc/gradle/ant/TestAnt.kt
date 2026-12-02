@@ -8,6 +8,12 @@ object TestAnt {
     /** Ant and `ant-junit` with their dependencies. */
     val classpath: List<File> = files("antBridge.test.antClasspath")
 
+    /** The H2 JDBC driver, for driver cleanup and `<sql>` tests. */
+    val h2Classpath: List<File> = files("antBridge.test.h2Classpath")
+
+    /** MySQL Connector/J and its dependencies, whose loading starts a cleanup thread. */
+    val mysqlClasspath: List<File> = files("antBridge.test.mysqlClasspath")
+
     /** The ant-contrib jar, without the Ant it depends on. */
     val contribClasspath: List<File> = files("antBridge.test.contribClasspath")
 

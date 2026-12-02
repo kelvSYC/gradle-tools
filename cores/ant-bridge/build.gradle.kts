@@ -65,6 +65,22 @@ antContribTestClasspath.configure {
     extendsFrom(antContribTestDeps.get())
     exclude(group = "ant")
 }
+// JDBC drivers for the tests of driver cleanup and of the <sql> recipe, off every test classpath like Ant itself.
+val jdbcTestClasspath = configurations.resolvable("jdbcTestClasspath") {
+    isTransitive = true
+}
+val jdbcTestDeps = configurations.dependencyScope("jdbcTestDeps")
+jdbcTestClasspath.configure { extendsFrom(jdbcTestDeps.get()) }
+val mysqlTestClasspath = configurations.resolvable("mysqlTestClasspath") {
+    isTransitive = true
+}
+val mysqlTestDeps = configurations.dependencyScope("mysqlTestDeps")
+mysqlTestClasspath.configure { extendsFrom(mysqlTestDeps.get()) }
+dependencies {
+    jdbcTestDeps(local.h2)
+    mysqlTestDeps(local.mysql.connector.j)
+}
+
 dependencies {
     antTestDeps(local.ant)
     antTestDeps(local.ant.junit)
@@ -77,6 +93,16 @@ tasks.test {
     maxParallelForks = 2
     val antClasspath = files(antTestClasspath)
     val contribClasspath = files(antContribTestClasspath)
+    val h2Classpath = files(jdbcTestClasspath)
+    val mysqlClasspath = files(mysqlTestClasspath)
+    inputs.files(h2Classpath).withNormalizer(ClasspathNormalizer::class.java)
+    inputs.files(mysqlClasspath).withNormalizer(ClasspathNormalizer::class.java)
+    jvmArgumentProviders.add(CommandLineArgumentProvider {
+        listOf(
+            "-DantBridge.test.h2Classpath=${h2Classpath.files.joinToString(File.pathSeparator)}",
+            "-DantBridge.test.mysqlClasspath=${mysqlClasspath.files.joinToString(File.pathSeparator)}",
+        )
+    })
     val catalogAntVersion = local.versions.ant
     val testKitDir = layout.buildDirectory.dir("gradle-version-testkit")
     inputs.files(antClasspath).withNormalizer(ClasspathNormalizer::class.java)

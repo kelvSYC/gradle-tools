@@ -31,8 +31,8 @@ AntWorkAction / AntProperties ──▶ AntShim ──JDK maps──▶ shim ent
 
 | Piece | Where | Role |
 |---|---|---|
-| The shim | `src/antShim/java/.../ant/shim/` | The only Ant-aware code. `TreeExecutor` turns element trees into Ant tasks and runs them; `PropertyLoader` runs Ant's `Property` task per source (`RecordingProperty` records the keys each source names); `BuildReader` parses build files with Ant's own project helper and reports their targets, top-level properties and loaded files; `TargetRunner` re-parses them and runs one target without its dependencies; `ShimSupport` holds the shared project setup, build-file parsing, logging bridge and result maps. |
-| `AntRuntimeClassLoader` | `src/main/.../ant/internal/` | A `URLClassLoader` over the resolved `antBridge` jars whose parent is the platform class loader. It defines the shim classes from the plugin's resources. |
+| The shim | `src/antShim/java/.../ant/shim/` | The only Ant-aware code. `TreeExecutor` turns element trees into Ant tasks and runs them; `PropertyLoader` runs Ant's `Property` task per source (`RecordingProperty` records the keys each source names); `BuildReader` parses build files with Ant's own project helper and reports their targets, top-level properties and loaded files; `TargetRunner` re-parses them and runs one target without its dependencies; `ShimSupport` holds the shared project setup, build-file parsing, logging bridge and result maps; `DriverRegistrations` finds and deregisters the JDBC drivers the loader loaded (see [JDBC drivers](#jdbc-drivers)). |
+| `AntRuntimeClassLoader` | `src/main/.../ant/internal/` | A `URLClassLoader` over the resolved `antBridge` jars whose parent is the platform class loader. It defines the shim classes from the plugin's resources, and on `close()` cleans up after JDBC drivers (see [JDBC drivers](#jdbc-drivers)). |
 | `AntShim` | `src/main/.../ant/internal/` | The plugin-side adapter: converts requests to JDK types, invokes a shim entry point by class name, and turns the result back into a value or an `AntExecutionException`. |
 | Callers | `AntWorkAction` (`actions`, public), `AntProperties`, `AntQuery`, and `AntImportRegistry` and `AntTargetAction` (`internal`) | Open a loader, call through `AntShim`, close the loader. Everything else (`AntWork`, the typed tasks, `AntOperations`) reaches Ant through `AntWorkAction`, whose trees come from `AntTrees`; `antBridge.importBuild` reads the build through `AntImportRegistry` and runs targets through `AntTargetAction` (see [How `importBuild` works](#how-importbuild-works)). |
 
@@ -285,3 +285,24 @@ configuration cache. The Gradle-version specs (`src/test/.../plugins/gradleversi
 supported Gradle and on the running one.
 
 [gradle-blog-keep-filters]: https://blog.gradle.org/side-quest-removing-ant#keep-ants-filters-by-adding-ant-yourself
+
+## JDBC drivers
+
+`<sql>` and antlibs that use JDBC load drivers in the Ant class loader. A JDBC 4 driver registers itself with
+`java.sql.DriverManager` when loaded, and `DriverManager`'s registry is static and strong, so without cleanup every run
+would leave its class loader, Ant included, in the daemon's (or a reused worker process's) memory. MySQL Connector/J
+also starts a cleanup thread when loaded, which does the same.
+
+`AntRuntimeClassLoader.close()` therefore, before closing the loader:
+
+1. Calls the `DriverRegistrations` shim (through `java.util.function.ToIntFunction<Boolean>`), which deregisters every
+   registered driver whose class came from this loader. It has to be a shim: `DriverManager.getDrivers()` and
+   `deregisterDriver` only accept drivers the *caller's* class loader can load.
+2. Calls the static method that stops each known driver thread (`THREAD_SHUTDOWNS`: Connector/J's
+   `AbandonedConnectionCleanupThread.uncheckedShutdown()`, in its 8.0+ and 5.1 packages), for classes the loader has
+   already loaded. A failure is logged, not thrown.
+
+Every caller closes its loader with `use`, so this covers `AntWorkAction`, `AntProperties`, `AntQuery`, `importBuild`
+and process isolation alike. The jdbc core does the same for its own driver loaders: its `DriverRegistrations` and its
+thread list are copies of these (the two cores are separate builds, and sharing the code would make it public API).
+Keep the two in step; the jdbc core's `INTERNALS.md` explains the mechanism in more detail.

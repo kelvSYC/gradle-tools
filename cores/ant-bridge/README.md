@@ -228,11 +228,12 @@ dependencies {
 }
 ```
 
-This is a stop-gap, and it costs memory in a long-lived daemon: every run loads Ant and the driver in a fresh class
-loader, and the driver registers itself with `java.sql.DriverManager` (and, for MySQL Connector/J, starts a cleanup
-thread), which keeps that class loader alive until the daemon stops. ant-bridge does not undo either. The
-[jdbc core](../jdbc/README.md) does (see its
-[Memory in long-lived daemons](../jdbc/README.md#memory-in-long-lived-daemons)), and is where `<sql>` should end up: its `RunSqlScripts` task runs
+Every run loads Ant and the driver in a fresh class loader. When the run ends, ant-bridge deregisters the drivers it
+loaded from `java.sql.DriverManager` and stops MySQL Connector/J's cleanup thread, which would otherwise keep that
+class loader in a long-lived daemon's memory; other drivers' threads are not stopped (see the jdbc core's
+[Memory in long-lived daemons](../jdbc/README.md#memory-in-long-lived-daemons), which applies here too).
+
+This is a stop-gap. The [jdbc core](../jdbc/README.md) is where `<sql>` should end up: its `RunSqlScripts` task runs
 script files split on row delimiters (see its [Ant `<sql>` notes](../jdbc/README.md#ant-sql) for the differences), and its `AbstractJdbcWorkAction` replaces `<sql>` calls mixed with other
 logic, with no Ant left in the build.
 

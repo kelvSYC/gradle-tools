@@ -18,12 +18,13 @@ class AntWorkActionSpec : FunSpec({
         nodes: List<AntNode>,
         baseDir: File,
         resultProperties: Set<String> = emptySet(),
-        resultFile: File? = null
+        resultFile: File? = null,
+        extraClasspath: List<File> = emptyList()
     ): AntWorkAction {
         val project = ProjectBuilder.builder().build()
         val params = project.objects.newInstance(AntWorkAction.Parameters::class.java)
         params.nodes.set(nodes)
-        params.antClasspath.from(TestAnt.classpath)
+        params.antClasspath.from(TestAnt.classpath, extraClasspath)
         params.baseDirectory.set(baseDir)
         params.resultProperties.set(resultProperties)
         resultFile?.let { params.resultFile.set(it) }
@@ -58,5 +59,20 @@ class AntWorkActionSpec : FunSpec({
         val node = AntNode("property", null, mapOf("name" to "rev", "value" to "abc"), null, emptyList())
         action(listOf(node), baseDir, setOf("rev")).execute()
         baseDir.listFiles().orEmpty().toList() shouldBe emptyList()
+    }
+
+    test("<sql> finds a JDBC driver on the Ant classpath") {
+        val baseDir = tempdir()
+        val url = "jdbc:h2:file:" + baseDir.resolve("db").absolutePath
+        val sql = AntNode(
+            "sql",
+            null,
+            mapOf("driver" to "org.h2.Driver", "url" to url, "userid" to "sa", "password" to "", "output" to "out.txt",
+                "print" to "true", "showheaders" to "false"),
+            "create table t (x int);\ninsert into t values (42);\nselect x from t;",
+            emptyList()
+        )
+        action(listOf(sql), baseDir, extraClasspath = TestAnt.h2Classpath).execute()
+        baseDir.resolve("out.txt").readText() shouldContain "42"
     }
 })
