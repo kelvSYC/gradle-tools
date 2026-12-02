@@ -77,7 +77,7 @@ jobs:
           git push "https://x-access-token:${CONVENTIONS_TOKEN}@github.com/${REPOSITORY}.git" "HEAD:${BRANCH}"
       - name: Label breaking library moves
         if: steps.bump.outputs.conventions == 'true'
-        uses: kelvSYC/gradle-build-conventions/.github/actions/conventions-moves@9738d5f03eb0b2cdedae949dbbb82991e7e5b875 # v0.10.0
+        uses: kelvSYC/gradle-build-conventions/.github/actions/conventions-moves@3647467881e44e2370eecc463029b823cc47fa1d # v0.10.2
         with:
           base-sha: ${{ github.event.pull_request.base.sha }}
           pr-url: ${{ github.event.pull_request.html_url }}
