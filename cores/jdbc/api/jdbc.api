@@ -9,6 +9,16 @@ public abstract class com/kelvsyc/gradle/jdbc/AbstractJdbcTask : org/gradle/api/
 	protected abstract fun getWorkerExecutor ()Lorg/gradle/workers/WorkerExecutor;
 }
 
+public abstract class com/kelvsyc/gradle/jdbc/AbstractJdbcValueSource : org/gradle/api/provider/ValueSource {
+	public fun <init> ()V
+	public final fun obtain ()Ljava/lang/Object;
+	protected abstract fun obtain (Ljava/sql/Connection;)Ljava/lang/Object;
+	protected fun validate ()V
+}
+
+public abstract interface class com/kelvsyc/gradle/jdbc/AbstractJdbcValueSource$Parameters : com/kelvsyc/gradle/jdbc/JdbcConnectionParameters, org/gradle/api/provider/ValueSourceParameters {
+}
+
 public abstract class com/kelvsyc/gradle/jdbc/AbstractJdbcWorkAction : org/gradle/workers/WorkAction {
 	public fun <init> ()V
 	public final fun execute ()V
