@@ -217,6 +217,26 @@ antBridge.importBuild('build.xml') { taskName { "ant-$it" } }
 The old form, `antBridge.importBuild('build.xml') { t -> "ant-$t" }`, still compiles, but the closure is then the
 configuration action: its result is ignored and no task is renamed.
 
+### Ant `<sql>`
+
+`<sql>` needs its JDBC driver on the Ant classpath. Add the driver (and anything it depends on) to `antBridge` and keep
+the call as it is; without a `classpath` attribute, `<sql>` loads its `driver` class from the Ant classpath:
+
+```kotlin
+dependencies {
+    antBridge("org.postgresql:postgresql:42.7.4")
+}
+```
+
+Every run loads Ant and the driver in a fresh class loader. When the run ends, ant-bridge deregisters the drivers it
+loaded from `java.sql.DriverManager` and stops MySQL Connector/J's cleanup thread, which would otherwise keep that
+class loader in a long-lived daemon's memory; other drivers' threads are not stopped (see the jdbc core's
+[Memory in long-lived daemons](../jdbc/README.md#memory-in-long-lived-daemons), which applies here too).
+
+This is a stop-gap. The [jdbc core](../jdbc/README.md) is where `<sql>` should end up: its `RunSqlScripts` task runs
+script files split on row delimiters (see its [Ant `<sql>` notes](../jdbc/README.md#ant-sql) for the differences), and its `AbstractJdbcWorkAction` replaces `<sql>` calls mixed with other
+logic, with no Ant left in the build.
+
 ### `filter(...)` with Ant filter readers
 
 `filter(ReplaceTokens::class, ...)` and the other Ant filter readers do not need the bridge. See

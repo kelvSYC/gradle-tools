@@ -22,3 +22,8 @@ kotlin-tools-xml-extensions = { module = "com.kelvsyc.kotlin:xml-extensions", ve
 ant = { module = "org.apache.ant:ant", version.ref = "ant" }
 ant-junit = { module = "org.apache.ant:ant-junit", version.ref = "ant" }
 ant-contrib = { module = "ant-contrib:ant-contrib", version = "1.0b3" }
+
+# Test-only: the embedded JDBC driver the jdbc core's tests load in an isolated class loader.
+h2 = { module = "com.h2database:h2", version = "2.5.252" }
+# Test-only: a driver that starts a thread when loaded, for the jdbc core's cleanup tests (no server needed).
+mysql-connector-j = { module = "com.mysql:mysql-connector-j", version = "26.10.0" }
