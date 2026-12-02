@@ -27,6 +27,34 @@ public final class com/kelvsyc/gradle/jdbc/JdbcDriverNotFoundException : org/gra
 	public fun <init> (Ljava/lang/String;)V
 }
 
+public abstract class com/kelvsyc/gradle/jdbc/RunSqlScripts : com/kelvsyc/gradle/jdbc/AbstractJdbcTask {
+	public fun <init> (Lorg/gradle/api/file/ProjectLayout;)V
+	public abstract fun getAutoCommit ()Lorg/gradle/api/provider/Property;
+	public abstract fun getDelimiter ()Lorg/gradle/api/provider/Property;
+	public abstract fun getEncoding ()Lorg/gradle/api/provider/Property;
+	public abstract fun getScripts ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public final fun run ()V
+}
+
+public final class com/kelvsyc/gradle/jdbc/SqlScriptException : org/gradle/api/GradleException {
+	public fun <init> (Ljava/io/File;IILjava/sql/SQLException;)V
+	public final fun getFile ()Ljava/io/File;
+	public final fun getStartLine ()I
+	public final fun getStatementIndex ()I
+}
+
+public abstract class com/kelvsyc/gradle/jdbc/actions/RunSqlScriptsAction : com/kelvsyc/gradle/jdbc/AbstractJdbcWorkAction {
+	public fun <init> ()V
+	protected fun execute (Ljava/sql/Connection;)V
+}
+
+public abstract interface class com/kelvsyc/gradle/jdbc/actions/RunSqlScriptsAction$Parameters : com/kelvsyc/gradle/jdbc/AbstractJdbcWorkAction$Parameters {
+	public abstract fun getAutoCommit ()Lorg/gradle/api/provider/Property;
+	public abstract fun getDelimiter ()Lorg/gradle/api/provider/Property;
+	public abstract fun getEncoding ()Lorg/gradle/api/provider/Property;
+	public abstract fun getScripts ()Lorg/gradle/api/provider/ListProperty;
+}
+
 public final class com/kelvsyc/gradle/plugins/JdbcPlugin : org/gradle/api/Plugin {
 	public static final field Companion Lcom/kelvsyc/gradle/plugins/JdbcPlugin$Companion;
 	public static final field DRIVER_CLASSPATH_CONFIGURATION Ljava/lang/String;
