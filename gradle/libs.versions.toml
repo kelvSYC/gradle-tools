@@ -19,7 +19,7 @@ kotlin-tools-snakeyaml-extensions = { module = "com.kelvsyc.kotlin:snakeyaml-ext
 kotlin-tools-xml-extensions = { module = "com.kelvsyc.kotlin:xml-extensions", version.ref = "kotlin-tools" }
 
 # Config-format parsers (staged here; moving them to the shared conventions is a separate decision).
-tomlj = { module = "org.tomlj:tomlj", version = "1.1.1" }
+tomlj = { module = "org.tomlj:tomlj", version = "2.2.0" }
 dotenv-java = { module = "io.github.cdimascio:dotenv-java", version = "3.2.0" }
 typesafe-config = { module = "com.typesafe:config", version = "1.4.6" }
 

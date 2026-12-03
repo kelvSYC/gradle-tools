@@ -1,7 +1,7 @@
 # toml-extensions
 
-Gradle `ValueSource` and `Provider` extensions for reading TOML, backed by [tomlj](https://github.com/tomlj/tomlj), the
-parser Gradle itself uses for version catalogs. Part of the
+Gradle `ValueSource` and `Provider` extensions for reading TOML 1.0, backed by [tomlj](https://github.com/tomlj/tomlj)
+2.x, the parser library Gradle itself uses for version catalogs (Gradle bundles its own 1.x copy). Part of the
 [configuration file formats](../../README.md#configuration-file-formats) family.
 
 ## Reading a file
