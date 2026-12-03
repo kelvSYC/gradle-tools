@@ -1,67 +1,72 @@
 # xml-extensions
 
-Gradle integration layer for XML parsing, built on top of
-[kotlin-tools xml-extensions](https://github.com/kelvSYC/kotlin-tools) which provides the
-core XML tree API, StAX-based parser, and XPath query engine.
+Gradle `ValueSource` and `Provider` extensions for reading XML, backed by
+[kotlin-tools `xml-extensions`](https://github.com/kelvSYC/kotlin-tools), which provides the XML tree API, a StAX
+parser and the XPath query engine. Part of the [configuration file formats](../../README.md#configuration-file-formats)
+family.
 
-This module provides Gradle-specific utilities: `ValueSource` implementations for reading XML
-files, `Provider` extensions for lazy XML parsing, and migration helpers for codebases
-transitioning from Groovy's `XmlSlurper`.
+## Reading a file
 
----
-
-## ValueSources
-
-### `XmlValueSource`
-
-Reads an XML file and provides the parsed `XmlElement` tree.
+Use `ProviderFactory.xmlFile()` to parse an XML file into a `Provider<XmlElement>` tree, or `ProviderFactory.xpath()` to
+read one value from it as a `Provider<String>`. Both are evaluated lazily and are configuration-cache safe.
 
 ```kotlin
-val xmlProvider = providers.xmlFile(layout.projectDirectory.file("pom.xml"))
-val artifactId = xmlProvider.map { it.element("artifactId")?.stringValue }
+val pom: Provider<XmlElement> = providers.xmlFile(layout.projectDirectory.file("pom.xml"))
+val version: Provider<String> = providers.xpath(layout.projectDirectory.file("pom.xml"), "version")
 ```
 
-### `XPathValueSource`
+`xmlFile` takes a `RegularFile` or a `Provider<RegularFile>`; `xpath` takes either, with the expression as a `String` or
+a `Provider<String>`.
 
-Extracts a single string value from an XML file using an XPath expression.
+The parser is non-validating and processes no DTDs or external entities, so an XML file cannot pull other files or URLs
+into the build (no XXE).
+
+## Reading a string
+
+Use `Provider<String>.parseXml()` to parse a string. It is absent when the string provider is absent.
 
 ```kotlin
-val version = providers.xpath(
-    layout.projectDirectory.file("pom.xml"),
-    "version"
-)
+val parsed: Provider<XmlElement> = providers.fileContents(layout.projectDirectory.file("config.xml")).asText.parseXml()
 ```
 
-**Note:** The underlying `XPath` implementation in kotlin-tools is a deliberately partial
-implementation of XPath 1.0. It supports child navigation (`name`, `prefix:name`), descendant
-search (`//`), wildcards (`*`), attribute access (`@attr`), node tests (`text()`, `node()`), and
-predicates (`[n]`, `[@attr='value']`, `[child]`). It does **not** support axes syntax, functions,
-arithmetic operators, union (`|`), or parent navigation — these are intentionally excluded in
-favour of expressing complex logic in Kotlin.
+## Reading values
 
-Both ValueSources return an absent provider if the file is missing, the XML is malformed, or
-(for `XPathValueSource`) the path matches zero or multiple nodes.
-
-## Provider Extensions
-
-### `Provider<String>.parseXml()`
-
-Lazily parses a string provider's value as an `XmlElement` tree.
+From an `XmlElement`, use kotlin-tools' accessors:
 
 ```kotlin
-val xmlContent = providers.fileContents(layout.projectDirectory.file("config.xml")).asText
-val parsed = xmlContent.parseXml()
+val artifactId: Provider<String> = pom.map { it.element("artifactId")?.stringValue }
 ```
 
-## ProviderFactory Extensions
+`xpath` evaluates an XPath expression and returns the string value of the single node it matches. It is absent when
+the expression matches no node or several nodes.
 
-Convenience functions on `ProviderFactory` for creating ValueSource-backed providers:
+The XPath implementation in kotlin-tools is a deliberately partial implementation of XPath 1.0: it supports child
+navigation (`name`, `prefix:name`), descendant search (`//`), wildcards (`*`), attribute access (`@attr`), node tests
+(`text()`, `node()`) and predicates (`[n]`, `[@attr='value']`, `[child]`). It does not support axes syntax, functions,
+arithmetic operators, union (`|`) or parent navigation; express such logic in Kotlin instead.
 
-- `xmlFile(file)` / `xmlFile(fileProvider)` — returns `Provider<XmlElement>`
-- `xpath(file, path)` — returns `Provider<String>` with all combinations of
-  `RegularFile`/`Provider<RegularFile>` and `String`/`Provider<String>`
+## Missing and malformed input
 
-## Groovy Migration Helpers
+| Input | Result |
+|-------|--------|
+| File missing | absent |
+| File present but malformed (including an empty file) | build fails |
+| File present but unreadable (a directory, permissions) | build fails |
+| `xpath` expression malformed | build fails |
+| Path does not resolve to a single node | absent |
+
+Failures are an `InvalidUserDataException` naming the file (or the expression) and the parser's message. A malformed
+string passed to `parseXml()` fails the same way when the provider is queried.
+
+## Configuration cache
+
+Each `xmlFile` or `xpath` parses its file once; accessors on the result are lazy `map`s. `obtain()` runs again whenever
+a cached configuration is reused, so edits to the file are picked up.
+
+Gradle stores the result in the configuration cache in plaintext. Do not read secrets this way: read a file containing
+sensitive data inside a `@TaskAction` or `WorkAction` instead.
+
+## Groovy migration helpers
 
 The `com.kelvsyc.gradle.xml.groovy` package provides operator extensions on `XmlElement` that
 mimic Groovy's `XmlSlurper` GPathResult navigation. These are intended as a **temporary migration
@@ -81,3 +86,11 @@ val groupId = pom["dependencies"]?.get("dependency")?.get("groupId")?.stringValu
   with the given name; returns `null` if no such child exists
 - `operator fun XmlElement.get(index: Int): XmlElement?` — navigates to the child element at the
   given position; returns `null` if the index is out of bounds
+
+## Installation
+
+```kotlin
+dependencies {
+    implementation("com.kelvsyc.gradle:xml-extensions")
+}
+```

@@ -1,14 +1,21 @@
 package com.kelvsyc.gradle.xml
 
+import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
 import io.kotest.engine.spec.tempfile
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import org.gradle.testfixtures.ProjectBuilder
+import io.kotest.matchers.string.shouldContain
 import java.io.File
+import org.gradle.api.InvalidUserDataException
+import org.gradle.testfixtures.ProjectBuilder
 
 class XmlValueSourceSpec : FunSpec() {
+    private fun Throwable.invalidUserData(): InvalidUserDataException? =
+        generateSequence(this) { it.cause }.filterIsInstance<InvalidUserDataException>().firstOrNull()
+
     init {
         test("parses XML element from file") {
             val project = ProjectBuilder.builder().build()
@@ -33,15 +40,30 @@ class XmlValueSourceSpec : FunSpec() {
             result.orNull.shouldBeNull()
         }
 
-        test("returns absent for invalid XML") {
+        test("invalid XML fails the build") {
             val project = ProjectBuilder.builder().build()
-            val baseFile = tempfile()
-            baseFile.writeText("not valid xml <<<")
+            val baseFile = tempfile().apply { writeText("not valid xml <<<") }
             val file = project.layout.file(project.providers.provider { baseFile })
 
-            val result = project.providers.xmlFile(file)
+            val error = shouldThrowAny { project.providers.xmlFile(file).get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain baseFile.absolutePath
+        }
 
-            result.orNull.shouldBeNull()
+        test("an empty file fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val baseFile = tempfile().apply { writeText("") }
+            val file = project.layout.file(project.providers.provider { baseFile })
+
+            shouldThrowAny { project.providers.xmlFile(file).get() }.invalidUserData().shouldNotBeNull()
+        }
+
+        test("a directory fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val dir = tempdir()
+            val file = project.layout.file(project.providers.provider { dir })
+
+            val error = shouldThrowAny { project.providers.xmlFile(file).get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain dir.absolutePath
         }
     }
 }
