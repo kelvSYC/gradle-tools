@@ -2,10 +2,12 @@ package com.kelvsyc.gradle.snakeyaml
 
 import com.kelvsyc.kotlin.snakeyaml.YamlMapping
 import com.kelvsyc.kotlin.snakeyaml.YamlSequence
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import org.gradle.api.InvalidUserDataException
 import org.gradle.testfixtures.ProjectBuilder
 
 class ProviderExtensionsSpec : FunSpec() {
@@ -116,6 +118,11 @@ class ProviderExtensionsSpec : FunSpec() {
             val provider = project.providers.provider { yaml }.parseYaml()
 
             provider.stringAt("items", "0").get() shouldBe "alpha"
+        }
+
+        test("parseYaml on a malformed string fails") {
+            val project = ProjectBuilder.builder().build()
+            shouldThrow<InvalidUserDataException> { project.providers.provider { "key: [unclosed" }.parseYaml().get() }
         }
     }
 }

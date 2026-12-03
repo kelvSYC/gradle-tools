@@ -1,19 +1,19 @@
 package com.kelvsyc.gradle.xml
 
 import com.kelvsyc.kotlin.xml.XmlElement
-import com.kelvsyc.kotlin.xml.parseXml
+import com.kelvsyc.gradle.xml.internal.readXmlFile
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
-import java.io.IOException
-import javax.xml.stream.XMLStreamException
 
 /**
  * Gradle [ValueSource] that provides an [XmlElement] tree parsed from an XML file.
  *
  * The parser is non-validating, does not process DTDs, and disables external entity resolution.
  *
- * If the input file is not found or cannot be parsed, no value will be provided.
+ * **Missing and malformed input:** if the input file does not exist, no value is provided. If the file exists but is
+ * malformed (including empty) or cannot be read, the build fails with an [org.gradle.api.InvalidUserDataException]
+ * naming the file.
  *
  * **Configuration cache and sensitive files:** Gradle serializes the entire [XmlElement] tree to the configuration
  * cache in plaintext when the cache is written. If the XML file contains sensitive values — passwords, tokens, API
@@ -34,13 +34,5 @@ abstract class XmlValueSource : ValueSource<XmlElement, XmlValueSource.Parameter
         val inputFile: RegularFileProperty
     }
 
-    override fun obtain(): XmlElement? {
-        return try {
-            parameters.inputFile.get().asFile.inputStream().use { it.parseXml() }
-        } catch (_: IOException) {
-            null
-        } catch (_: XMLStreamException) {
-            null
-        }
-    }
+    override fun obtain(): XmlElement? = readXmlFile(parameters.inputFile.get().asFile)
 }

@@ -1,7 +1,9 @@
 package com.kelvsyc.gradle.xml
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import org.gradle.api.InvalidUserDataException
 import org.gradle.testfixtures.ProjectBuilder
 
 class ProviderExtensionsSpec : FunSpec() {
@@ -15,6 +17,16 @@ class ProviderExtensionsSpec : FunSpec() {
 
             root.name.localPart shouldBe "root"
             root.element("child")!!.stringValue shouldBe "value"
+        }
+
+        test("parseXml on a malformed string fails") {
+            val project = ProjectBuilder.builder().build()
+            shouldThrow<InvalidUserDataException> { project.providers.provider { "<unclosed" }.parseXml().get() }
+        }
+
+        test("parseXml with a second root element fails") {
+            val project = ProjectBuilder.builder().build()
+            shouldThrow<InvalidUserDataException> { project.providers.provider { "<a/><b/>" }.parseXml().get() }
         }
     }
 }

@@ -1,16 +1,17 @@
 package com.kelvsyc.gradle.moshi
 
 import com.kelvsyc.kotlin.moshi.JsonValue
-import com.kelvsyc.kotlin.moshi.parseJson
+import com.kelvsyc.gradle.moshi.internal.readJsonFile
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
-import java.io.IOException
 
 /**
  * Gradle [ValueSource] that provides a [JsonValue] tree parsed from a JSON file.
  *
- * If the input file is not found or cannot be parsed, no value will be provided.
+ * **Missing and malformed input:** if the input file does not exist, no value is provided. If the file exists but is
+ * malformed (including empty) or cannot be read, the build fails with an [org.gradle.api.InvalidUserDataException]
+ * naming the file.
  *
  * **Configuration cache and sensitive files:** Gradle serializes the entire [JsonValue] result to the configuration
  * cache in plaintext when the cache is written. If the JSON file contains sensitive values — API keys, tokens,
@@ -31,11 +32,5 @@ abstract class JsonValueSource : ValueSource<JsonValue, JsonValueSource.Paramete
         val inputFile: RegularFileProperty
     }
 
-    override fun obtain(): JsonValue? {
-        return try {
-            parameters.inputFile.get().asFile.inputStream().use { it.parseJson() }
-        } catch (_: IOException) {
-            null
-        }
-    }
+    override fun obtain(): JsonValue? = readJsonFile(parameters.inputFile.get().asFile)
 }

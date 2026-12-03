@@ -3,16 +3,23 @@ package com.kelvsyc.gradle.snakeyaml
 import com.kelvsyc.kotlin.snakeyaml.YamlMapping
 import com.kelvsyc.kotlin.snakeyaml.YamlScalar
 import com.kelvsyc.kotlin.snakeyaml.YamlSequence
+import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
 import io.kotest.engine.spec.tempfile
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
+import org.gradle.api.InvalidUserDataException
 import org.gradle.testfixtures.ProjectBuilder
 import java.io.File
 
 class YamlValueSourceSpec : FunSpec() {
+    private fun Throwable.invalidUserData(): InvalidUserDataException? =
+        generateSequence(this) { it.cause }.filterIsInstance<InvalidUserDataException>().firstOrNull()
+
     init {
         test("parses YAML mapping from file") {
             val project = ProjectBuilder.builder().build()
@@ -61,7 +68,7 @@ class YamlValueSourceSpec : FunSpec() {
             result.orNull.shouldBeNull()
         }
 
-        test("returns absent for invalid YAML") {
+        test("invalid YAML fails the build") {
             val project = ProjectBuilder.builder().build()
             val baseFile = tempfile()
             baseFile.writeText(
@@ -71,9 +78,25 @@ class YamlValueSourceSpec : FunSpec() {
             )
             val file = project.layout.file(project.providers.provider { baseFile })
 
-            val result = project.providers.yamlFile(file)
+            val error = shouldThrowAny { project.providers.yamlFile(file).get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain baseFile.absolutePath
+        }
 
-            result.orNull.shouldBeNull()
+        test("a directory fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val dir = tempdir()
+            val file = project.layout.file(project.providers.provider { dir })
+
+            val error = shouldThrowAny { project.providers.yamlFile(file).get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain dir.absolutePath
+        }
+
+        test("an empty file is absent, being a YAML null document") {
+            val project = ProjectBuilder.builder().build()
+            val baseFile = tempfile().apply { writeText("") }
+            val file = project.layout.file(project.providers.provider { baseFile })
+
+            project.providers.yamlFile(file).isPresent shouldBe false
         }
     }
 }

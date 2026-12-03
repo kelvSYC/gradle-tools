@@ -11,12 +11,23 @@ import com.kelvsyc.kotlin.snakeyaml.mappingAt
 import com.kelvsyc.kotlin.snakeyaml.parseYaml
 import com.kelvsyc.kotlin.snakeyaml.sequenceAt
 import com.kelvsyc.kotlin.snakeyaml.stringAt
+import org.gradle.api.InvalidUserDataException
 import org.gradle.api.provider.Provider
+import org.snakeyaml.engine.v2.exceptions.YamlEngineException
 
 /**
  * Returns a [Provider] that lazily parses this string provider's value as a [YamlValue] tree.
+ *
+ * Absent if this provider is absent or the string is an empty YAML document. Querying the result fails with an
+ * [InvalidUserDataException] if the string is not valid YAML.
  */
-fun Provider<String>.parseYaml(): Provider<YamlValue> = map { it.parseYaml() }
+fun Provider<String>.parseYaml(): Provider<YamlValue> = map {
+    try {
+        it.parseYaml()
+    } catch (e: YamlEngineException) {
+        throw InvalidUserDataException("Invalid YAML string: ${e.message}", e)
+    }
+}
 
 /**
  * Returns a [Provider] providing the string value at the given path segments, or absent if the

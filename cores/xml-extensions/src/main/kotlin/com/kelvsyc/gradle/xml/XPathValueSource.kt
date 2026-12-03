@@ -1,13 +1,11 @@
 package com.kelvsyc.gradle.xml
 
-import com.kelvsyc.kotlin.xml.XPath
-import com.kelvsyc.kotlin.xml.parseXml
+import com.kelvsyc.gradle.xml.internal.parseXPathOrThrow
+import com.kelvsyc.gradle.xml.internal.readXmlFile
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
-import java.io.IOException
-import javax.xml.stream.XMLStreamException
 
 /**
  * Gradle [ValueSource] that extracts a single string value from an XML file using an XPath
@@ -17,8 +15,19 @@ import javax.xml.stream.XMLStreamException
  * descendant text, for attributes this is the attribute value, and for text nodes this is the
  * text content.
  *
- * If the input file is not found, cannot be parsed, or the path matches zero or multiple nodes,
- * no value will be provided.
+ * If the path matches zero or multiple nodes, no value is provided; a malformed XPath expression fails the build with
+ * an [org.gradle.api.InvalidUserDataException].
+ *
+ * **Missing and malformed input:** if the input file does not exist, no value is provided. If the file exists but is
+ * malformed (including empty) or cannot be read, the build fails with an [org.gradle.api.InvalidUserDataException]
+ * naming the file.
+ *
+ * **Configuration cache and sensitive files:** Gradle serializes the result to the configuration cache in plaintext
+ * when the cache is written. If the value is sensitive — a password, token or API key — it will be stored in
+ * `.gradle/configuration-cache/`. This applies regardless of how the resulting [org.gradle.api.provider.Provider] is
+ * stored: a task `@Input`, `@get:Internal`, or private `val` all cause `obtain()` to run at configuration time and the
+ * result to be cached. For files containing sensitive data, read and use the file entirely within a `@TaskAction` or
+ * [org.gradle.workers.WorkAction.execute] body instead.
  */
 abstract class XPathValueSource : ValueSource<String, XPathValueSource.Parameters> {
     /**
@@ -37,14 +46,7 @@ abstract class XPathValueSource : ValueSource<String, XPathValueSource.Parameter
     }
 
     override fun obtain(): String? {
-        return try {
-            val root = parameters.inputFile.get().asFile.inputStream().use { it.parseXml() }
-            val path = XPath.parse(parameters.xpath.get())
-            path.queryOne(root)?.stringValue
-        } catch (_: IOException) {
-            null
-        } catch (_: XMLStreamException) {
-            null
-        }
+        val path = parseXPathOrThrow(parameters.xpath.get())
+        return readXmlFile(parameters.inputFile.get().asFile)?.let(path::queryOne)?.stringValue
     }
 }

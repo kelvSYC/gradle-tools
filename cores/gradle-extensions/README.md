@@ -376,8 +376,10 @@ val defaults: Provider<Properties> = providers.of(PropertiesResourceValueSource:
 
 ### `PropertiesFromFileValueSource`
 
-Reads a `.properties` file into a `Provider<Properties>`. Returns absent (rather than throwing) on missing or
-malformed files. Use via `ProviderFactory.propertiesFile()`.
+Reads a `.properties` file into a `Provider<Properties>`. Use via `ProviderFactory.propertiesFile()`. Part of the
+[configuration file formats](../../README.md#configuration-file-formats) family: a missing file is absent; a file that
+is malformed (a bad `\uXXXX` escape) or unreadable (a directory, permissions) fails the build with an
+`InvalidUserDataException` naming the file.
 
 **Configuration cache:** The entire `Properties` result is serialized to the Gradle configuration cache in
 plaintext when the cache is written. If the file contains sensitive values (passwords, tokens, API keys), those

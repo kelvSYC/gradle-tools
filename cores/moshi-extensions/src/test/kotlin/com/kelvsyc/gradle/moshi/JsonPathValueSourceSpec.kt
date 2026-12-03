@@ -1,14 +1,21 @@
 package com.kelvsyc.gradle.moshi
 
+import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
 import io.kotest.engine.spec.tempfile
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import org.gradle.testfixtures.ProjectBuilder
+import io.kotest.matchers.string.shouldContain
 import java.io.File
+import org.gradle.api.InvalidUserDataException
+import org.gradle.testfixtures.ProjectBuilder
 
 class JsonPathValueSourceSpec : FunSpec() {
+    private fun Throwable.invalidUserData(): InvalidUserDataException? =
+        generateSequence(this) { it.cause }.filterIsInstance<InvalidUserDataException>().firstOrNull()
+
     init {
         test("extracts string value by path") {
             val project = ProjectBuilder.builder().build()
@@ -73,6 +80,24 @@ class JsonPathValueSourceSpec : FunSpec() {
             val result = project.providers.jsonPath(file, "$.value")
 
             result.orNull.shouldBeNull()
+        }
+
+        test("invalid JSON fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val baseFile = tempfile().apply { writeText("not valid json {{{") }
+            val file = project.layout.file(project.providers.provider { baseFile })
+
+            val error = shouldThrowAny { project.providers.jsonPath(file, "$.name").get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain baseFile.absolutePath
+        }
+
+        test("an invalid path expression fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val baseFile = tempfile().apply { writeText("""{"name": "x"}""") }
+            val file = project.layout.file(project.providers.provider { baseFile })
+
+            val error = shouldThrowAny { project.providers.jsonPath(file, "name[").get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain "name["
         }
     }
 }

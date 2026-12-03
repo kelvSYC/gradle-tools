@@ -16,8 +16,15 @@ import org.pkl.core.PObject
  * are converted via [toString], and all other types (objects, listings, null) result in no value
  * being provided.
  *
- * If the input file is not found, cannot be evaluated, or the path does not resolve to a scalar
- * value, no value will be provided.
+ * If the path does not resolve to a scalar value, no value is provided. Missing and malformed input and the
+ * evaluation guardrails are as described on [AbstractPklValueSource].
+ *
+ * **Configuration cache and sensitive files:** Gradle serializes the result to the configuration cache in plaintext
+ * when the cache is written. If the value is sensitive — a password, token or API key — it will be stored in
+ * `.gradle/configuration-cache/`. This applies regardless of how the resulting [org.gradle.api.provider.Provider] is
+ * stored: a task `@Input`, `@get:Internal`, or private `val` all cause `obtain()` to run at configuration time and the
+ * result to be cached. For sensitive data, evaluate the module entirely within a `@TaskAction` or
+ * [org.gradle.workers.WorkAction.execute] body instead.
  */
 abstract class PklPathValueSource : AbstractPklValueSource<String, PklPathValueSource.Parameters>() {
     /**
