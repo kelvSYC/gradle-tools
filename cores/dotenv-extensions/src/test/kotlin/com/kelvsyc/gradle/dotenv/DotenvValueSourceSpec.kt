@@ -1,5 +1,6 @@
 package com.kelvsyc.gradle.dotenv
 
+import com.kelvsyc.gradle.providers.getting
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
@@ -119,14 +120,14 @@ class DotenvValueSourceSpec : FunSpec() {
             error.shouldNotBeNull().message shouldContain dir.absolutePath
         }
 
-        test("dotenvValue reads a key") {
+        test("gradle-extensions getting reads a key") {
             val project = ProjectBuilder.builder().build()
-            project.dotenvOf("A=1").dotenvValue("A").get() shouldBe "1"
+            project.dotenvOf("A=1").getting("A").get() shouldBe "1"
         }
 
-        test("dotenvValue is absent for a missing key") {
+        test("gradle-extensions getting is absent for a missing key") {
             val project = ProjectBuilder.builder().build()
-            project.dotenvOf("A=1").dotenvValue("B").isPresent shouldBe false
+            project.dotenvOf("A=1").getting("B").isPresent shouldBe false
         }
 
         test("result holds only String keys and values") {

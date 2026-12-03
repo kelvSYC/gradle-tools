@@ -16,3 +16,5 @@ pluginManagement {
 plugins {
     id("com.kelvsyc.internal.gradle-tools.settings")
 }
+
+includeBuild("../gradle-extensions")

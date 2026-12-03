@@ -22,11 +22,15 @@ dotenv is file-only: there is no string variant.
 
 ## Reading values
 
-Use `dotenvValue(key)` to read one entry. It is absent when the key is not declared.
+The result is a plain `Map<String, String>`, so read one entry with `getting(key)` from
+[`gradle-extensions`](../gradle-extensions), which this library brings in. It is absent when the key is not declared; a
+`Provider<String>` key works too.
 
 ```kotlin
-val dbUrl: Provider<String> = env.dotenvValue("DATABASE_URL")
-val port: Provider<String> = env.dotenvValue("PORT").orElse("8080")
+import com.kelvsyc.gradle.providers.getting
+
+val dbUrl: Provider<String> = env.getting("DATABASE_URL")
+val port: Provider<String> = env.getting("PORT").orElse("8080")
 ```
 
 Values are returned as written, after dotenv-java's unquoting: `URL="http://x?a=b"` gives `http://x?a=b`, and a
@@ -47,7 +51,7 @@ comments are ignored.
 
 ## Configuration cache
 
-The file is parsed once; every `dotenvValue` is a lazy `map` on the result. `obtain()` runs again whenever a cached
+The file is parsed once; every `getting` is a lazy `map` on the result. `obtain()` runs again whenever a cached
 configuration is reused, so edits to the file are picked up.
 
 Gradle stores the parsed entries in the configuration cache in plaintext. Do not read secrets this way: read a file

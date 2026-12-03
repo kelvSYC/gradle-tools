@@ -113,7 +113,7 @@ safe. They share one contract:
 
 | Format | Library | Read a file | Read a string | Read a value | Minimum Gradle |
 |--------|---------|-------------|---------------|--------------|----------------|
-| dotenv | `dotenv-extensions` (dotenv-java) | `dotenvFile` | — | `dotenvValue` | 8.14 |
+| dotenv | `dotenv-extensions` (dotenv-java) | `dotenvFile` | — | `getting` (`gradle-extensions`) | 8.14 |
 | HOCON | `hocon-extensions` (Typesafe Config) | `hoconFile` | `parseHocon()` | `stringAt`, `intAt`, … | 8.14 |
 | JSON | `moshi-extensions` (Moshi) | `jsonFile`, `jsonPath` | `parseJson()` | JSON path | 8.14 |
 | Pkl | `pkl-extensions` (pkl-core) | `pklPath` | — | Pkl path | 8.14 |

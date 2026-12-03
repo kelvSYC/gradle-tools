@@ -8,10 +8,6 @@ public abstract interface class com/kelvsyc/gradle/dotenv/DotenvValueSource$Para
 	public abstract fun getInputFile ()Lorg/gradle/api/file/RegularFileProperty;
 }
 
-public final class com/kelvsyc/gradle/dotenv/ProviderExtensionsKt {
-	public static final fun dotenvValue (Lorg/gradle/api/provider/Provider;Ljava/lang/String;)Lorg/gradle/api/provider/Provider;
-}
-
 public final class com/kelvsyc/gradle/dotenv/ProviderFactoryExtensionsKt {
 	public static final fun dotenvFile (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/file/RegularFile;)Lorg/gradle/api/provider/Provider;
 	public static final fun dotenvFile (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Provider;

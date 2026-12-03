@@ -30,9 +30,11 @@ Missing input and malformed input are separate cases:
 - Parse once: one `ValueSource` per file; every accessor is a `Provider.map` on its result.
 - A `Provider<String>.parseX()` string variant is a plain `map`, not a `ValueSource`: an absent string is absent, a
   malformed one fails the build.
-- The result type is format-specific (`YamlValue`, `JsonValue`, `XmlElement`, `TomlTable`, `HoconObject`) or the
-  accessor is format-named (`jsonPath`, `xpath`, `pklPath`, `dotenvValue`), so accessors of two formats never clash.
-  Parser types do not appear in the public API.
+- A structured result has a format-specific type (`YamlValue`, `JsonValue`, `XmlElement`, `TomlTable`, `HoconObject`) or
+  a format-named accessor (`jsonPath`, `xpath`, `pklPath`), so accessors of two formats never clash. A flat result
+  (properties, dotenv) is a plain JDK type (`Properties`, `Map<String, String>`) read with the existing JDK or
+  `gradle-extensions` helpers (`getting`), not a format-specific duplicate. Parser types do not appear in the public
+  API.
 - The result must be configuration-cache serializable. Each `ValueSource` KDoc carries the same contract paragraph and
   the plaintext-in-cache warning.
 
