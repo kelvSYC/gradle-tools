@@ -34,8 +34,19 @@ val port: Provider<String> = env.getting("PORT").orElse("8080")
 ```
 
 Values are returned as written, after dotenv-java's unquoting: `URL="http://x?a=b"` gives `http://x?a=b`, and a
-double-quoted value may span several lines. An unclosed single quote is kept literally (`A='x` gives `'x`). Variable
-expansion (`${VAR}`) is not performed.
+double-quoted value may span several lines. An unclosed single quote is kept literally (`A='x` gives `'x`).
+
+### No variable expansion
+
+Values are literal: `URL=http://${HOST}` gives `http://${HOST}`, and the process environment is never read. This is
+deliberate. `.env` files have no single expansion standard: Docker Compose (`${VAR}`, `$VAR`, `${VAR:-default}`,
+`${VAR-default}`, `${VAR:?error}`, single-quoted values literal), python-dotenv, Node's `dotenv-expand` and the shells
+each expand differently, so any one choice would silently give some files a different meaning than the tool they were
+written for. Compose a value in the build script instead, where it is visible:
+
+```kotlin
+val url: Provider<String> = env.getting("HOST").zip(env.getting("PORT")) { host, port -> "http://$host:$port" }
+```
 
 ## Missing and malformed input
 

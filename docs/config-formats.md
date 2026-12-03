@@ -50,6 +50,10 @@ Missing input and malformed input are separate cases:
   this today; Pkl moves to it in the follow-up, through its evaluator's root directory, module and resource allowlists
   and host-supplied environment variables.
 
+- A format whose expansion syntax has no single standard stays literal rather than pick one dialect: dotenv values are
+  not expanded, because Docker Compose, python-dotenv, Node's `dotenv-expand` and the shells each expand differently.
+  Should expansion be added, it follows the environment-variable allowlist rule above.
+
 ## README template
 
 Every format core's `README.md` uses these sections, in this order:

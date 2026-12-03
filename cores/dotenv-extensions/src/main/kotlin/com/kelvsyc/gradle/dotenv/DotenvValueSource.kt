@@ -13,8 +13,9 @@ import java.io.IOException
 /**
  * Gradle [ValueSource] that provides the entries declared in a dotenv (`.env`) file, in file order.
  *
- * Only keys declared in the file are returned; the process environment is never included. Variable expansion
- * (`${VAR}`) is not performed.
+ * Only keys declared in the file are returned; the process environment is never included. Values are literal:
+ * variable expansion (`${VAR}`) is not performed, because `.env` tools (Docker Compose, python-dotenv, Node's
+ * `dotenv-expand`, the shells) expand in different ways, and any one choice would give some files a different meaning.
  *
  * **Missing and malformed input:** if the input file does not exist, no value is provided. If the file exists but is
  * malformed or cannot be read, the build fails with an [InvalidUserDataException] naming the file.
