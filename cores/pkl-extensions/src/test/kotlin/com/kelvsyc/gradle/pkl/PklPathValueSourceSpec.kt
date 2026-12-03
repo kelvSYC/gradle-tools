@@ -1,14 +1,21 @@
 package com.kelvsyc.gradle.pkl
 
+import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
 import io.kotest.engine.spec.tempfile
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import org.gradle.api.InvalidUserDataException
 import org.gradle.testfixtures.ProjectBuilder
 import java.io.File
 
 class PklPathValueSourceSpec : FunSpec() {
+    private fun Throwable.invalidUserData(): InvalidUserDataException? =
+        generateSequence(this) { it.cause }.filterIsInstance<InvalidUserDataException>().firstOrNull()
+
     init {
         test("extracts string value by path") {
             val project = ProjectBuilder.builder().build()
@@ -104,7 +111,7 @@ class PklPathValueSourceSpec : FunSpec() {
             result.orNull.shouldBeNull()
         }
 
-        test("returns absent for invalid Pkl") {
+        test("invalid Pkl fails the build") {
             val project = ProjectBuilder.builder().build()
             val baseFile = tempfile(suffix = ".pkl")
             baseFile.writeText("not valid pkl {{{")
@@ -112,7 +119,27 @@ class PklPathValueSourceSpec : FunSpec() {
 
             val result = project.providers.pklPath(file, "name")
 
-            result.orNull.shouldBeNull()
+            val error = shouldThrowAny { result.get() }.invalidUserData().shouldNotBeNull()
+            error.message shouldContain baseFile.absolutePath
+        }
+
+        test("an evaluation error fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val baseFile = tempfile(suffix = ".pkl")
+            baseFile.writeText("name = throw(\"boom\")")
+            val file = project.layout.file(project.providers.provider { baseFile })
+
+            val error = shouldThrowAny { project.providers.pklPath(file, "name").get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain "boom"
+        }
+
+        test("a directory fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val dir = tempdir()
+            val file = project.layout.file(project.providers.provider { dir })
+
+            val error = shouldThrowAny { project.providers.pklPath(file, "name").get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain dir.absolutePath
         }
     }
 }
