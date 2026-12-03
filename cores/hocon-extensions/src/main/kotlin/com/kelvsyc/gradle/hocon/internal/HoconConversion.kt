@@ -1,0 +1,37 @@
+package com.kelvsyc.gradle.hocon.internal
+
+import com.kelvsyc.gradle.hocon.HoconObject
+import com.typesafe.config.Config
+import com.typesafe.config.ConfigException
+import com.typesafe.config.ConfigList
+import com.typesafe.config.ConfigObject
+import com.typesafe.config.ConfigValue
+import org.gradle.api.InvalidUserDataException
+
+/**
+ * Resolves the configuration parsed by [parse] and converts it to a [HoconObject], or throws
+ * [InvalidUserDataException] if parsing or resolution fails.
+ *
+ * @param source names the input in the error message
+ */
+internal fun parseHoconOrThrow(source: String, parse: () -> Config): HoconObject = try {
+    HoconObject(parse().resolve().root().toPlainMap())
+} catch (e: ConfigException) {
+    throw InvalidUserDataException("Invalid HOCON in $source: ${e.message}", e)
+}
+
+// Typesafe objects are hash-ordered; each value's origin line restores document order.
+private fun ConfigObject.toPlainMap(): Map<String, Any?> = entries
+    .sortedWith(compareBy({ it.value.origin().lineNumber() }, { it.key }))
+    .associateTo(LinkedHashMap()) { it.key to it.value.toPlain() }
+
+private fun ConfigValue.toPlain(): Any? = when (this) {
+    is ConfigObject -> toPlainMap()
+    is ConfigList -> map { it.toPlain() }
+    else -> when (val value = unwrapped()) {
+        is Int -> value.toLong()
+        is Long, is Double -> value
+        is Number -> value.toDouble()
+        else -> value
+    }
+}
