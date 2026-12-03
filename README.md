@@ -122,9 +122,6 @@ safe. They share one contract:
 | XML | `xml-extensions` | `xmlFile`, `xpath` | `parseXml()` | XPath | 8.14 |
 | YAML | `snakeyaml-extensions` (SnakeYAML Engine) | `yamlFile` | `parseYaml()` | `stringAt`, `intAt`, … | 8.14 |
 
-properties, JSON, YAML, XML and Pkl currently return absent for a malformed file as well; they move to this contract in
-a later release.
-
 ## Minimum Gradle
 
 Every component publishes its minimum Gradle version as `org.gradle.plugin.api-version`, so an older Gradle

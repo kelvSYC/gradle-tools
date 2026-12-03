@@ -1,5 +1,6 @@
 package com.kelvsyc.gradle.providers
 
+import org.gradle.api.InvalidUserDataException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
@@ -16,7 +17,9 @@ import java.util.*
  * safely cached. When sensitive values must be available at task execution time, read the file inside a
  * [org.gradle.workers.WorkAction] instead.
  *
- * If the input file is not found, or there is an error reading the properties file, no value will be provided.
+ * **Missing and malformed input:** if the input file does not exist, no value is provided. If the file exists but is
+ * malformed (a bad `\uXXXX` escape) or cannot be read, the build fails with an [InvalidUserDataException] naming the
+ * file.
  */
 abstract class PropertiesFromFileValueSource : ValueSource<Properties, PropertiesFromFileValueSource.Parameters> {
     /**
@@ -30,18 +33,15 @@ abstract class PropertiesFromFileValueSource : ValueSource<Properties, Propertie
     }
 
     override fun obtain(): Properties? {
+        val file = parameters.inputFile.get().asFile
+        if (!file.exists()) return null
         return try {
-            parameters.inputFile.get().asFile.reader().use {
-                Properties().apply {
-                    load(it)
-                }
-            }
-        } catch (_: IOException) {
-            // Error reading file
-            null
-        } catch (_: IllegalArgumentException) {
-            // Malformed unicode encoding detected
-            null
+            file.reader().use { Properties().apply { load(it) } }
+        } catch (e: IOException) {
+            throw InvalidUserDataException("Cannot read properties file ${file.absolutePath}: ${e.message}", e)
+        } catch (e: IllegalArgumentException) {
+            // Properties.load reports a malformed \uXXXX escape this way.
+            throw InvalidUserDataException("Invalid properties file ${file.absolutePath}: ${e.message}", e)
         }
     }
 }

@@ -47,16 +47,18 @@ Missing input and malformed input are separate cases:
 - A format that can reach beyond the file it was given is confined: other files only under a root directory (default:
   the file's directory), no network or classpath sources, and environment variables only from an allowlist named in
   the build script, empty by default. A reference to a set variable outside the allowlist fails the build. HOCON does
-  this today; Pkl moves to it in the follow-up, through its evaluator's root directory, module and resource allowlists
-  and host-supplied environment variables.
-
+  this through a confined includer and a substitution resolver; Pkl through its evaluator's root directory, module and
+  resource allowlists (`allowedSchemes` opens more, such as `package`) and an `env:` reader of our own.
+- XML needs no guardrails: the kotlin-tools parser processes no DTDs or external entities.
 - A format whose expansion syntax has no single standard stays literal rather than pick one dialect: dotenv values are
   not expanded, because Docker Compose, python-dotenv, Node's `dotenv-expand` and the shells each expand differently.
   Should expansion be added, it follows the environment-variable allowlist rule above.
 
 ## README template
 
-Every format core's `README.md` uses these sections, in this order:
+Every format core's `README.md` uses these sections, in this order. The exception is properties, which is one section
+of `gradle-extensions`' README (`PropertiesFromFileValueSource`) rather than a core of its own; that section states the
+contract and links to the root README's family section.
 
 1. Title and one paragraph: the format, the parser behind it, a link to the root README's "Configuration file formats"
    section.
@@ -67,11 +69,3 @@ Every format core's `README.md` uses these sections, in this order:
 6. `## Configuration cache`: parse once, re-evaluated when a cached configuration is reused, the plaintext warning.
 7. Format-specific sections (migration helpers, type adapters, base classes), if any.
 8. `## Installation`.
-
-## Pending
-
-properties, JSON, YAML, XML and Pkl predate the contract: they return absent for a malformed file as well as a missing
-one, and their READMEs do not follow the template. A follow-up moves them to the contract (a behaviour change,
-`release:minor`), rewrites their READMEs, and removes the interim note in the root README. The same follow-up brings
-`pkl-extensions` under the guardrails above: `Evaluator.preconfigured()` lets a module import over the network and
-read any environment variable.
