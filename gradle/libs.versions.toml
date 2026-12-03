@@ -18,6 +18,11 @@ kotlin-tools-moshi-extensions = { module = "com.kelvsyc.kotlin:moshi-extensions"
 kotlin-tools-snakeyaml-extensions = { module = "com.kelvsyc.kotlin:snakeyaml-extensions", version.ref = "kotlin-tools" }
 kotlin-tools-xml-extensions = { module = "com.kelvsyc.kotlin:xml-extensions", version.ref = "kotlin-tools" }
 
+# Config-format parsers (staged here; moving them to the shared conventions is a separate decision).
+tomlj = { module = "org.tomlj:tomlj", version = "1.1.1" }
+dotenv-java = { module = "io.github.cdimascio:dotenv-java", version = "3.2.0" }
+typesafe-config = { module = "com.typesafe:config", version = "1.4.6" }
+
 # Ant for the ant-bridge core's tests and shim compilation; the plugin's own default is a constant that a test checks against `ant`.
 ant = { module = "org.apache.ant:ant", version.ref = "ant" }
 ant-junit = { module = "org.apache.ant:ant-junit", version.ref = "ant" }

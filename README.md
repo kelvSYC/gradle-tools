@@ -99,10 +99,31 @@ dependencies {
 | `google-cloud-extensions` | Config-cache-safe BuildService base class and `GcpBuildServiceParams` for the Google Cloud SDK | 8.14 |
 | `hashicorp-vault-extensions` | Config-cache-safe BuildService base for HashiCorp Vault with token renewal and lease tracking | 8.14 |
 | `azure-extensions` | Config-cache-safe BuildService base class and `AzureBuildServiceParams` for the Azure SDK | 8.14 |
-| `moshi-extensions` | `ValueSource` implementations and `Provider` extensions for Moshi JSON parsing | 8.14 |
-| `pkl-extensions` | `ValueSource` implementations for evaluating Pkl configuration files | 8.14 |
-| `snakeyaml-extensions` | `ValueSource` implementation and typed `Provider` extensions for YAML parsing | 8.14 |
-| `xml-extensions` | XPath query engine, `ValueSource` implementations, and migration helpers for XML | 8.14 |
+
+#### Configuration file formats
+
+These libraries read configuration files into the build lazily, through a `ValueSource`, so they are configuration-cache
+safe. They share one contract:
+
+- A missing file is absent, so `orElse(...)` supplies a default.
+- A file that is present but malformed or unreadable fails the build.
+- A path or key that does not resolve, or holds a value of the wrong type, is absent.
+- A file is parsed once; every value read from it is a lazy `map` on that result.
+- Values are stored in plaintext in the configuration cache, so do not read secrets this way.
+
+| Format | Library | Read a file | Read a string | Read a value | Minimum Gradle |
+|--------|---------|-------------|---------------|--------------|----------------|
+| dotenv | `dotenv-extensions` (dotenv-java) | `dotenvFile` | — | `dotenvValue` | 8.14 |
+| HOCON | `hocon-extensions` (Typesafe Config) | `hoconFile` | `parseHocon()` | `stringAt`, `intAt`, … | 8.14 |
+| JSON | `moshi-extensions` (Moshi) | `jsonFile`, `jsonPath` | `parseJson()` | JSON path | 8.14 |
+| Pkl | `pkl-extensions` (pkl-core) | `pklPath` | — | Pkl path | 8.14 |
+| properties | `gradle-extensions` | `propertiesFile` | — | `java.util.Properties` | 8.14 |
+| TOML | `toml-extensions` (tomlj) | `tomlFile` | `parseToml()` | `stringAt`, `intAt`, … | 8.14 |
+| XML | `xml-extensions` | `xmlFile`, `xpath` | `parseXml()` | XPath | 8.14 |
+| YAML | `snakeyaml-extensions` (SnakeYAML Engine) | `yamlFile` | `parseYaml()` | `stringAt`, `intAt`, … | 8.14 |
+
+properties, JSON, YAML, XML and Pkl currently return absent for a malformed file as well; they move to this contract in
+a later release.
 
 ## Minimum Gradle
 

@@ -1,0 +1,57 @@
+# Configuration file format cores
+
+Maintainer note for the cores that read configuration file formats. They are documented and behave as one family,
+not as unrelated libraries.
+
+| Format | Core | Parser |
+|--------|------|--------|
+| properties | `gradle-extensions` | `java.util.Properties` |
+| JSON | `moshi-extensions` | Moshi (through kotlin-tools) |
+| YAML | `snakeyaml-extensions` | SnakeYAML Engine (through kotlin-tools) |
+| XML | `xml-extensions` | StAX (through kotlin-tools) |
+| Pkl | `pkl-extensions` | pkl-core |
+| dotenv | `dotenv-extensions` | dotenv-java |
+| TOML | `toml-extensions` | tomlj |
+| HOCON | `hocon-extensions` | Typesafe Config |
+
+## Contract
+
+Missing input and malformed input are separate cases:
+
+| Input | Result |
+|-------|--------|
+| File missing | absent |
+| File present but malformed | build fails (`InvalidUserDataException` naming the file and the parser's message) |
+| File present but unreadable (a directory, permissions, I/O error) | build fails |
+| Path or key does not resolve, or the value has the wrong type | absent |
+
+- Decide "missing" with an explicit existence check before parsing, never by catching the parser's or the I/O layer's
+  exception, so a malformed or unreadable file is never mistaken for a missing one.
+- Parse once: one `ValueSource` per file; every accessor is a `Provider.map` on its result.
+- A `Provider<String>.parseX()` string variant is a plain `map`, not a `ValueSource`: an absent string is absent, a
+  malformed one fails the build.
+- The result type is format-specific (`YamlValue`, `JsonValue`, `XmlElement`, `TomlTable`, `HoconObject`) or the
+  accessor is format-named (`jsonPath`, `xpath`, `pklPath`, `dotenvValue`), so accessors of two formats never clash.
+  Parser types do not appear in the public API.
+- The result must be configuration-cache serializable. Each `ValueSource` KDoc carries the same contract paragraph and
+  the plaintext-in-cache warning.
+
+## README template
+
+Every format core's `README.md` uses these sections, in this order:
+
+1. Title and one paragraph: the format, the parser behind it, a link to the root README's "Configuration file formats"
+   section.
+2. `## Reading a file`: the `ProviderFactory` entry point and its overloads.
+3. `## Reading a string`: `Provider<String>.parseX()`, or one line saying the format is file-only.
+4. `## Reading values`: the accessors and how paths are written, or the format's own lookup.
+5. `## Missing and malformed input`: the contract above, plus the format's specifics.
+6. `## Configuration cache`: parse once, re-evaluated when a cached configuration is reused, the plaintext warning.
+7. Format-specific sections (migration helpers, type adapters, base classes), if any.
+8. `## Installation`.
+
+## Pending
+
+properties, JSON, YAML, XML and Pkl predate the contract: they return absent for a malformed file as well as a missing
+one, and their READMEs do not follow the template. A follow-up moves them to the contract (a behaviour change,
+`release:minor`), rewrites their READMEs, and removes the interim note in the root README.
