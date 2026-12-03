@@ -1,70 +1,68 @@
 # snakeyaml-extensions
 
-Gradle `ValueSource` implementations and `Provider` extensions for YAML parsing, backed by
-[kotlin-tools `snakeyaml-extensions`](https://github.com/kelvSYC/kotlin-tools).
+Gradle `ValueSource` and `Provider` extensions for reading YAML, backed by
+[kotlin-tools `snakeyaml-extensions`](https://github.com/kelvSYC/kotlin-tools) (SnakeYAML Engine). Part of the
+[configuration file formats](../../README.md#configuration-file-formats) family.
 
-## Usage
+## Reading a file
 
-### Parsing a YAML file
-
-Use `ProviderFactory.yamlFile()` to parse a YAML file into a `Provider<YamlValue>` tree.
-The provider is evaluated lazily and is configuration-cache safe.
+Use `ProviderFactory.yamlFile()` to parse a YAML file into a `Provider<YamlValue>` tree. The provider is evaluated
+lazily and is configuration-cache safe.
 
 ```kotlin
 val config: Provider<YamlValue> = providers.yamlFile(layout.projectDirectory.file("config.yaml"))
 ```
 
-### Extracting typed values
+Both a `RegularFile` and a `Provider<RegularFile>` are accepted.
 
-Use the typed extension functions on `Provider<YamlValue>` to extract scalars and navigate nested
-structures. Each extension takes vararg path segments — one per level of nesting — and returns
-absent when the path does not resolve or the value is the wrong type.
+## Reading a string
 
-```kotlin
-val host: Provider<String> = config.stringAt("server", "host")
-val port: Provider<Int>    = config.intAt("server", "port")
-val size: Provider<Long>   = config.longAt("server", "maxBytes")
-val debug: Provider<Boolean> = config.booleanAt("server", "debug")
-val ratio: Provider<Double> = config.doubleAt("server", "ratio")
-```
-
-Sequence elements are addressed by their index as a string segment:
-
-```kotlin
-val first: Provider<String> = config.stringAt("items", "0")
-```
-
-Sub-trees can be extracted as `YamlMapping` or `YamlSequence`:
-
-```kotlin
-val serverBlock: Provider<YamlMapping> = config.mappingAt("server")
-val items: Provider<YamlSequence>      = config.sequenceAt("items")
-```
-
-### Parse-once, navigate-many
-
-`yamlFile()` parses the file once via a single `ValueSource`. All typed extractions are lazy
-`Provider.map()` chains on the result — the file is not re-read for each accessor.
-
-```kotlin
-val config = providers.yamlFile(layout.projectDirectory.file("config.yaml"))
-
-tasks.register("printConfig") {
-    val host = config.stringAt("server", "host")
-    val port = config.intAt("server", "port")
-    doLast {
-        println("${host.get()}:${port.get()}")
-    }
-}
-```
-
-### Parsing a YAML string
-
-To parse a `Provider<String>` as YAML:
+Use `Provider<String>.parseYaml()` to parse a string. It is absent when the string provider is absent or the string is
+an empty document.
 
 ```kotlin
 val value: Provider<YamlValue> = someStringProvider.parseYaml()
 ```
+
+## Reading values
+
+Each accessor takes one segment per level of nesting and is absent when the path does not resolve or the value has
+another type.
+
+```kotlin
+val host: Provider<String>   = config.stringAt("server", "host")
+val port: Provider<Int>      = config.intAt("server", "port")
+val size: Provider<Long>     = config.longAt("server", "maxBytes")
+val ratio: Provider<Double>  = config.doubleAt("server", "ratio")
+val debug: Provider<Boolean> = config.booleanAt("server", "debug")
+val server: Provider<YamlMapping> = config.mappingAt("server")
+val items: Provider<YamlSequence> = config.sequenceAt("items")
+```
+
+- Sequence elements are addressed by their index as a segment: `stringAt("items", "0")`.
+- YAML scalars are text: `stringAt` returns any scalar as written, and the numeric and boolean accessors parse it.
+
+## Missing and malformed input
+
+| Input | Result |
+|-------|--------|
+| File missing | absent |
+| File empty (a YAML document whose value is null) | absent |
+| File present but malformed | build fails |
+| File present but unreadable (a directory, permissions) | build fails |
+| Path does not resolve, or the value has another type | absent |
+
+Failures are an `InvalidUserDataException` naming the file and SnakeYAML's message. A malformed string passed to
+`parseYaml()` fails the same way when the provider is queried. SnakeYAML Engine's default limits apply, including its
+limit on aliases, which stops alias-expansion ("billion laughs") documents.
+
+## Configuration cache
+
+The file is parsed once; every accessor is a lazy `map` on the result. `obtain()` runs again whenever a cached
+configuration is reused, so edits to the file are picked up.
+
+Gradle stores the parsed tree in the configuration cache in plaintext. Do not read secrets this way: read a file
+containing sensitive data inside a `@TaskAction` or `WorkAction` instead.
 
 ## Installation
 

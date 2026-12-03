@@ -2,6 +2,7 @@ package com.kelvsyc.gradle.snakeyaml
 
 import com.kelvsyc.kotlin.snakeyaml.YamlValue
 import com.kelvsyc.kotlin.snakeyaml.parseYaml
+import org.gradle.api.InvalidUserDataException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
@@ -11,7 +12,9 @@ import java.io.IOException
 /**
  * Gradle [ValueSource] that provides a [YamlValue] tree parsed from a YAML file.
  *
- * If the input file is not found, cannot be read, or cannot be parsed, no value will be provided.
+ * **Missing and malformed input:** if the input file does not exist, or is empty (a YAML document whose value is
+ * null), no value is provided. If the file exists but is malformed or cannot be read, the build fails with an
+ * [InvalidUserDataException] naming the file.
  *
  * **Configuration cache and sensitive files:** Gradle serializes the entire [YamlValue] tree to the configuration
  * cache in plaintext when the cache is written. If the YAML file contains sensitive values — passwords, tokens, API
@@ -33,12 +36,14 @@ abstract class YamlValueSource : ValueSource<YamlValue, YamlValueSource.Paramete
     }
 
     override fun obtain(): YamlValue? {
+        val file = parameters.inputFile.get().asFile
+        if (!file.exists()) return null
         return try {
-            parameters.inputFile.get().asFile.inputStream().use { it.parseYaml() }
-        } catch (_: IOException) {
-            null
-        } catch (_: YamlEngineException) {
-            null
+            file.inputStream().use { it.parseYaml() }
+        } catch (e: IOException) {
+            throw InvalidUserDataException("Cannot read YAML file ${file.absolutePath}: ${e.message}", e)
+        } catch (e: YamlEngineException) {
+            throw InvalidUserDataException("Invalid YAML in ${file.absolutePath}: ${e.message}", e)
         }
     }
 }
