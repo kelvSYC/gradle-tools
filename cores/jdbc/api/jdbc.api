@@ -1,6 +1,6 @@
 public abstract class com/kelvsyc/gradle/jdbc/AbstractJdbcTask : org/gradle/api/DefaultTask {
 	public fun <init> ()V
-	protected final fun connectionFrom (Lcom/kelvsyc/gradle/jdbc/AbstractJdbcWorkAction$Parameters;Lcom/kelvsyc/gradle/jdbc/AbstractJdbcTask;)V
+	protected final fun connectionFrom (Lcom/kelvsyc/gradle/jdbc/JdbcConnectionParameters;Lcom/kelvsyc/gradle/jdbc/AbstractJdbcTask;)V
 	public abstract fun getConnectionProperties ()Lorg/gradle/api/provider/MapProperty;
 	public abstract fun getDriverClasspath ()Lorg/gradle/api/file/ConfigurableFileCollection;
 	public abstract fun getPasswordRef ()Lorg/gradle/api/provider/Property;
@@ -9,13 +9,26 @@ public abstract class com/kelvsyc/gradle/jdbc/AbstractJdbcTask : org/gradle/api/
 	protected abstract fun getWorkerExecutor ()Lorg/gradle/workers/WorkerExecutor;
 }
 
+public abstract class com/kelvsyc/gradle/jdbc/AbstractJdbcValueSource : org/gradle/api/provider/ValueSource {
+	public fun <init> ()V
+	public final fun obtain ()Ljava/lang/Object;
+	protected abstract fun obtain (Ljava/sql/Connection;)Ljava/lang/Object;
+	protected fun validate ()V
+}
+
+public abstract interface class com/kelvsyc/gradle/jdbc/AbstractJdbcValueSource$Parameters : com/kelvsyc/gradle/jdbc/JdbcConnectionParameters, org/gradle/api/provider/ValueSourceParameters {
+}
+
 public abstract class com/kelvsyc/gradle/jdbc/AbstractJdbcWorkAction : org/gradle/workers/WorkAction {
 	public fun <init> ()V
 	public final fun execute ()V
 	protected abstract fun execute (Ljava/sql/Connection;)V
 }
 
-public abstract interface class com/kelvsyc/gradle/jdbc/AbstractJdbcWorkAction$Parameters : org/gradle/workers/WorkParameters {
+public abstract interface class com/kelvsyc/gradle/jdbc/AbstractJdbcWorkAction$Parameters : com/kelvsyc/gradle/jdbc/JdbcConnectionParameters, org/gradle/workers/WorkParameters {
+}
+
+public abstract interface class com/kelvsyc/gradle/jdbc/JdbcConnectionParameters {
 	public abstract fun getConnectionProperties ()Lorg/gradle/api/provider/MapProperty;
 	public abstract fun getDriverClasspath ()Lorg/gradle/api/file/ConfigurableFileCollection;
 	public abstract fun getPasswordRef ()Lorg/gradle/api/provider/Property;
@@ -25,6 +38,23 @@ public abstract interface class com/kelvsyc/gradle/jdbc/AbstractJdbcWorkAction$P
 
 public final class com/kelvsyc/gradle/jdbc/JdbcDriverNotFoundException : org/gradle/api/GradleException {
 	public fun <init> (Ljava/lang/String;)V
+}
+
+public abstract class com/kelvsyc/gradle/jdbc/JdbcExtension {
+	public fun <init> (Lorg/gradle/api/file/FileCollection;Lorg/gradle/api/provider/ProviderFactory;)V
+	public final fun query (Lorg/gradle/api/Action;)Lorg/gradle/api/provider/Provider;
+}
+
+public abstract class com/kelvsyc/gradle/jdbc/JdbcQuery : com/kelvsyc/gradle/jdbc/AbstractJdbcValueSource {
+	public fun <init> ()V
+	public synthetic fun obtain (Ljava/sql/Connection;)Ljava/lang/Object;
+	protected final fun obtain (Ljava/sql/Connection;)Ljava/util/List;
+	protected final fun validate ()V
+}
+
+public abstract interface class com/kelvsyc/gradle/jdbc/JdbcQuery$Parameters : com/kelvsyc/gradle/jdbc/AbstractJdbcValueSource$Parameters {
+	public abstract fun getParameters ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getQuery ()Lorg/gradle/api/provider/Property;
 }
 
 public abstract class com/kelvsyc/gradle/jdbc/RunSqlScripts : com/kelvsyc/gradle/jdbc/AbstractJdbcTask {
@@ -59,6 +89,7 @@ public final class com/kelvsyc/gradle/plugins/JdbcPlugin : org/gradle/api/Plugin
 	public static final field Companion Lcom/kelvsyc/gradle/plugins/JdbcPlugin$Companion;
 	public static final field DRIVER_CLASSPATH_CONFIGURATION Ljava/lang/String;
 	public static final field DRIVER_CONFIGURATION Ljava/lang/String;
+	public static final field EXTENSION_NAME Ljava/lang/String;
 	public fun <init> (Lorg/gradle/api/model/ObjectFactory;)V
 	public synthetic fun apply (Ljava/lang/Object;)V
 	public fun apply (Lorg/gradle/api/Project;)V

@@ -54,8 +54,8 @@ abstract class AbstractJdbcTask : DefaultTask() {
     @get:Inject
     protected abstract val workerExecutor: WorkerExecutor
 
-    /** Copies [task]'s connection settings into these work action parameters. */
-    protected fun AbstractJdbcWorkAction.Parameters.connectionFrom(task: AbstractJdbcTask) {
+    /** Copies [task]'s connection settings into these work action or value source parameters. */
+    protected fun JdbcConnectionParameters.connectionFrom(task: AbstractJdbcTask) {
         driverClasspath.from(task.driverClasspath)
         url.set(task.url)
         user.set(task.user)

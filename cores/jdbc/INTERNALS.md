@@ -14,8 +14,11 @@ visible, and the driver's own dependencies come from the driver classpath only. 
 load, and the caller is plugin code that cannot see the isolated loader. Calling the driver directly sidesteps that,
 and works the same on every work queue and in a `ValueSource`.
 
-`AbstractJdbcWorkAction` creates one connector per execution and closes the connection before the connector, so the
-driver's classes stay loadable while the connection closes.
+`JdbcConnections.withConnection` (internal) turns the settings of `JdbcConnectionParameters` into a connection: it
+rejects `user`/`password` connection properties, resolves `passwordRef`, creates one connector, and closes the
+connection before the connector, so the driver's classes stay loadable while the connection closes. Both
+`AbstractJdbcWorkAction.execute()` and `AbstractJdbcValueSource.obtain()` go through it, so actions and value sources
+connect, and clean up, identically; a value source cannot use the Worker API, and the connector never needed it.
 
 ## Deregistering drivers: `DriverRegistrations`
 

@@ -3,7 +3,8 @@
 Run your own SQL from Gradle tasks. The plugin loads JDBC drivers from a dependency configuration in an isolated class
 loader and hands your code a `java.sql.Connection`, with no driver on the build script classpath, no class loader hacks
 and full configuration cache support. `RunSqlScripts` runs `.sql` files; `AbstractJdbcWorkAction` and
-`AbstractJdbcTask` are the bases for your own JDBC tasks.
+`AbstractJdbcTask` are the bases for your own JDBC tasks. `jdbc.query { }` reads values from a database into the
+build, lazily (see [Reading values into the build](#reading-values-into-the-build)).
 
 It fixes driver loading and nothing else that JDBC already does: there is no connection pool, no migration history and
 no query API (see [What this is not](#what-this-is-not)).
@@ -173,18 +174,141 @@ connection.prepareStatement("select count(*) from $table").use { /* ... */ }
 Use the connection with plain JDBC or a library of your choice (Exposed, jOOQ, kotliquery): add the library to your
 build logic's dependencies, as usual.
 
+## Reading values into the build
+
+Some builds take values from a database: a version, a list of tenants, feature flags. Read them lazily, so that the
+query runs when a task needs the value, not while Gradle configures the build.
+
+### The lazy way: `jdbc.query { }`
+
+```kotlin
+val releaseVersion = jdbc.query {
+    url = "jdbc:postgresql://db/releases"
+    user = "reader"
+    passwordRef = CredentialReference.EnvironmentVariable("DB_PASSWORD")
+    query = "select version from releases where name = ?"
+    parameters.add("app")
+}.map { rows -> rows.firstOrNull()?.get("version") ?: error("No release named app") }
+
+tasks.named<Jar>("jar") {
+    manifest.attributes("Release-Version" to releaseVersion)
+}
+```
+
+`jdbc.query { }` returns a `Provider` of the query's rows: one map per row, from column label to the value as a string
+(SQL `NULL` as `null`), and an empty list when there are no rows, so prefer `firstOrNull()` to `first()`. The
+connection settings are those of [Connection settings](#connection-settings), with `jdbcDriverClasspath` already set
+as the driver classpath. Wired into a task input like this, the query runs when the task runs, and the configuration
+cache is reused from build to build.
+
+- **Bind every value.** Write `?` in `query` and add the values to `parameters`, in order; never paste them into the
+  query text. Accepted value types: `String`, `Int`, `Long`, `Short`, `Byte`, `Double`, `Float`, `BigDecimal` and
+  `Boolean`; another type fails when the value is read, before connecting. Gradle does not accept `null` elements:
+  write `is null` in the query.
+- **Column labels are what the driver reports.** PostgreSQL reports unquoted identifiers in lower case (`version`);
+  H2 and Oracle in upper case (`VERSION`). A quoted alias gives an exact label everywhere:
+  `select version as "version" from releases`.
+- **Two columns with the same label** fail the read; alias them apart.
+
+### `providers.of(JdbcQuery::class)` and your own value sources
+
+For uses that `jdbc.query { }` does not fit, use the value sources directly and wire the driver classpath yourself:
+build logic where the plugin is on the classpath but not applied (`id("com.kelvsyc.gradle.jdbc") apply false`), a
+driver set of your own instead of `jdbcDriver`, or a value type other than rows of strings (your own value source,
+below):
+
+```kotlin
+val reportingDriver = configurations.dependencyScope("reportingDriver")
+val reportingDriverClasspath = configurations.resolvable("reportingDriverClasspath") {
+    extendsFrom(reportingDriver.get())
+}
+dependencies {
+    "reportingDriver"("com.h2database:h2:2.5.252")
+}
+
+val rows = providers.of(JdbcQuery::class) {
+    parameters {
+        driverClasspath.from(reportingDriverClasspath)
+        url = "jdbc:h2:file:/srv/reports/db"
+        query = "select count(*) as n from releases"
+    }
+}
+```
+
+With the plugin applied, a different driver set can also go through `jdbc.query { }`: `driverClasspath.setFrom(...)`
+inside the block replaces `jdbcDriverClasspath`.
+
+To read another type, extend `AbstractJdbcValueSource<T, P>` and implement `obtain(connection: Connection): T?`. Check
+your parameters in `validate()`, which runs before connecting. The same rules apply: bind values, and read lazily.
+
+### Reading at configuration time
+
+Calling `get()` on the provider during configuration (in a build script or a plugin's `apply`) works, but is not
+recommended:
+
+| Use of the provider | Query runs | Configuration cache |
+|---|---|---|
+| Wired into a task input | once, when the task is about to run (also for its up-to-date check) | reused |
+| `get()` during configuration, value unchanged | once on every build, to check the cache | reused |
+| `get()` during configuration, value changed | twice: the check, then again while the build is configured again | discarded and rebuilt |
+
+Every build then depends on the database, including `./gradlew help` and builds that never use the value, and an
+unreachable database fails them all. There is no caching of results to soften this: a cached value would hide a
+changed one.
+
+### Moving off configuration-time reads
+
+When a value really must shape the build (which projects or tasks exist), take the query out of configuration: a task
+writes the value to a file, run when the value should be refreshed, and configuration reads the file.
+
+```kotlin
+// A JDBC task of your own (see "Your own JDBC tasks") that writes the version to release-version.txt.
+tasks.register<WriteReleaseVersion>("refreshReleaseVersion") {
+    url = "jdbc:postgresql://db/releases"
+    outputFile = layout.projectDirectory.file("release-version.txt")
+    outputs.upToDateWhen { false } // the value is in the database, which Gradle cannot see
+}
+
+// A default until the file exists, so that the build, and refreshReleaseVersion itself, still configures.
+val releaseVersion = providers.fileContents(layout.projectDirectory.file("release-version.txt")).asText
+    .map { it.trim() }
+    .orElse("unknown")
+```
+
+Run `./gradlew refreshReleaseVersion` when the value should change. Configuration then reads a file, which is cheap,
+works offline, and invalidates the configuration cache exactly when the file changes. Commit the file, or produce it
+in CI before the build, depending on whether the value belongs in version control.
+
+Two details make the recipe work:
+
+- **The refresh task must always run.** It has an output file, so without `outputs.upToDateWhen { false }` Gradle would
+  consider it up to date while its settings and the file are unchanged, and skip the query, keeping the old value.
+- **Configuration must not fail without the file.** Gradle configures the build before running any task, including
+  `refreshReleaseVersion`, so an error when the file is missing would stop the one command that creates it. Use a
+  default, and make the build logic that the value shapes handle it (skip, or fail only in the tasks that need the
+  real value).
+
+### Secrets
+
+Do not read secrets this way. A value read during configuration is stored in the configuration cache, and a value wired
+into a task input is stored in Gradle's task history; both are files on disk. `passwordRef` keeps the connection
+password out of them, not the values the query returns. Read secrets inside a task action (see
+[Your own JDBC tasks](#your-own-jdbc-tasks)) and pass them on without making them task inputs.
+
 ## Memory in long-lived daemons
 
-Every JDBC action loads its drivers in a fresh class loader, so a Gradle daemon that runs many JDBC tasks loads the
-driver many times. A class loader is freed only once nothing global refers to it, and drivers leave such references
-behind. When an action finishes, the plugin removes the ones it knows of, with nothing for you to configure:
+Every JDBC action and value source loads its drivers in a fresh class loader, so a Gradle daemon that runs many JDBC
+tasks or reads loads the driver many times. A value read during configuration does so on every build, including
+`./gradlew help`. A class loader is freed only once nothing global refers to it, and drivers leave such references
+behind. When an action or value source finishes, the plugin removes the ones it knows of, with nothing for you to
+configure:
 
 - **`DriverManager` registrations.** Every JDBC 4 driver registers itself with `java.sql.DriverManager` when it is
   loaded, and `DriverManager` keeps it for the life of the JVM. The plugin deregisters every driver its class loader
   loaded.
 - **MySQL Connector/J's cleanup thread.** Loading Connector/J (8.0 and later, and 5.1) starts its
-  `mysql-cj-abandoned-connection-cleanup` thread, which would keep running. The plugin stops it. Each action has its
-  own copy of the driver, so this does not affect other tasks or builds.
+  `mysql-cj-abandoned-connection-cleanup` thread, which would keep running. The plugin stops it. Each action and value
+  source has its own copy of the driver, so this does not affect other tasks or builds.
 
 Other drivers that start threads, keep `ThreadLocal`s on Gradle's worker threads or register JMX beans can still keep
 one copy of themselves in memory per run. The symptom is a daemon whose memory grows over many runs, ending in
@@ -255,5 +379,5 @@ Until a build can move, ant-bridge keeps an existing `<sql>` running; see its
 - **A connection pool or shared connection.** Each action opens one connection and closes it.
 - **A migration tool.** For versioned schema changes, use Flyway or Liquibase.
 - **A query API.** Use plain JDBC, a query library, or `groovy-sql-extensions` over the connection.
-- **Configuration-time database reads.** Reading build inputs from a database makes every build depend on it, cache
-  hit or not; there is no `ValueSource` for it.
+- **A cache for configuration-time reads.** Values read during configuration are read again on every build; see
+  [Reading at configuration time](#reading-at-configuration-time).

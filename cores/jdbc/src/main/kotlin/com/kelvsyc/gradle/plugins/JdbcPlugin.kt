@@ -1,6 +1,7 @@
 package com.kelvsyc.gradle.plugins
 
 import com.kelvsyc.gradle.jdbc.AbstractJdbcTask
+import com.kelvsyc.gradle.jdbc.JdbcExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.attributes.Category
@@ -12,7 +13,8 @@ import javax.inject.Inject
 /**
  * The `com.kelvsyc.gradle.jdbc` plugin: creates the `jdbcDriver` dependency scope, where JDBC drivers are declared,
  * and the resolvable `jdbcDriverClasspath` configuration, which it adds to the driver classpath of every
- * [AbstractJdbcTask]. A task that needs a different set of drivers replaces it with `driverClasspath.setFrom(...)`.
+ * [AbstractJdbcTask]. A task that needs a different set of drivers replaces it with `driverClasspath.setFrom(...)`. It
+ * also adds the `jdbc` extension ([JdbcExtension]), whose `query { }` reads values from a database lazily.
  */
 class JdbcPlugin @Inject constructor(private val objects: ObjectFactory) : Plugin<Project> {
     override fun apply(project: Project) {
@@ -32,9 +34,13 @@ class JdbcPlugin @Inject constructor(private val objects: ObjectFactory) : Plugi
         project.tasks.withType(AbstractJdbcTask::class.java).configureEach {
             driverClasspath.from(classpathConfiguration)
         }
+        project.extensions.create(EXTENSION_NAME, JdbcExtension::class.java, classpathConfiguration.get())
     }
 
     companion object {
+        /** The name of the [JdbcExtension]. */
+        const val EXTENSION_NAME = "jdbc"
+
         /** The dependency scope where JDBC drivers are declared. */
         const val DRIVER_CONFIGURATION = "jdbcDriver"
 
