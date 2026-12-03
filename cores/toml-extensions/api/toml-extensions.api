@@ -1,0 +1,37 @@
+public final class com/kelvsyc/gradle/toml/ProviderExtensionsKt {
+	public static final fun arrayAt (Lorg/gradle/api/provider/Provider;[Ljava/lang/String;)Lorg/gradle/api/provider/Provider;
+	public static final fun booleanAt (Lorg/gradle/api/provider/Provider;[Ljava/lang/String;)Lorg/gradle/api/provider/Provider;
+	public static final fun doubleAt (Lorg/gradle/api/provider/Provider;[Ljava/lang/String;)Lorg/gradle/api/provider/Provider;
+	public static final fun intAt (Lorg/gradle/api/provider/Provider;[Ljava/lang/String;)Lorg/gradle/api/provider/Provider;
+	public static final fun longAt (Lorg/gradle/api/provider/Provider;[Ljava/lang/String;)Lorg/gradle/api/provider/Provider;
+	public static final fun parseToml (Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Provider;
+	public static final fun stringAt (Lorg/gradle/api/provider/Provider;[Ljava/lang/String;)Lorg/gradle/api/provider/Provider;
+	public static final fun tableAt (Lorg/gradle/api/provider/Provider;[Ljava/lang/String;)Lorg/gradle/api/provider/Provider;
+}
+
+public final class com/kelvsyc/gradle/toml/ProviderFactoryExtensionsKt {
+	public static final fun tomlFile (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/file/RegularFile;)Lorg/gradle/api/provider/Provider;
+	public static final fun tomlFile (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Provider;
+}
+
+public final class com/kelvsyc/gradle/toml/TomlTable : java/io/Serializable {
+	public fun <init> (Ljava/util/Map;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun copy (Ljava/util/Map;)Lcom/kelvsyc/gradle/toml/TomlTable;
+	public static synthetic fun copy$default (Lcom/kelvsyc/gradle/toml/TomlTable;Ljava/util/Map;ILjava/lang/Object;)Lcom/kelvsyc/gradle/toml/TomlTable;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValues ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/kelvsyc/gradle/toml/TomlValueSource : org/gradle/api/provider/ValueSource {
+	public fun <init> ()V
+	public fun obtain ()Lcom/kelvsyc/gradle/toml/TomlTable;
+	public synthetic fun obtain ()Ljava/lang/Object;
+}
+
+public abstract interface class com/kelvsyc/gradle/toml/TomlValueSource$Parameters : org/gradle/api/provider/ValueSourceParameters {
+	public abstract fun getInputFile ()Lorg/gradle/api/file/RegularFileProperty;
+}
+
