@@ -72,10 +72,34 @@ class DotenvValueSourceSpec : FunSpec() {
             error.shouldNotBeNull().message shouldContain file.absolutePath
         }
 
-        test("unclosed single quote fails the build") {
+        test("unclosed single quote is kept literally") {
             val project = ProjectBuilder.builder().build()
-            val file = tempfile(suffix = ".env").apply { writeText("A='x\nB=1") }
+            project.dotenvOf("A='x\nB=1").get() shouldBe mapOf("A" to "'x", "B" to "1")
+        }
+
+        test("text after a closing double quote fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val file = tempfile(suffix = ".env").apply { writeText("A=\"abc\" trailing\nB=1") }
             shouldThrowAny { project.dotenvOf(file).get() }.invalidUserData().shouldNotBeNull()
+        }
+
+        test("backslash before the closing quote is accepted") {
+            val project = ProjectBuilder.builder().build()
+            project.dotenvOf("DIR=\"C:\\work\\\"\nB=1").get() shouldBe mapOf("DIR" to "C:\\work\\", "B" to "1")
+        }
+
+        test("keeps file order") {
+            val project = ProjectBuilder.builder().build()
+            val keys = (1..30).map { "K${31 - it}" }
+            project.dotenvOf(keys.joinToString("\n") { "$it=v" }).get().keys.toList() shouldBe keys
+        }
+
+        test("reads the right file when its directory name ends in .env") {
+            val project = ProjectBuilder.builder().build()
+            val dir = File(tempdir(), "config.env").apply { mkdirs() }
+            File(dir.parentFile, "config").mkdirs()
+            File(File(dir.parentFile, "config"), ".env").writeText("WRONG=1")
+            project.dotenvOf(File(dir, ".env").apply { writeText("RIGHT=1") }).get() shouldBe mapOf("RIGHT" to "1")
         }
 
         test("multi-line quoted value is kept") {

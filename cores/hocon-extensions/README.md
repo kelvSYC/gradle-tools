@@ -50,7 +50,9 @@ val items: Provider<List<Any?>>   = config.listAt("items")
 - Durations and sizes (`10s`, `512M`) are not converted; read them with `stringAt`.
 
 `HoconObject.values` holds the whole object as plain Kotlin types: `Map<String, Any?>` for objects, `List<Any?>` for
-lists, and `String`, `Long`, `Double`, `Boolean` or `null` for scalars. Keys keep their document order.
+lists, and `String`, `Long`, `Double`, `Boolean` or `null` for scalars. A number whose text does not survive conversion
+(`1.10`, `007`) is kept as its text, a `String`, so `stringAt` returns it as written, like Typesafe's `getString`; the
+numeric accessors still read it. Keys keep their document order.
 
 ## Missing and malformed input
 

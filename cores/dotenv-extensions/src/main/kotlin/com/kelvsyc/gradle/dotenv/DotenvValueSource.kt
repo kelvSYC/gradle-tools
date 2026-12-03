@@ -1,12 +1,13 @@
 package com.kelvsyc.gradle.dotenv
 
-import com.kelvsyc.gradle.dotenv.internal.findUnterminatedQuote
+import com.kelvsyc.gradle.dotenv.internal.scanDotenv
 import io.github.cdimascio.dotenv.Dotenv
 import io.github.cdimascio.dotenv.DotenvException
 import org.gradle.api.InvalidUserDataException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
+import java.io.File
 import java.io.IOException
 
 /**
@@ -41,15 +42,21 @@ abstract class DotenvValueSource : ValueSource<Map<String, String>, DotenvValueS
         if (!file.exists()) return null
         if (!file.isFile) throw InvalidUserDataException("Cannot read dotenv file ${file.absolutePath}: not a file")
         return try {
-            findUnterminatedQuote(file.readText())?.let {
-                throw InvalidUserDataException("Cannot read dotenv file ${file.absolutePath}: unterminated quote on line $it")
+            val scan = scanDotenv(file.readText())
+            scan.unterminatedLine?.let {
+                throw InvalidUserDataException(
+                    "Cannot read dotenv file ${file.absolutePath}: unterminated quoted value starting on line $it",
+                )
             }
-            Dotenv.configure()
-                .directory(file.absoluteFile.parent)
+            // The trailing separator stops dotenv-java stripping a ".env" suffix from the directory name.
+            val entries = Dotenv.configure()
+                .directory(file.absoluteFile.parent + File.separator)
                 .filename(file.name)
                 .load()
                 .entries(Dotenv.Filter.DECLARED_IN_ENV_FILE)
-                .associateTo(LinkedHashMap()) { it.key to it.value }
+                .associate { it.key to it.value }
+            // dotenv-java returns its entries in hash order; the scan restores file order.
+            scan.keys.filter { it in entries }.associateWithTo(LinkedHashMap()) { entries.getValue(it) }
         } catch (e: DotenvException) {
             throw InvalidUserDataException("Cannot read dotenv file ${file.absolutePath}: ${e.message}", e)
         } catch (e: IOException) {

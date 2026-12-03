@@ -30,14 +30,15 @@ val port: Provider<String> = env.dotenvValue("PORT").orElse("8080")
 ```
 
 Values are returned as written, after dotenv-java's unquoting: `URL="http://x?a=b"` gives `http://x?a=b`, and a
-quoted value may span several lines. Variable expansion (`${VAR}`) is not performed.
+double-quoted value may span several lines. An unclosed single quote is kept literally (`A='x` gives `'x`). Variable
+expansion (`${VAR}`) is not performed.
 
 ## Missing and malformed input
 
 | Input | Result |
 |-------|--------|
 | File missing | absent |
-| File present but malformed (a line without `=`, an unterminated quoted value) | build fails |
+| File present but malformed (a line without `=`, a double-quoted value that is never closed) | build fails |
 | File present but unreadable (a directory, permissions) | build fails |
 | Key not declared | absent |
 

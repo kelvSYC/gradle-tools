@@ -29,9 +29,21 @@ private fun ConfigValue.toPlain(): Any? = when (this) {
     is ConfigObject -> toPlainMap()
     is ConfigList -> map { it.toPlain() }
     else -> when (val value = unwrapped()) {
-        is Int -> value.toLong()
-        is Long, is Double -> value
-        is Number -> value.toDouble()
+        is Number -> toPlainNumber(value)
         else -> value
     }
+}
+
+private const val TEXT_KEY = "v"
+
+// A number whose text does not survive the round trip (1.10, 007) is kept as its text, as Typesafe's getString would
+// return it; the numeric accessors still parse it.
+private fun ConfigValue.toPlainNumber(value: Number): Any {
+    val number: Any = when (value) {
+        is Int -> value.toLong()
+        is Long, is Double -> value
+        else -> value.toDouble()
+    }
+    val text = atKey(TEXT_KEY).getString(TEXT_KEY)
+    return if (text == number.toString()) number else text
 }

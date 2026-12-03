@@ -64,6 +64,14 @@ class ProviderExtensionsSpec : FunSpec() {
             p.stringAt("server", "port").get() shouldBe "8080"
         }
 
+        test("stringAt keeps the original text of numbers") {
+            val p = ProjectBuilder.builder().build().providers.provider { "version = 1.10\nid = 007" }.parseHocon()
+            p.stringAt("version").get() shouldBe "1.10"
+            p.stringAt("id").get() shouldBe "007"
+            p.doubleAt("version").get() shouldBe 1.1
+            p.intAt("id").get() shouldBe 7
+        }
+
         test("null is absent") {
             val p = ProjectBuilder.builder().build().parsed()
             p.stringAt("n").isPresent shouldBe false
