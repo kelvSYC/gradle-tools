@@ -45,10 +45,11 @@ Missing input and malformed input are separate cases:
 - Because a `ValueSource` is compared by its result whenever a cached configuration is reused, a format that pulls in
   other files (HOCON includes, Pkl imports) needs no list of those files.
 - A format that can reach beyond the file it was given is confined: other files only under a root directory (default:
-  the file's directory), no network or classpath sources, and environment variables only from an allowlist named in
-  the build script, empty by default. A reference to a set variable outside the allowlist fails the build. HOCON does
+  the file's directory), no network or classpath sources unless the build script names both scheme and host, and
+  environment variables only from an allowlist named in the build script, empty by default. A reference to a set variable outside the allowlist fails the build. HOCON does
   this through a confined includer and a substitution resolver; Pkl through its evaluator's root directory, module and
-  resource allowlists (`allowedSchemes` opens more, such as `package`) and an `env:` reader of our own.
+  resource allowlists (`allowedSchemes` opens more, such as `package`), a host allowlist for `http(s):`
+  (`allowedHosts`, checked on every redirect) and an `env:` reader of our own.
 - XML needs no guardrails: the kotlin-tools parser processes no DTDs or external entities.
 - A format whose expansion syntax has no single standard stays literal rather than pick one dialect: dotenv values are
   not expanded, because Docker Compose, python-dotenv, Node's `dotenv-expand` and the shells each expand differently.

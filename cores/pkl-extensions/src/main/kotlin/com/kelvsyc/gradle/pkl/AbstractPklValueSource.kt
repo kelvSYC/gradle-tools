@@ -23,6 +23,8 @@ import org.pkl.core.PklException
  *
  * **Guardrails:** modules may come only from `pkl:` and `file:`, and resources only from `file:` and `env:`, plus the
  * schemes in [Parameters.allowedSchemes] (`package` also allows the `https:` reads Pkl downloads packages with).
+ * `http:` and `https:` requests, redirects included, may reach only the hosts in [Parameters.allowedHosts], a whole
+ * host at a time: any module, including downloaded package code, may use any URL on an allowed host.
  * `file:` URIs must resolve inside [Parameters.includeRoot], by default the input file's directory. `env:` reads see
  * only [Parameters.allowedEnvironmentVariables]; reading any other variable that is set fails the build. There are no
  * external (system) properties. Anything else the module imports or reads fails the build.
@@ -56,9 +58,16 @@ abstract class AbstractPklValueSource<T : Any, P : AbstractPklValueSource.Parame
 
         /**
          * URI schemes allowed for imports and `read(…)` besides `pkl`, `file` and `env`, for example `package` for
-         * Pkl packages or `https`. Empty by default.
+         * Pkl packages (which also allows the `https:` reads packages are downloaded with) or `https`. Empty by
+         * default. `http:` and `https:` also need the host in [allowedHosts].
          */
         val allowedSchemes: SetProperty<String>
+
+        /**
+         * The hosts `http:` and `https:` imports, reads and package downloads may reach, each redirect included,
+         * compared by name. Empty by default. A host is allowed as a whole: any URL on it, for any module.
+         */
+        val allowedHosts: SetProperty<String>
     }
 
     /**
@@ -88,6 +97,7 @@ abstract class AbstractPklValueSource<T : Any, P : AbstractPklValueSource.Parame
             root,
             parameters.allowedEnvironmentVariables.get(),
             parameters.allowedSchemes.get(),
+            parameters.allowedHosts.get(),
         )
         val module = try {
             evaluator.build().use { it.evaluate(ModuleSource.path(file.canonicalFile.toPath())) }

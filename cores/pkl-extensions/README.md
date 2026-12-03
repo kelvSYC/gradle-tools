@@ -37,10 +37,36 @@ Evaluation is confined, so that what a Pkl module can pull into the build is lim
 | `file:` modules and resources inside `includeRoot` (default: the file's directory) | allowed |
 | `file:` outside `includeRoot` (`../x.pkl`, an absolute path) | build fails |
 | `env:` | see [Environment variables](#environment-variables) |
-| `package:` | build fails, unless `allowedSchemes` contains `package`; that also allows the `https:` reads Pkl downloads packages with |
-| `https:`, `modulepath:`, `prop:` and any other scheme | build fails, unless `allowedSchemes` contains it |
+| `package:` | build fails, unless `allowedSchemes` contains `package`; Pkl downloads packages over `https:`, so this also allows `https:` reads, subject to `allowedHosts` |
+| `http:`, `https:` | build fails, unless `allowedSchemes` contains the scheme (or `package`, for `https:` reads) and `allowedHosts` contains the host |
+| `modulepath:`, `prop:` and any other scheme | build fails, unless `allowedSchemes` contains it |
 
 `prop:` reads never see the JVM's system properties: the evaluation has none.
+
+### Network access
+
+Nothing is fetched over the network unless the build script allows both the scheme and the host. For Pkl packages:
+
+```kotlin
+val value = providers.pklPath(layout.projectDirectory.file("config.pkl"), "service.port") {
+    allowedSchemes.add("package")
+    // Illustrative: the hosts your packages' metadata and archives are served from. A refused host is named in the
+    // build failure, so the list can be built up from those.
+    allowedHosts.addAll("pkg.pkl-lang.org", "github.com", "objects.githubusercontent.com")
+}
+```
+
+`allowedHosts` applies to every `http:` and `https:` request: imports, `read(…)` and package downloads. Pkl's HTTP client
+checks each request against it, including every redirect, so a redirect to another host fails unless that host is
+listed too. Its limits:
+
+- It allows a whole host, not a path: once a host is allowed, any module in the evaluation, including the code of a
+  downloaded package, can import or read any URL on it, and can pass on what it has read (allowed environment
+  variables, files under `includeRoot`) in a URL to that host.
+- Hosts are compared by name (case-insensitively), not by address, and the port is not restricted.
+- A package's metadata and its archive may be on different hosts, and archive downloads often redirect (GitHub release
+  assets do), so the list for a package is usually more than one host. A refused host is named in the build failure.
+- Downloaded packages are cached in Pkl's module cache (`~/.pkl/cache` by default), outside the build.
 
 ### Environment variables
 

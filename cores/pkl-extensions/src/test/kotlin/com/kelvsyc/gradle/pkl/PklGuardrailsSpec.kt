@@ -80,11 +80,24 @@ class PklGuardrailsSpec : FunSpec() {
                 failureOf { project.valueOf(main).get() } shouldContain "allowlist"
             }
 
-            test("allowedSchemes opens a scheme") {
+            test("allowing package without allowedHosts refuses the download host") {
                 val project = ProjectBuilder.builder().build()
                 val main = pkl(tempdir(), "main.pkl", "import \"package://localhost:1/p@1.0.0#/x.pkl\" as m\nx = m.y")
                 val message = failureOf { project.valueOf(main) { it.allowedSchemes.add("package") }.get() }
+                message shouldContain "allowedHosts"
+            }
+
+            test("allowing package and its host passes the guardrails") {
+                val project = ProjectBuilder.builder().build()
+                val main = pkl(tempdir(), "main.pkl", "import \"package://localhost:1/p@1.0.0#/x.pkl\" as m\nx = m.y")
+                val message = failureOf {
+                    project.valueOf(main) {
+                        it.allowedSchemes.add("package")
+                        it.allowedHosts.add("localhost")
+                    }.get()
+                }
                 message shouldNotContain "allowlist"
+                message shouldNotContain "allowedHosts"
             }
 
             test("a modulepath import is refused") {
