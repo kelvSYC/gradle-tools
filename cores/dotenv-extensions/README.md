@@ -1,0 +1,61 @@
+# dotenv-extensions
+
+Gradle `ValueSource` and `Provider` extensions for reading dotenv (`.env`) files, backed by
+[dotenv-java](https://github.com/cdimascio/dotenv-java). Part of the
+[configuration file formats](../../README.md#configuration-file-formats) family.
+
+## Reading a file
+
+Use `ProviderFactory.dotenvFile()` to read a `.env` file into a `Provider<Map<String, String>>`, in file order. The
+provider is evaluated lazily and is configuration-cache safe.
+
+```kotlin
+val env: Provider<Map<String, String>> = providers.dotenvFile(layout.projectDirectory.file(".env"))
+```
+
+Both a `RegularFile` and a `Provider<RegularFile>` are accepted. Only the keys declared in the file are returned; the
+process environment is never mixed in.
+
+## Reading a string
+
+dotenv is file-only: there is no string variant.
+
+## Reading values
+
+Use `dotenvValue(key)` to read one entry. It is absent when the key is not declared.
+
+```kotlin
+val dbUrl: Provider<String> = env.dotenvValue("DATABASE_URL")
+val port: Provider<String> = env.dotenvValue("PORT").orElse("8080")
+```
+
+Values are returned as written, after dotenv-java's unquoting: `URL="http://x?a=b"` gives `http://x?a=b`, and a
+quoted value may span several lines. Variable expansion (`${VAR}`) is not performed.
+
+## Missing and malformed input
+
+| Input | Result |
+|-------|--------|
+| File missing | absent |
+| File present but malformed (a line without `=`, an unterminated quoted value) | build fails |
+| File present but unreadable (a directory, permissions) | build fails |
+| Key not declared | absent |
+
+Failures are an `InvalidUserDataException` naming the file. An empty file gives an empty map. Blank lines and `#`
+comments are ignored.
+
+## Configuration cache
+
+The file is parsed once; every `dotenvValue` is a lazy `map` on the result. `obtain()` runs again whenever a cached
+configuration is reused, so edits to the file are picked up.
+
+Gradle stores the parsed entries in the configuration cache in plaintext. Do not read secrets this way: read a file
+containing sensitive data inside a `@TaskAction` or `WorkAction` instead.
+
+## Installation
+
+```kotlin
+dependencies {
+    implementation("com.kelvsyc.gradle:dotenv-extensions")
+}
+```

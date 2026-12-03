@@ -1,0 +1,118 @@
+package com.kelvsyc.gradle.dotenv
+
+import io.kotest.assertions.throwables.shouldThrowAny
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.engine.spec.tempdir
+import io.kotest.engine.spec.tempfile
+import io.kotest.matchers.collections.shouldNotContain
+import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeInstanceOf
+import org.gradle.api.InvalidUserDataException
+import org.gradle.api.Project
+import org.gradle.api.provider.Provider
+import org.gradle.testfixtures.ProjectBuilder
+import java.io.File
+
+class DotenvValueSourceSpec : FunSpec() {
+    private fun Project.dotenvOf(file: File): Provider<Map<String, String>> =
+        providers.dotenvFile(layout.file(providers.provider { file }))
+
+    private fun Project.dotenvOf(text: String): Provider<Map<String, String>> =
+        dotenvOf(tempfile(suffix = ".env").apply { writeText(text) })
+
+    private fun Throwable.invalidUserData(): InvalidUserDataException? =
+        generateSequence(this) { it.cause }.filterIsInstance<InvalidUserDataException>().firstOrNull()
+
+    init {
+        test("reads declared entries") {
+            val project = ProjectBuilder.builder().build()
+            project.dotenvOf("A=1\nB=two").get() shouldBe mapOf("A" to "1", "B" to "two")
+        }
+
+        test("ignores comments and blank lines") {
+            val project = ProjectBuilder.builder().build()
+            project.dotenvOf("# c\n\nA=1").get() shouldBe mapOf("A" to "1")
+        }
+
+        test("unquotes values and keeps = inside") {
+            val project = ProjectBuilder.builder().build()
+            project.dotenvOf("URL=\"http://x?a=b\"").get()["URL"] shouldBe "http://x?a=b"
+        }
+
+        test("excludes the process environment") {
+            val project = ProjectBuilder.builder().build()
+            val keys = project.dotenvOf("A=1").get().keys
+            keys shouldBe setOf("A")
+            keys shouldNotContain "PATH"
+        }
+
+        test("empty file gives empty map") {
+            val project = ProjectBuilder.builder().build()
+            project.dotenvOf("").get() shouldBe emptyMap()
+        }
+
+        test("missing file is absent") {
+            val project = ProjectBuilder.builder().build()
+            project.dotenvOf(File(tempdir(), "missing.env")).isPresent shouldBe false
+        }
+
+        test("malformed file fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val file = tempfile(suffix = ".env").apply { writeText("NOT A PAIR") }
+            val error = shouldThrowAny { project.dotenvOf(file).get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain file.absolutePath
+        }
+
+        test("unclosed double quote fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val file = tempfile(suffix = ".env").apply { writeText("A=\"x\nB=1\nC=2") }
+            val error = shouldThrowAny { project.dotenvOf(file).get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain file.absolutePath
+        }
+
+        test("unclosed single quote fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val file = tempfile(suffix = ".env").apply { writeText("A='x\nB=1") }
+            shouldThrowAny { project.dotenvOf(file).get() }.invalidUserData().shouldNotBeNull()
+        }
+
+        test("multi-line quoted value is kept") {
+            val project = ProjectBuilder.builder().build()
+            project.dotenvOf("A=\"x\ny\"\nB=1").get() shouldBe mapOf("A" to "x\ny", "B" to "1")
+        }
+
+        test("quote inside an unquoted value is literal") {
+            val project = ProjectBuilder.builder().build()
+            project.dotenvOf("A=it's\nB=1").get() shouldBe mapOf("A" to "it's", "B" to "1")
+        }
+
+        test("directory fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val dir = tempdir()
+            val error = shouldThrowAny { project.dotenvOf(dir).get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain dir.absolutePath
+        }
+
+        test("dotenvValue reads a key") {
+            val project = ProjectBuilder.builder().build()
+            project.dotenvOf("A=1").dotenvValue("A").get() shouldBe "1"
+        }
+
+        test("dotenvValue is absent for a missing key") {
+            val project = ProjectBuilder.builder().build()
+            project.dotenvOf("A=1").dotenvValue("B").isPresent shouldBe false
+        }
+
+        test("result holds only String keys and values") {
+            val project = ProjectBuilder.builder().build()
+            val result = project.dotenvOf("A=1\nB=2").get()
+            result.shouldBeInstanceOf<java.io.Serializable>()
+            result.forEach { (key, value) ->
+                key.shouldBeInstanceOf<String>()
+                value.shouldBeInstanceOf<String>()
+            }
+        }
+    }
+}
