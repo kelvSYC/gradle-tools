@@ -1,8 +1,10 @@
 package com.kelvsyc.gradle.hocon
 
+import com.kelvsyc.gradle.hocon.internal.ConfinedIncluder
 import com.kelvsyc.gradle.hocon.internal.at
 import com.kelvsyc.gradle.hocon.internal.parseHoconOrThrow
 import com.typesafe.config.ConfigFactory
+import com.typesafe.config.ConfigParseOptions
 import org.gradle.api.provider.Provider
 
 private val TRUE_STRINGS = setOf("true", "yes", "on")
@@ -12,11 +14,15 @@ private val FALSE_STRINGS = setOf("false", "no", "off")
  * Returns a [Provider] that lazily parses this string provider's value as HOCON and resolves its substitutions.
  *
  * Absent if this provider is absent. Querying the result fails with an [org.gradle.api.InvalidUserDataException] if
- * the string is not valid HOCON or a required substitution cannot be resolved. Relative `include`s resolve to nothing,
- * since a string has no directory, and are ignored unless `required(...)`.
+ * the string is not valid HOCON, a required substitution cannot be resolved, it contains an `include` (a string has no
+ * directory to resolve one against), or a substitution would read an environment variable that is set (a string has
+ * no allowlist; use [hoconFile] for that).
  */
 fun Provider<String>.parseHocon(): Provider<HoconObject> =
-    map { text -> parseHoconOrThrow("string") { ConfigFactory.parseString(text) } }
+    map { text ->
+        val options = ConfigParseOptions.defaults().setIncluder(ConfinedIncluder(null))
+        parseHoconOrThrow("string", emptySet()) { ConfigFactory.parseString(text, options) }
+    }
 
 private fun Provider<HoconObject>.valueAt(segments: Array<out String>): Provider<Any> =
     map { it.values.at(segments) }

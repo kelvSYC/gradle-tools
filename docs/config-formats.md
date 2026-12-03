@@ -36,6 +36,18 @@ Missing input and malformed input are separate cases:
 - The result must be configuration-cache serializable. Each `ValueSource` KDoc carries the same contract paragraph and
   the plaintext-in-cache warning.
 
+## Scope and guardrails
+
+- These cores read at configuration time only. Reading at execution time (a task parsing its `@InputFile`) is out of
+  scope: all a task could do with the result is hand on a heterogeneous container or write it to a file.
+- Because a `ValueSource` is compared by its result whenever a cached configuration is reused, a format that pulls in
+  other files (HOCON includes, Pkl imports) needs no list of those files.
+- A format that can reach beyond the file it was given is confined: other files only under a root directory (default:
+  the file's directory), no network or classpath sources, and environment variables only from an allowlist named in
+  the build script, empty by default. A reference to a set variable outside the allowlist fails the build. HOCON does
+  this today; Pkl moves to it in the follow-up, through its evaluator's root directory, module and resource allowlists
+  and host-supplied environment variables.
+
 ## README template
 
 Every format core's `README.md` uses these sections, in this order:
@@ -54,4 +66,6 @@ Every format core's `README.md` uses these sections, in this order:
 
 properties, JSON, YAML, XML and Pkl predate the contract: they return absent for a malformed file as well as a missing
 one, and their READMEs do not follow the template. A follow-up moves them to the contract (a behaviour change,
-`release:minor`), rewrites their READMEs, and removes the interim note in the root README.
+`release:minor`), rewrites their READMEs, and removes the interim note in the root README. The same follow-up brings
+`pkl-extensions` under the guardrails above: `Evaluator.preconfigured()` lets a module import over the network and
+read any environment variable.

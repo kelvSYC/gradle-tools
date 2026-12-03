@@ -1,16 +1,24 @@
 package com.kelvsyc.gradle.hocon
 
+import com.kelvsyc.gradle.hocon.internal.ConfinedIncluder
 import com.kelvsyc.gradle.hocon.internal.parseHoconOrThrow
 import com.typesafe.config.ConfigFactory
 import com.typesafe.config.ConfigParseOptions
 import org.gradle.api.InvalidUserDataException
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.SetProperty
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
 
 /**
  * Gradle [ValueSource] that provides a [HoconObject] parsed from a HOCON file, with its `include`s and `${...}`
  * substitutions resolved.
+ *
+ * **Guardrails:** only file includes are allowed, each resolved inside [Parameters.includeRoot] (by default the input
+ * file's directory); `include url(...)`, `include classpath(...)` and includes escaping the root fail the build, and a
+ * missing relative include is never looked up on the classpath. Substitutions read only the environment variables in
+ * [Parameters.allowedEnvironmentVariables]; one that would read any other variable that is set fails the build.
  *
  * **Missing and malformed input:** if the input file does not exist, no value is provided. If the file exists but is
  * malformed or cannot be read, or a required `include` or substitution cannot be resolved, the build fails with an
@@ -32,6 +40,18 @@ abstract class HoconValueSource : ValueSource<HoconObject, HoconValueSource.Para
          * The HOCON input file.
          */
         val inputFile: RegularFileProperty
+
+        /**
+         * The directory that every file `include` must resolve inside, symbolic links followed. Defaults to the input
+         * file's directory.
+         */
+        val includeRoot: DirectoryProperty
+
+        /**
+         * The environment variables `${VAR}` and `${?VAR}` substitutions may read. Empty by default: a substitution
+         * that would read any other variable that is set fails the build.
+         */
+        val allowedEnvironmentVariables: SetProperty<String>
     }
 
     override fun obtain(): HoconObject? {
@@ -41,8 +61,10 @@ abstract class HoconValueSource : ValueSource<HoconObject, HoconValueSource.Para
         if (!file.isFile || !file.canRead()) {
             throw InvalidUserDataException("Cannot read HOCON file ${file.absolutePath}")
         }
-        return parseHoconOrThrow(file.absolutePath) {
-            ConfigFactory.parseFile(file, ConfigParseOptions.defaults().setAllowMissing(false))
+        val root = parameters.includeRoot.orNull?.asFile ?: file.absoluteFile.parentFile
+        val options = ConfigParseOptions.defaults().setAllowMissing(false).setIncluder(ConfinedIncluder(root))
+        return parseHoconOrThrow(file.absolutePath, parameters.allowedEnvironmentVariables.get()) {
+            ConfigFactory.parseFile(file, options)
         }
     }
 }

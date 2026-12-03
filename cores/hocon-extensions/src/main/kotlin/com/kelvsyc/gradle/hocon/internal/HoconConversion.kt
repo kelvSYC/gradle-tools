@@ -5,17 +5,26 @@ import com.typesafe.config.Config
 import com.typesafe.config.ConfigException
 import com.typesafe.config.ConfigList
 import com.typesafe.config.ConfigObject
+import com.typesafe.config.ConfigResolveOptions
 import com.typesafe.config.ConfigValue
 import org.gradle.api.InvalidUserDataException
 
 /**
- * Resolves the configuration parsed by [parse] and converts it to a [HoconObject], or throws
+ * Resolves the configuration parsed by [parse], reading only [allowedEnvironmentVariables] from the environment, and
+ * converts it to a [HoconObject], or throws
  * [InvalidUserDataException] if parsing or resolution fails.
  *
  * @param source names the input in the error message
  */
-internal fun parseHoconOrThrow(source: String, parse: () -> Config): HoconObject = try {
-    HoconObject(parse().resolve().root().toPlainMap())
+internal fun parseHoconOrThrow(
+    source: String,
+    allowedEnvironmentVariables: Set<String>,
+    parse: () -> Config,
+): HoconObject = try {
+    val resolveOptions = ConfigResolveOptions.defaults()
+        .setUseSystemEnvironment(false)
+        .appendResolver(AllowlistResolver(allowedEnvironmentVariables))
+    HoconObject(parse().resolve(resolveOptions).root().toPlainMap())
 } catch (e: ConfigException) {
     throw InvalidUserDataException("Invalid HOCON in $source: ${e.message}", e)
 }

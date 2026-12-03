@@ -13,13 +13,51 @@ Use `ProviderFactory.hoconFile()` to parse a HOCON file into a `Provider<HoconOb
 val config: Provider<HoconObject> = providers.hoconFile(layout.projectDirectory.file("application.conf"))
 ```
 
-Both a `RegularFile` and a `Provider<RegularFile>` are accepted. Relative `include`s resolve against the file's
-directory.
+Both a `RegularFile` and a `Provider<RegularFile>` are accepted. A second argument configures the read:
+
+```kotlin
+val config = providers.hoconFile(layout.projectDirectory.file("conf/prod.conf")) {
+    allowedEnvironmentVariables.addAll("PORT", "DB_HOST") // environment variables substitutions may read
+    includeRoot.set(layout.projectDirectory.dir("conf"))   // where includes may resolve (default: the file's directory)
+}
+```
+
+### Includes
+
+Only file includes are allowed, so that what a HOCON file can pull into the build is limited to files you can see:
+
+| Include | Result |
+|---------|--------|
+| `include "x.conf"`, `include file("x.conf")` | resolved against the including file's directory |
+| `include file("/abs/x.conf")` | that file |
+| a file that does not exist | ignored; `include required(...)` fails the build |
+| a file outside `includeRoot` (`../x.conf`, an absolute path, a symbolic link out) | build fails |
+| `include url(...)`, `include classpath(...)` | build fails |
+
+A missing relative include is never looked up on the classpath, as Typesafe Config would otherwise do. Include cycles
+and very deep nesting fail, as Typesafe Config already ensures.
+
+### Environment variables
+
+`${VAR}` and `${?VAR}` substitutions read only the variables in `allowedEnvironmentVariables`, which is empty by
+default, so every environment variable a build reads through HOCON is named in the build script.
+
+| Substitution | Result |
+|--------------|--------|
+| defined in the file itself (`b = ${a}`) | resolved as usual; the environment is not consulted |
+| allowed variable, set | its value |
+| allowed variable, not set | `${?VAR}` drops the key; `${VAR}` fails the build |
+| variable not allowed, set | build fails, naming the variable |
+| variable not allowed, not set | treated as not set |
+
+A set variable outside the list fails even through `${?VAR}`, rather than silently disappearing. An unset one is
+treated as not set, so optional references to keys of the file (`a = ${?override.a}`) keep working.
 
 ## Reading a string
 
 Use `Provider<String>.parseHocon()` to parse a string. It is absent when the string provider is absent. A string has no
-directory, so relative `include`s in it resolve to nothing and are ignored, unless `required(...)`, which fails.
+directory and no allowlist: any `include` fails, and so does a substitution that would read an environment variable
+that is set. Use `hoconFile` for either.
 
 ```kotlin
 val config: Provider<HoconObject> = someStringProvider.parseHocon()
@@ -61,8 +99,7 @@ numeric accessors still read it. Keys keep their document order.
 | File missing | absent |
 | File present but malformed | build fails |
 | File present but unreadable (a directory, permissions) | build fails |
-| `include "x.conf"` of a file that does not exist | ignored |
-| `include required("x.conf")` of a file that does not exist | build fails |
+| An include or substitution the guardrails refuse (see [Includes](#includes) and [Environment variables](#environment-variables)) | build fails |
 | `${VAR}` that cannot be resolved | build fails |
 | `${?VAR}` that cannot be resolved | the key is dropped |
 | Path does not resolve, the value is `null`, or it has another type | absent |
@@ -73,8 +110,8 @@ Failures are an `InvalidUserDataException` naming the file and Typesafe Config's
 ## Configuration cache
 
 The file is parsed once; every accessor is a lazy `map` on the result. `obtain()` runs again whenever a cached
-configuration is reused, so edits to the file, to its includes, or to environment variables it substitutes are picked
-up.
+configuration is reused, so edits to the file, to its includes, or to the allowed environment variables are picked
+up: Gradle compares the result, not a list of files, so includes need no declaring.
 
 Gradle stores the parsed object in the configuration cache in plaintext, including values substituted from environment
 variables. Do not read secrets this way: read a file containing sensitive data inside a `@TaskAction` or `WorkAction`

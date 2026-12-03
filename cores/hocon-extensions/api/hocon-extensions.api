@@ -16,6 +16,8 @@ public abstract class com/kelvsyc/gradle/hocon/HoconValueSource : org/gradle/api
 }
 
 public abstract interface class com/kelvsyc/gradle/hocon/HoconValueSource$Parameters : org/gradle/api/provider/ValueSourceParameters {
+	public abstract fun getAllowedEnvironmentVariables ()Lorg/gradle/api/provider/SetProperty;
+	public abstract fun getIncludeRoot ()Lorg/gradle/api/file/DirectoryProperty;
 	public abstract fun getInputFile ()Lorg/gradle/api/file/RegularFileProperty;
 }
 
@@ -32,6 +34,8 @@ public final class com/kelvsyc/gradle/hocon/ProviderExtensionsKt {
 
 public final class com/kelvsyc/gradle/hocon/ProviderFactoryExtensionsKt {
 	public static final fun hoconFile (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/file/RegularFile;)Lorg/gradle/api/provider/Provider;
+	public static final fun hoconFile (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/file/RegularFile;Lorg/gradle/api/Action;)Lorg/gradle/api/provider/Provider;
 	public static final fun hoconFile (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Provider;
+	public static final fun hoconFile (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;Lorg/gradle/api/Action;)Lorg/gradle/api/provider/Provider;
 }
 
