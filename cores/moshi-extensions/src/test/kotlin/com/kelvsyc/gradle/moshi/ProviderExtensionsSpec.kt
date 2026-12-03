@@ -2,9 +2,11 @@ package com.kelvsyc.gradle.moshi
 
 import com.kelvsyc.kotlin.moshi.JsonObject
 import com.kelvsyc.kotlin.moshi.JsonString
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import org.gradle.api.InvalidUserDataException
 import org.gradle.testfixtures.ProjectBuilder
 
 class ProviderExtensionsSpec : FunSpec() {
@@ -18,6 +20,11 @@ class ProviderExtensionsSpec : FunSpec() {
 
             value.shouldBeInstanceOf<JsonObject>()
             value["key"] shouldBe JsonString("value")
+        }
+
+        test("parseJson on a malformed string fails") {
+            val project = ProjectBuilder.builder().build()
+            shouldThrow<InvalidUserDataException> { project.providers.provider { "{not json" }.parseJson().get() }
         }
     }
 }
