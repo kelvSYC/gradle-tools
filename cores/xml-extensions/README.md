@@ -50,13 +50,17 @@ arithmetic operators, union (`|`) or parent navigation; express such logic in Ko
 | Input | Result |
 |-------|--------|
 | File missing | absent |
-| File present but malformed (including an empty file) | build fails |
+| File present but malformed (including an empty file, or content after the root element) | build fails |
 | File present but unreadable (a directory, permissions) | build fails |
 | `xpath` expression malformed | build fails |
 | Path does not resolve to a single node | absent |
 
 Failures are an `InvalidUserDataException` naming the file (or the expression) and the parser's message. A malformed
 string passed to `parseXml()` fails the same way when the provider is queried.
+
+A malformed `xpath` expression fails even when the file is missing, since the expression is checked first. The
+kotlin-tools XPath parser is lenient, though: it rejects some malformed expressions (such as `a[`) but reads others
+(such as `a[1` or `a]`) as some valid expression, which then usually matches nothing and is absent.
 
 ## Configuration cache
 

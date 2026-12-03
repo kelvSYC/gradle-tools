@@ -43,8 +43,8 @@ abstract class AbstractPklValueSource<T : Any, P : AbstractPklValueSource.Parame
         val inputFile: RegularFileProperty
 
         /**
-         * The directory that every `file:` module or resource must resolve inside (Pkl's root directory). Defaults
-         * to the input file's directory.
+         * The directory that every `file:` module or resource must resolve inside (Pkl's root directory), symbolic
+         * links followed. It must contain the input file itself. Defaults to the input file's real directory.
          */
         val includeRoot: DirectoryProperty
 
@@ -77,14 +77,20 @@ abstract class AbstractPklValueSource<T : Any, P : AbstractPklValueSource.Parame
         if (!file.isFile || !file.canRead()) {
             throw InvalidUserDataException("Cannot read Pkl file ${file.absolutePath}")
         }
-        val root = parameters.includeRoot.orNull?.asFile ?: file.absoluteFile.parentFile
+        // The real file's directory, so that a symbolically linked input file reads with the default root.
+        val root = (parameters.includeRoot.orNull?.asFile ?: file.canonicalFile.parentFile).canonicalFile
+        if (!file.canonicalFile.toPath().startsWith(root.toPath())) {
+            throw InvalidUserDataException(
+                "Pkl file ${file.absolutePath} is outside includeRoot $root; set includeRoot to a directory containing it",
+            )
+        }
         val evaluator = confinedEvaluator(
             root,
             parameters.allowedEnvironmentVariables.get(),
             parameters.allowedSchemes.get(),
         )
         val module = try {
-            evaluator.build().use { it.evaluate(ModuleSource.path(file.toPath())) }
+            evaluator.build().use { it.evaluate(ModuleSource.path(file.canonicalFile.toPath())) }
         } catch (e: PklException) {
             throw InvalidUserDataException("Cannot evaluate Pkl file ${file.absolutePath}: ${e.message}", e)
         }

@@ -65,5 +65,30 @@ class XmlValueSourceSpec : FunSpec() {
             val error = shouldThrowAny { project.providers.xmlFile(file).get() }.invalidUserData()
             error.shouldNotBeNull().message shouldContain dir.absolutePath
         }
+
+        test("trailing content after the root element fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val baseFile = tempfile().apply { writeText("<a/>junk") }
+            val file = project.layout.file(project.providers.provider { baseFile })
+
+            val error = shouldThrowAny { project.providers.xmlFile(file).get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain baseFile.absolutePath
+        }
+
+        test("a second root element fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val baseFile = tempfile().apply { writeText("<a/><b/>") }
+            val file = project.layout.file(project.providers.provider { baseFile })
+
+            shouldThrowAny { project.providers.xmlFile(file).get() }.invalidUserData().shouldNotBeNull()
+        }
+
+        test("comments and processing instructions after the root element are fine") {
+            val project = ProjectBuilder.builder().build()
+            val baseFile = tempfile().apply { writeText("<a/>\n<!-- trailing comment -->\n<?pi data?>\n") }
+            val file = project.layout.file(project.providers.provider { baseFile })
+
+            project.providers.xmlFile(file).isPresent shouldBe true
+        }
     }
 }

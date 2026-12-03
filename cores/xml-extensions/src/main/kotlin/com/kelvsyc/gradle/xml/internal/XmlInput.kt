@@ -6,6 +6,8 @@ import com.kelvsyc.kotlin.xml.parseXml
 import org.gradle.api.InvalidUserDataException
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import javax.xml.stream.XMLInputFactory
 import javax.xml.stream.XMLStreamException
 
 /**
@@ -13,13 +15,35 @@ import javax.xml.stream.XMLStreamException
  */
 internal fun readXmlFile(file: File): XmlElement? {
     if (!file.exists()) return null
-    return parseOrThrow("XML file ${file.absolutePath}") { file.inputStream().use { it.parseXml() } }
+    return parseOrThrow("XML file ${file.absolutePath}") {
+        file.inputStream().use(::requireSingleRoot)
+        file.inputStream().use { it.parseXml() }
+    }
 }
 
 /**
  * Parses [text] as XML, throwing [InvalidUserDataException] if it is not valid XML.
  */
-internal fun parseXmlOrThrow(text: String): XmlElement = parseOrThrow("XML string") { text.parseXml() }
+internal fun parseXmlOrThrow(text: String): XmlElement = parseOrThrow("XML string") {
+    requireSingleRoot(text.byteInputStream())
+    text.parseXml()
+}
+
+// kotlin-tools' parseXml stops at the end of the root element; read the whole document first, with the same secure
+// settings (no DTDs, no external entities), so content after the root element fails as StAX reports it.
+private fun requireSingleRoot(input: InputStream) {
+    val reader = secureFactory().createXMLStreamReader(input)
+    try {
+        while (reader.hasNext()) reader.next()
+    } finally {
+        reader.close()
+    }
+}
+
+private fun secureFactory(): XMLInputFactory = XMLInputFactory.newInstance().apply {
+    setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false)
+    setProperty(XMLInputFactory.SUPPORT_DTD, false)
+}
 
 /**
  * Parses an XPath [expression], throwing [InvalidUserDataException] if it is malformed.

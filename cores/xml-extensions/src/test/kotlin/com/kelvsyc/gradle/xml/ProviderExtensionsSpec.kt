@@ -23,5 +23,10 @@ class ProviderExtensionsSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
             shouldThrow<InvalidUserDataException> { project.providers.provider { "<unclosed" }.parseXml().get() }
         }
+
+        test("parseXml with a second root element fails") {
+            val project = ProjectBuilder.builder().build()
+            shouldThrow<InvalidUserDataException> { project.providers.provider { "<a/><b/>" }.parseXml().get() }
+        }
     }
 }

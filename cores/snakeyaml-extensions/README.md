@@ -54,7 +54,8 @@ val items: Provider<YamlSequence> = config.sequenceAt("items")
 
 Failures are an `InvalidUserDataException` naming the file and SnakeYAML's message. A malformed string passed to
 `parseYaml()` fails the same way when the provider is queried. SnakeYAML Engine's default limits apply, including its
-limit on aliases, which stops alias-expansion ("billion laughs") documents.
+limit on aliases, which stops alias-expansion ("billion laughs") documents. A mapping with a duplicate key is not
+rejected: the last value wins, as SnakeYAML Engine's default settings allow.
 
 ## Configuration cache
 

@@ -13,6 +13,7 @@ import org.gradle.api.Project
 import org.gradle.api.provider.Provider
 import org.gradle.testfixtures.ProjectBuilder
 import java.io.File
+import java.nio.file.Files
 
 class PklGuardrailsSpec : FunSpec() {
     private val unsetVariable = "GRADLE_TOOLS_SURELY_UNSET_VAR"
@@ -49,7 +50,7 @@ class PklGuardrailsSpec : FunSpec() {
                 val base = tempdir()
                 pkl(base, "outside.pkl", "y = 1")
                 val main = pkl(base, "root/main.pkl", "import \"../outside.pkl\"\nx = outside.y")
-                failureOf { project.valueOf(main).get() } shouldContain main.absolutePath
+                failureOf { project.valueOf(main).get() } shouldContain "root directory"
             }
 
             test("includeRoot widens the root") {
@@ -64,7 +65,7 @@ class PklGuardrailsSpec : FunSpec() {
                 val project = ProjectBuilder.builder().build()
                 val outside = File(tempdir(), "outside.txt").apply { writeText("secret") }
                 val main = pkl(tempdir(), "main.pkl", "x = read(\"file://${outside.absolutePath}\").text")
-                failureOf { project.valueOf(main).get() } shouldContain main.absolutePath
+                failureOf { project.valueOf(main).get() } shouldContain "root directory"
             }
 
             test("an https import is refused by default") {
@@ -97,6 +98,46 @@ class PklGuardrailsSpec : FunSpec() {
                 val main = pkl(tempdir(), "main.pkl", "x = read(\"prop:user.home\")")
                 failureOf { project.valueOf(main).get() } shouldContain "allowlist"
             }
+            test("a symbolic link out of the root fails") {
+                val project = ProjectBuilder.builder().build()
+                val outside = pkl(tempdir(), "outside.pkl", "y = 1")
+                val root = tempdir()
+                Files.createSymbolicLink(File(root, "link.pkl").toPath(), outside.toPath())
+                val main = pkl(root, "main.pkl", "import \"link.pkl\"\nx = link.y.toString()")
+                failureOf { project.valueOf(main).get() } shouldContain "root directory"
+            }
+
+            test("a glob read escaping the root fails") {
+                val project = ProjectBuilder.builder().build()
+                val base = tempdir()
+                pkl(base, "outside/a.txt", "secret")
+                val main = pkl(base, "root/main.pkl", "x = read*(\"../outside/*.txt\").length.toString()")
+                failureOf { project.valueOf(main).get() } shouldContain "root directory"
+            }
+
+            test("an https read is refused by default") {
+                val project = ProjectBuilder.builder().build()
+                val main = pkl(tempdir(), "main.pkl", "x = read(\"https://localhost:1/x\").text")
+                failureOf { project.valueOf(main).get() } shouldContain "allowlist"
+            }
+
+            test("an input file outside includeRoot fails with a clear message") {
+                val project = ProjectBuilder.builder().build()
+                val base = tempdir()
+                val main = pkl(base, "main.pkl", "x = \"x\"")
+                val sub = File(base, "sub").apply { mkdirs() }
+                failureOf { project.valueOf(main) { it.includeRoot.set(sub) }.get() } shouldContain "includeRoot"
+            }
+
+            test("a symbolically linked input file reads with the default root") {
+                val project = ProjectBuilder.builder().build()
+                val shared = tempdir()
+                pkl(shared, "other.pkl", "y = \"shared\"")
+                val real = pkl(shared, "config.pkl", "import \"other.pkl\"\nx = other.y")
+                val link = File(tempdir(), "config.pkl")
+                Files.createSymbolicLink(link.toPath(), real.toPath())
+                project.valueOf(link).get() shouldBe "shared"
+            }
         }
 
         context("environment variables") {
@@ -115,6 +156,12 @@ class PklGuardrailsSpec : FunSpec() {
                 message shouldContain "allowedEnvironmentVariables"
             }
 
+            test("a glob read of the environment fails") {
+                val project = ProjectBuilder.builder().build()
+                val main = pkl(tempdir(), "main.pkl", "x = read*(\"env:*\").length.toString()")
+                shouldThrowAny { project.valueOf(main).get() }.invalidUserData().shouldNotBeNull()
+            }
+
             test("an unset variable outside the allowlist is treated as unset") {
                 val project = ProjectBuilder.builder().build()
                 val main = pkl(tempdir(), "main.pkl", "x = read?(\"env:$unsetVariable\") ?? \"default\"")
@@ -126,6 +173,16 @@ class PklGuardrailsSpec : FunSpec() {
                 val main = pkl(tempdir(), "main.pkl", "x = read?(\"env:$unsetVariable\") ?? \"default\"")
                 project.valueOf(main) { it.allowedEnvironmentVariables.add(unsetVariable) }.get() shouldBe "default"
             }
+        }
+
+        test("a provider path takes a configuration too") {
+            val project = ProjectBuilder.builder().build()
+            val main = pkl(tempdir(), "main.pkl", "x = read(\"env:PATH\")")
+            val file = project.layout.file(project.providers.provider { main })
+            val value = project.providers.pklPath(file, project.providers.provider { "x" }) {
+                it.allowedEnvironmentVariables.add("PATH")
+            }
+            value.get() shouldBe System.getenv("PATH")
         }
     }
 }

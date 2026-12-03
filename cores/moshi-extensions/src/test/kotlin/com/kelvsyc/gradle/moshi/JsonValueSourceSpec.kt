@@ -68,5 +68,22 @@ class JsonValueSourceSpec : FunSpec() {
             val error = shouldThrowAny { project.providers.jsonFile(file).get() }.invalidUserData()
             error.shouldNotBeNull().message shouldContain dir.absolutePath
         }
+
+        test("trailing content after the JSON value fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val baseFile = tempfile().apply { writeText("{\"a\": 1} garbage") }
+            val file = project.layout.file(project.providers.provider { baseFile })
+
+            val error = shouldThrowAny { project.providers.jsonFile(file).get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain baseFile.absolutePath
+        }
+
+        test("a second JSON value fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val baseFile = tempfile().apply { writeText("{\"a\": 1}{\"b\": 2}") }
+            val file = project.layout.file(project.providers.provider { baseFile })
+
+            shouldThrowAny { project.providers.jsonFile(file).get() }.invalidUserData().shouldNotBeNull()
+        }
     }
 }

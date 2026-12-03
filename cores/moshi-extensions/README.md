@@ -48,13 +48,15 @@ expressions (`[?expression]`) or function extensions.
 | Input | Result |
 |-------|--------|
 | File missing | absent |
-| File present but malformed (including an empty file) | build fails |
+| File present but malformed (including an empty file, or content after the JSON value) | build fails |
 | File present but unreadable (a directory, permissions) | build fails |
 | `jsonPath` expression malformed | build fails |
 | Path does not resolve to a single scalar | absent |
 
 Failures are an `InvalidUserDataException` naming the file (or the expression) and Moshi's message. A malformed string
 passed to `parseJson()` fails the same way when the provider is queried.
+
+A malformed `jsonPath` expression fails even when the file is missing, since the expression is checked first.
 
 ## Configuration cache
 

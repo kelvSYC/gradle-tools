@@ -13,16 +13,19 @@ provider is evaluated lazily and is configuration-cache safe.
 val host: Provider<String> = providers.pklPath(layout.projectDirectory.file("config.pkl"), "database.host")
 ```
 
-The file may be a `RegularFile` or a `Provider<RegularFile>`, and the path a `String` or a `Provider<String>`. With a
-`String` path, a third argument configures the evaluation:
+The file may be a `RegularFile` or a `Provider<RegularFile>`, and the path a `String` or a `Provider<String>`. A third
+argument configures the evaluation:
 
 ```kotlin
-val host = providers.pklPath(layout.projectDirectory.file("config.pkl"), "database.host") {
-    allowedEnvironmentVariables.add("DB_HOST")       // environment variables read("env:…") may read
-    allowedSchemes.add("package")                    // allow Pkl packages
+// pkl/app/config.pkl imports "../shared/defaults.pkl", so the root must cover all of pkl/
+val host = providers.pklPath(layout.projectDirectory.file("pkl/app/config.pkl"), "database.host") {
     includeRoot.set(layout.projectDirectory.dir("pkl")) // where file imports and reads may resolve
+    allowedEnvironmentVariables.add("DB_HOST")          // environment variables read("env:…") may read
 }
 ```
+
+`includeRoot` must contain the input file itself. It defaults to the input file's real directory (symbolic links
+followed), so a linked config file evaluates from where it really is.
 
 ### Imports and reads
 
@@ -51,7 +54,8 @@ default, so every environment variable a build reads through Pkl is named in the
 | not allowed, set | build fails, naming the variable |
 | not allowed, not set | treated as not set |
 
-A set variable outside the list fails even through `read?`, rather than silently falling back to a default.
+A set variable outside the list fails even through `read?`, rather than silently falling back to a default. A glob
+read of the environment (`read*("env:*")`) always fails.
 
 ## Reading a string
 

@@ -26,5 +26,10 @@ class ProviderExtensionsSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
             shouldThrow<InvalidUserDataException> { project.providers.provider { "{not json" }.parseJson().get() }
         }
+
+        test("parseJson with trailing content fails") {
+            val project = ProjectBuilder.builder().build()
+            shouldThrow<InvalidUserDataException> { project.providers.provider { "[1] ]" }.parseJson().get() }
+        }
     }
 }
