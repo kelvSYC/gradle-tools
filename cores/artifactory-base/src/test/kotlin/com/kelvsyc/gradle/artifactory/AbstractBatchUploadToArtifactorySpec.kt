@@ -5,7 +5,10 @@ import io.kotest.engine.spec.tempfile
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.maps.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeSameInstanceAs
+import org.gradle.kotlin.dsl.newInstance
 import org.gradle.kotlin.dsl.register
+import org.gradle.kotlin.dsl.registerIfAbsent
 import org.gradle.testfixtures.ProjectBuilder
 
 class AbstractBatchUploadToArtifactorySpec : FunSpec() {
@@ -66,6 +69,32 @@ class AbstractBatchUploadToArtifactorySpec : FunSpec() {
             val inputFiles = task.get().inputFiles.get()
             inputFiles shouldHaveSize 1
             inputFiles["artifact1"]!!.asFile.name shouldBe file.name
+        }
+
+        test("configure - passes the task's service and the artifact's values to the worker parameters") {
+            val project = ProjectBuilder.builder().build()
+            val service = project.gradle.sharedServices.registerIfAbsent(
+                "artifactory",
+                MockArtifactoryClientBuildService::class,
+            ) {}
+            val file = tempfile()
+
+            val task = project.tasks.register<AbstractBatchUploadToArtifactory>("myTask") {
+                this.service.set(service)
+                registerArtifact("artifact1") {
+                    this.repository.set("my-repo")
+                    this.path.set("my/path")
+                    this.inputFile.set(file)
+                }
+            }.get()
+
+            val params = project.objects.newInstance<UploadArtifactAction.Parameters>()
+            task.configure(params, task.artifacts.get().getValue("artifact1"))
+
+            params.service.get() shouldBeSameInstanceAs service.get()
+            params.repository.get() shouldBe "my-repo"
+            params.path.get() shouldBe "my/path"
+            params.inputFile.get().asFile shouldBe file
         }
     }
 }
