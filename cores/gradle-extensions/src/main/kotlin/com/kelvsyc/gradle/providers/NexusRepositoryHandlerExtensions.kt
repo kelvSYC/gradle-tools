@@ -11,7 +11,7 @@ import java.net.URI
  * @param baseUrl The Nexus server URL (e.g. `https://nexus.example.com`), with or without a trailing slash
  * @param repoName The name of the Nexus Maven repository
  */
-fun RepositoryHandler.nexusMaven(name: String, baseUrl: String, repoName: String) = mavenKt {
+fun RepositoryHandler.nexusMaven(name: String, baseUrl: String, repoName: String) = maven {
     this.name = name
     url = URI.create("${baseUrl.trimEnd('/')}/repository/$repoName")
 }
@@ -29,7 +29,7 @@ fun RepositoryHandler.nexusMaven(
     baseUrl: String,
     repoName: String,
     action: MavenArtifactRepository.() -> Unit
-) = mavenKt {
+) = maven {
     this.name = name
     url = URI.create("${baseUrl.trimEnd('/')}/repository/$repoName")
     action(this)

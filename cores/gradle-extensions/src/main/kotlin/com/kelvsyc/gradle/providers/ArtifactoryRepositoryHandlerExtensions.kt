@@ -13,7 +13,7 @@ import java.net.URI
  *   (e.g. `https://artifactory.example.com/artifactory`), with or without a trailing slash
  * @param repoKey The Artifactory repository key
  */
-fun RepositoryHandler.artifactoryMaven(name: String, serverUrl: String, repoKey: String) = mavenKt {
+fun RepositoryHandler.artifactoryMaven(name: String, serverUrl: String, repoKey: String) = maven {
     this.name = name
     url = URI.create("${serverUrl.trimEnd('/')}/$repoKey")
 }
@@ -32,7 +32,7 @@ fun RepositoryHandler.artifactoryMaven(
     serverUrl: String,
     repoKey: String,
     action: MavenArtifactRepository.() -> Unit
-) = mavenKt {
+) = maven {
     this.name = name
     url = URI.create("${serverUrl.trimEnd('/')}/$repoKey")
     action(this)
@@ -46,7 +46,7 @@ fun RepositoryHandler.artifactoryMaven(
  *   (e.g. `https://artifactory.example.com/artifactory`), with or without a trailing slash
  * @param repoKey The Artifactory repository key
  */
-fun RepositoryHandler.artifactoryIvy(name: String, serverUrl: String, repoKey: String) = ivyKt {
+fun RepositoryHandler.artifactoryIvy(name: String, serverUrl: String, repoKey: String) = ivy {
     this.name = name
     url = URI.create("${serverUrl.trimEnd('/')}/$repoKey")
 }
@@ -65,7 +65,7 @@ fun RepositoryHandler.artifactoryIvy(
     serverUrl: String,
     repoKey: String,
     action: IvyArtifactRepository.() -> Unit
-) = ivyKt {
+) = ivy {
     this.name = name
     url = URI.create("${serverUrl.trimEnd('/')}/$repoKey")
     action(this)
@@ -78,7 +78,7 @@ fun RepositoryHandler.artifactoryIvy(
  * @param orgName The JFrog Cloud organisation name (the subdomain of `jfrog.io`)
  * @param repoKey The Artifactory repository key
  */
-fun RepositoryHandler.jfrogCloudMaven(name: String, orgName: String, repoKey: String) = mavenKt {
+fun RepositoryHandler.jfrogCloudMaven(name: String, orgName: String, repoKey: String) = maven {
     this.name = name
     url = URI.create("https://$orgName.jfrog.io/artifactory/$repoKey")
 }
@@ -96,7 +96,7 @@ fun RepositoryHandler.jfrogCloudMaven(
     orgName: String,
     repoKey: String,
     action: MavenArtifactRepository.() -> Unit
-) = mavenKt {
+) = maven {
     this.name = name
     url = URI.create("https://$orgName.jfrog.io/artifactory/$repoKey")
     action(this)
@@ -109,7 +109,7 @@ fun RepositoryHandler.jfrogCloudMaven(
  * @param orgName The JFrog Cloud organisation name (the subdomain of `jfrog.io`)
  * @param repoKey The Artifactory repository key
  */
-fun RepositoryHandler.jfrogCloudIvy(name: String, orgName: String, repoKey: String) = ivyKt {
+fun RepositoryHandler.jfrogCloudIvy(name: String, orgName: String, repoKey: String) = ivy {
     this.name = name
     url = URI.create("https://$orgName.jfrog.io/artifactory/$repoKey")
 }
@@ -127,7 +127,7 @@ fun RepositoryHandler.jfrogCloudIvy(
     orgName: String,
     repoKey: String,
     action: IvyArtifactRepository.() -> Unit
-) = ivyKt {
+) = ivy {
     this.name = name
     url = URI.create("https://$orgName.jfrog.io/artifactory/$repoKey")
     action(this)

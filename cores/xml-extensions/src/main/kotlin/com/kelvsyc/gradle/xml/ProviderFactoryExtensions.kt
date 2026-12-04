@@ -4,15 +4,6 @@ import com.kelvsyc.kotlin.xml.XmlElement
 import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
-import org.gradle.api.provider.ValueSource
-import org.gradle.api.provider.ValueSourceParameters
-import org.gradle.api.provider.ValueSourceSpec
-import kotlin.reflect.KClass
-
-private fun <T : Any, P : ValueSourceParameters> ProviderFactory.ofKt(
-    valueSourceType: KClass<out ValueSource<T, P>>,
-    configuration: ValueSourceSpec<P>.() -> Unit,
-) = of(valueSourceType.java) { configuration(it) }
 
 /**
  * Returns a [Provider] providing an [XmlElement] tree parsed from an XML file.
@@ -20,7 +11,7 @@ private fun <T : Any, P : ValueSourceParameters> ProviderFactory.ofKt(
  * @param file the XML file to parse
  * @see XmlValueSource
  */
-fun ProviderFactory.xmlFile(file: RegularFile): Provider<XmlElement> = ofKt(XmlValueSource::class) {
+fun ProviderFactory.xmlFile(file: RegularFile): Provider<XmlElement> = of(XmlValueSource::class.java) {
     parameters.inputFile.set(file)
 }
 
@@ -30,7 +21,7 @@ fun ProviderFactory.xmlFile(file: RegularFile): Provider<XmlElement> = ofKt(XmlV
  * @param file a provider for the XML file to parse
  * @see XmlValueSource
  */
-fun ProviderFactory.xmlFile(file: Provider<RegularFile>): Provider<XmlElement> = ofKt(XmlValueSource::class) {
+fun ProviderFactory.xmlFile(file: Provider<RegularFile>): Provider<XmlElement> = of(XmlValueSource::class.java) {
     parameters.inputFile.set(file)
 }
 
@@ -43,7 +34,7 @@ fun ProviderFactory.xmlFile(file: Provider<RegularFile>): Provider<XmlElement> =
  * @see XPathValueSource
  */
 fun ProviderFactory.xpath(file: RegularFile, xpath: String): Provider<String> =
-    ofKt(XPathValueSource::class) {
+    of(XPathValueSource::class.java) {
         parameters.inputFile.set(file)
         parameters.xpath.set(xpath)
     }
@@ -57,7 +48,7 @@ fun ProviderFactory.xpath(file: RegularFile, xpath: String): Provider<String> =
  * @see XPathValueSource
  */
 fun ProviderFactory.xpath(file: Provider<RegularFile>, xpath: String): Provider<String> =
-    ofKt(XPathValueSource::class) {
+    of(XPathValueSource::class.java) {
         parameters.inputFile.set(file)
         parameters.xpath.set(xpath)
     }
@@ -71,7 +62,7 @@ fun ProviderFactory.xpath(file: Provider<RegularFile>, xpath: String): Provider<
  * @see XPathValueSource
  */
 fun ProviderFactory.xpath(file: RegularFile, xpath: Provider<String>): Provider<String> =
-    ofKt(XPathValueSource::class) {
+    of(XPathValueSource::class.java) {
         parameters.inputFile.set(file)
         parameters.xpath.set(xpath)
     }
@@ -85,7 +76,7 @@ fun ProviderFactory.xpath(file: RegularFile, xpath: Provider<String>): Provider<
  * @see XPathValueSource
  */
 fun ProviderFactory.xpath(file: Provider<RegularFile>, xpath: Provider<String>): Provider<String> =
-    ofKt(XPathValueSource::class) {
+    of(XPathValueSource::class.java) {
         parameters.inputFile.set(file)
         parameters.xpath.set(xpath)
     }

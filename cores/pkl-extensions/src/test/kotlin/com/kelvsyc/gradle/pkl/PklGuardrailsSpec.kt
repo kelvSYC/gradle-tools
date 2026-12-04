@@ -58,7 +58,7 @@ class PklGuardrailsSpec : FunSpec() {
                 val base = tempdir()
                 pkl(base, "shared.pkl", "y = \"shared\"")
                 val main = pkl(base, "sub/main.pkl", "import \"../shared.pkl\"\nx = shared.y")
-                project.valueOf(main) { it.includeRoot.set(base) }.get() shouldBe "shared"
+                project.valueOf(main) { includeRoot.set(base) }.get() shouldBe "shared"
             }
 
             test("a file read outside the root fails") {
@@ -83,7 +83,7 @@ class PklGuardrailsSpec : FunSpec() {
             test("allowing package without allowedHosts refuses the download host") {
                 val project = ProjectBuilder.builder().build()
                 val main = pkl(tempdir(), "main.pkl", "import \"package://localhost:1/p@1.0.0#/x.pkl\" as m\nx = m.y")
-                val message = failureOf { project.valueOf(main) { it.allowedSchemes.add("package") }.get() }
+                val message = failureOf { project.valueOf(main) { allowedSchemes.add("package") }.get() }
                 message shouldContain "allowedHosts"
             }
 
@@ -92,8 +92,8 @@ class PklGuardrailsSpec : FunSpec() {
                 val main = pkl(tempdir(), "main.pkl", "import \"package://localhost:1/p@1.0.0#/x.pkl\" as m\nx = m.y")
                 val message = failureOf {
                     project.valueOf(main) {
-                        it.allowedSchemes.add("package")
-                        it.allowedHosts.add("localhost")
+                        allowedSchemes.add("package")
+                        allowedHosts.add("localhost")
                     }.get()
                 }
                 message shouldNotContain "allowlist"
@@ -139,7 +139,7 @@ class PklGuardrailsSpec : FunSpec() {
                 val base = tempdir()
                 val main = pkl(base, "main.pkl", "x = \"x\"")
                 val sub = File(base, "sub").apply { mkdirs() }
-                failureOf { project.valueOf(main) { it.includeRoot.set(sub) }.get() } shouldContain "includeRoot"
+                failureOf { project.valueOf(main) { includeRoot.set(sub) }.get() } shouldContain "includeRoot"
             }
 
             test("a symbolically linked input file reads with the default root") {
@@ -157,7 +157,7 @@ class PklGuardrailsSpec : FunSpec() {
             test("an allowed variable is read") {
                 val project = ProjectBuilder.builder().build()
                 val main = pkl(tempdir(), "main.pkl", "x = read(\"env:PATH\")")
-                project.valueOf(main) { it.allowedEnvironmentVariables.add("PATH") }.get() shouldBe
+                project.valueOf(main) { allowedEnvironmentVariables.add("PATH") }.get() shouldBe
                     System.getenv("PATH")
             }
 
@@ -184,7 +184,7 @@ class PklGuardrailsSpec : FunSpec() {
             test("an allowed but unset variable is treated as unset") {
                 val project = ProjectBuilder.builder().build()
                 val main = pkl(tempdir(), "main.pkl", "x = read?(\"env:$unsetVariable\") ?? \"default\"")
-                project.valueOf(main) { it.allowedEnvironmentVariables.add(unsetVariable) }.get() shouldBe "default"
+                project.valueOf(main) { allowedEnvironmentVariables.add(unsetVariable) }.get() shouldBe "default"
             }
         }
 
@@ -193,7 +193,7 @@ class PklGuardrailsSpec : FunSpec() {
             val main = pkl(tempdir(), "main.pkl", "x = read(\"env:PATH\")")
             val file = project.layout.file(project.providers.provider { main })
             val value = project.providers.pklPath(file, project.providers.provider { "x" }) {
-                it.allowedEnvironmentVariables.add("PATH")
+                allowedEnvironmentVariables.add("PATH")
             }
             value.get() shouldBe System.getenv("PATH")
         }

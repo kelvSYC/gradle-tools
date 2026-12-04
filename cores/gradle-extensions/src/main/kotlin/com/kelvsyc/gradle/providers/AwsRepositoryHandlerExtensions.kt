@@ -19,7 +19,7 @@ fun RepositoryHandler.awsCodeArtifact(
     domainOwner: String,
     region: String,
     repo: String
-) = mavenKt {
+) = maven {
     this.name = name
     url = URI.create("https://$domain-$domainOwner.d.codeartifact.$region.amazonaws.com/maven/$repo")
 }
@@ -42,7 +42,7 @@ fun RepositoryHandler.awsCodeArtifact(
     region: String,
     repo: String,
     action: MavenArtifactRepository.() -> Unit
-) = mavenKt {
+) = maven {
     this.name = name
     url = URI.create("https://$domain-$domainOwner.d.codeartifact.$region.amazonaws.com/maven/$repo")
     action(this)

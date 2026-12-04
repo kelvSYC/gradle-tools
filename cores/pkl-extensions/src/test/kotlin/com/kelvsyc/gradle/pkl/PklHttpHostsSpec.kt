@@ -54,8 +54,8 @@ class PklHttpHostsSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
             val file = main("x = read(\"http://localhost:$port/ok\").text")
             project.valueOf(file) {
-                it.allowedSchemes.add("http")
-                it.allowedHosts.add("localhost")
+                allowedSchemes.add("http")
+                allowedHosts.add("localhost")
             }.get() shouldBe "from server"
         }
 
@@ -63,7 +63,7 @@ class PklHttpHostsSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
             val file = main("x = read(\"http://localhost:$port/ok\").text")
             val error = shouldThrowAny {
-                project.valueOf(file) { it.allowedSchemes.add("http") }.get()
+                project.valueOf(file) { allowedSchemes.add("http") }.get()
             }.invalidUserData().shouldNotBeNull()
             error.message shouldContain "allowedHosts"
         }
@@ -73,8 +73,8 @@ class PklHttpHostsSpec : FunSpec() {
             val file = main("x = read(\"http://localhost:$port/redirect\").text")
             val error = shouldThrowAny {
                 project.valueOf(file) {
-                    it.allowedSchemes.add("http")
-                    it.allowedHosts.add("localhost")
+                    allowedSchemes.add("http")
+                    allowedHosts.add("localhost")
                 }.get()
             }.invalidUserData().shouldNotBeNull()
             error.message shouldContain "127.0.0.1"
@@ -84,8 +84,8 @@ class PklHttpHostsSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
             val file = main("x = read(\"http://localhost:$port/redirect\").text")
             project.valueOf(file) {
-                it.allowedSchemes.add("http")
-                it.allowedHosts.addAll("localhost", "127.0.0.1")
+                allowedSchemes.add("http")
+                allowedHosts.addAll("localhost", "127.0.0.1")
             }.get() shouldBe "from server"
         }
 
@@ -93,7 +93,7 @@ class PklHttpHostsSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
             val file = main("import \"http://localhost:$port/mod.pkl\" as m\nx = m.y")
             val error = shouldThrowAny {
-                project.valueOf(file) { it.allowedSchemes.add("http") }.get()
+                project.valueOf(file) { allowedSchemes.add("http") }.get()
             }.invalidUserData().shouldNotBeNull()
             error.message shouldContain "allowedHosts"
         }
@@ -102,8 +102,8 @@ class PklHttpHostsSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
             val file = main("import \"http://localhost:$port/mod.pkl\" as m\nx = m.y")
             project.valueOf(file) {
-                it.allowedSchemes.add("http")
-                it.allowedHosts.add("localhost")
+                allowedSchemes.add("http")
+                allowedHosts.add("localhost")
             }.get() shouldBe "remote"
         }
     }

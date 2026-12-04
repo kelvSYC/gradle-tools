@@ -17,7 +17,7 @@ fun RepositoryHandler.gcpArtifactRegistry(
     region: String,
     project: String,
     repo: String
-) = mavenKt {
+) = maven {
     this.name = name
     url = URI.create("https://$region-maven.pkg.dev/$project/$repo/")
 }
@@ -37,7 +37,7 @@ fun RepositoryHandler.gcpArtifactRegistry(
     project: String,
     repo: String,
     action: MavenArtifactRepository.() -> Unit
-) = mavenKt {
+) = maven {
     this.name = name
     url = URI.create("https://$region-maven.pkg.dev/$project/$repo/")
     action(this)

@@ -4,15 +4,6 @@ import com.kelvsyc.kotlin.moshi.JsonValue
 import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
-import org.gradle.api.provider.ValueSource
-import org.gradle.api.provider.ValueSourceParameters
-import org.gradle.api.provider.ValueSourceSpec
-import kotlin.reflect.KClass
-
-private fun <T : Any, P : ValueSourceParameters> ProviderFactory.ofKt(
-    valueSourceType: KClass<out ValueSource<T, P>>,
-    configuration: ValueSourceSpec<P>.() -> Unit
-) = of(valueSourceType.java) { configuration(it) }
 
 /**
  * Returns a [Provider] providing a [JsonValue] tree parsed from a JSON file.
@@ -20,7 +11,7 @@ private fun <T : Any, P : ValueSourceParameters> ProviderFactory.ofKt(
  * @param file the JSON file to parse
  * @see JsonValueSource
  */
-fun ProviderFactory.jsonFile(file: RegularFile): Provider<JsonValue> = ofKt(JsonValueSource::class) {
+fun ProviderFactory.jsonFile(file: RegularFile): Provider<JsonValue> = of(JsonValueSource::class.java) {
     parameters.inputFile.set(file)
 }
 
@@ -30,7 +21,7 @@ fun ProviderFactory.jsonFile(file: RegularFile): Provider<JsonValue> = ofKt(Json
  * @param file a provider for the JSON file to parse
  * @see JsonValueSource
  */
-fun ProviderFactory.jsonFile(file: Provider<RegularFile>): Provider<JsonValue> = ofKt(JsonValueSource::class) {
+fun ProviderFactory.jsonFile(file: Provider<RegularFile>): Provider<JsonValue> = of(JsonValueSource::class.java) {
     parameters.inputFile.set(file)
 }
 
@@ -43,7 +34,7 @@ fun ProviderFactory.jsonFile(file: Provider<RegularFile>): Provider<JsonValue> =
  * @see JsonPathValueSource
  */
 fun ProviderFactory.jsonPath(file: RegularFile, jsonPath: String): Provider<String> =
-    ofKt(JsonPathValueSource::class) {
+    of(JsonPathValueSource::class.java) {
         parameters.inputFile.set(file)
         parameters.jsonPath.set(jsonPath)
     }
@@ -57,7 +48,7 @@ fun ProviderFactory.jsonPath(file: RegularFile, jsonPath: String): Provider<Stri
  * @see JsonPathValueSource
  */
 fun ProviderFactory.jsonPath(file: Provider<RegularFile>, jsonPath: String): Provider<String> =
-    ofKt(JsonPathValueSource::class) {
+    of(JsonPathValueSource::class.java) {
         parameters.inputFile.set(file)
         parameters.jsonPath.set(jsonPath)
     }
@@ -71,7 +62,7 @@ fun ProviderFactory.jsonPath(file: Provider<RegularFile>, jsonPath: String): Pro
  * @see JsonPathValueSource
  */
 fun ProviderFactory.jsonPath(file: RegularFile, jsonPath: Provider<String>): Provider<String> =
-    ofKt(JsonPathValueSource::class) {
+    of(JsonPathValueSource::class.java) {
         parameters.inputFile.set(file)
         parameters.jsonPath.set(jsonPath)
     }
@@ -85,7 +76,7 @@ fun ProviderFactory.jsonPath(file: RegularFile, jsonPath: Provider<String>): Pro
  * @see JsonPathValueSource
  */
 fun ProviderFactory.jsonPath(file: Provider<RegularFile>, jsonPath: Provider<String>): Provider<String> =
-    ofKt(JsonPathValueSource::class) {
+    of(JsonPathValueSource::class.java) {
         parameters.inputFile.set(file)
         parameters.jsonPath.set(jsonPath)
     }

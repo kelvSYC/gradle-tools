@@ -108,7 +108,7 @@ class HoconGuardrailsSpec : FunSpec() {
                 File(base, "shared.conf").writeText("s = 1")
                 val sub = File(base, "sub").apply { mkdirs() }
                 val main = File(sub, "main.conf").apply { writeText("include \"../shared.conf\"") }
-                val values = project.hoconOf(main) { it.includeRoot.set(base) }.get().values
+                val values = project.hoconOf(main) { includeRoot.set(base) }.get().values
                 values shouldBe mapOf("s" to 1L)
             }
 
@@ -123,7 +123,7 @@ class HoconGuardrailsSpec : FunSpec() {
             test("an allowed variable is substituted") {
                 val project = ProjectBuilder.builder().build()
                 val main = File(tempdir(), "main.conf").apply { writeText("p = \${PATH}") }
-                val values = project.hoconOf(main) { it.allowedEnvironmentVariables.add("PATH") }.get().values
+                val values = project.hoconOf(main) { allowedEnvironmentVariables.add("PATH") }.get().values
                 values["p"] shouldBe System.getenv("PATH")
             }
 
@@ -138,7 +138,7 @@ class HoconGuardrailsSpec : FunSpec() {
             test("an allowed but unset optional variable is dropped") {
                 val project = ProjectBuilder.builder().build()
                 val main = File(tempdir(), "main.conf").apply { writeText("x = \${?$unsetVariable}\na = 1") }
-                val values = project.hoconOf(main) { it.allowedEnvironmentVariables.add(unsetVariable) }.get().values
+                val values = project.hoconOf(main) { allowedEnvironmentVariables.add(unsetVariable) }.get().values
                 values shouldBe mapOf("a" to 1L)
             }
 
