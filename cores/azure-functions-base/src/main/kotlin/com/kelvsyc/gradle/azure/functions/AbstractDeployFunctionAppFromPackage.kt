@@ -51,10 +51,16 @@ abstract class AbstractDeployFunctionAppFromPackage : DefaultTask() {
      */
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(RunFromPackageFunctionAppAction::class.java) {
-            this.appService.set(this@AbstractDeployFunctionAppFromPackage.appService)
-            this.appName.set(this@AbstractDeployFunctionAppFromPackage.appName)
-            configureAction(this)
-        }
+        workerExecutor.noIsolation().submit(RunFromPackageFunctionAppAction::class.java) { configure(this) }
+    }
+
+    /**
+     * Copies this task's [appService] and [appName] to [params], then lets [configureAction] set the package URL.
+     * Internal: exposed for tests.
+     */
+    internal fun configure(params: RunFromPackageFunctionAppAction.Parameters) {
+        params.appService.set(appService)
+        params.appName.set(appName)
+        configureAction(params)
     }
 }
