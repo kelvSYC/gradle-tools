@@ -75,13 +75,16 @@ abstract class ScanBuild @Inject constructor(private val workers: WorkerExecutor
 
     @TaskAction
     fun run() {
-        workers.noIsolation().submit(ScanBuildAction::class.java) {
-            jfCommand.set(this@ScanBuild.jfCommand)
-            serverUrl.set(this@ScanBuild.serverUrl)
-            accessToken.set(this@ScanBuild.accessTokenRef.get().resolve())
-            buildName.set(this@ScanBuild.buildName)
-            buildNumber.set(this@ScanBuild.buildNumber)
-            failBuild.set(this@ScanBuild.failBuild)
-        }
+        workers.noIsolation().submit(ScanBuildAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params], resolving [accessTokenRef]. Internal: exposed for tests. */
+    internal fun configure(params: ScanBuildAction.Parameters) {
+        params.jfCommand.set(jfCommand)
+        params.serverUrl.set(serverUrl)
+        params.accessToken.set(accessTokenRef.get().resolve())
+        params.buildName.set(buildName)
+        params.buildNumber.set(buildNumber)
+        params.failBuild.set(failBuild)
     }
 }
