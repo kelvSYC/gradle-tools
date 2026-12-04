@@ -1,15 +1,41 @@
 package com.kelvsyc.gradle.git
 
+import com.kelvsyc.gradle.git.actions.GitRemoteArchiveAction
 import com.kelvsyc.gradle.plugins.GitCorePlugin
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import org.gradle.kotlin.dsl.apply
+import org.gradle.kotlin.dsl.newInstance
 import org.gradle.kotlin.dsl.register
 import org.gradle.testfixtures.ProjectBuilder
 import java.nio.file.Files
 
 class GitExportSpec : FunSpec() {
     init {
+        context("GitExport - worker parameter wiring") {
+            test("configure passes the task's own values and the given archive to the worker parameters") {
+                val project = ProjectBuilder.builder().build()
+                val task = project.tasks.register<GitExport>("myTask") {
+                    gitCommand.set("/usr/bin/git")
+                    remoteUrl.set("https://example.com/repo.git")
+                    ref.set("main")
+                    paths.addAll(listOf("src/", "README.md"))
+                    verbose.set(true)
+                }.get()
+
+                val archive = project.file("export.zip")
+                val params = project.objects.newInstance<GitRemoteArchiveAction.Parameters>()
+                task.configure(params, archive)
+
+                params.gitCommand.get() shouldBe "/usr/bin/git"
+                params.remoteUrl.get() shouldBe "https://example.com/repo.git"
+                params.ref.get() shouldBe "main"
+                params.paths.get() shouldBe listOf("src/", "README.md")
+                params.outputFile.get().asFile shouldBe archive
+                params.verbose.get() shouldBe true
+            }
+        }
+
         context("GitExport - property configuration") {
             test("remoteUrl can be set and retrieved") {
                 val project = ProjectBuilder.builder().build()
