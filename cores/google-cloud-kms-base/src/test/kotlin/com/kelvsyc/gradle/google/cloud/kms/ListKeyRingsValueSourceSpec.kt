@@ -30,7 +30,7 @@ class ListKeyRingsValueSourceSpec : FunSpec() {
             val slot = slot<ListKeyRingsRequest>()
             every { client.listKeyRings(capture(slot)) } returns paged
 
-            val provider = project.providers.ofKt(ListKeyRingsValueSource::class) {
+            val provider = project.providers.of(ListKeyRingsValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectId.set("my-project")
                 parameters.location.set("global")

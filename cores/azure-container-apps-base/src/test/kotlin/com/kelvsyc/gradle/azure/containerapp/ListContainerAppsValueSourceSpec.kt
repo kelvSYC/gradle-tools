@@ -38,7 +38,7 @@ class ListContainerAppsValueSourceSpec : FunSpec() {
             every { manager.containerApps() } returns containerApps
             every { containerApps.listByResourceGroup("my-rg") } returns pagedIterable
 
-            val provider = project.providers.ofKt(ListContainerAppsValueSource::class) {
+            val provider = project.providers.of(ListContainerAppsValueSource::class.java) {
                 parameters.service.set(service)
             }
             provider.orNull shouldBe listOf("app-one", "app-two")

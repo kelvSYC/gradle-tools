@@ -33,7 +33,7 @@ class AbstractInstanceIdentityValueSourceSpec : FunSpec() {
             val pathSlot = slot<String>()
             every { client.get(capture(pathSlot)) } returns Ec2MetadataResponse.create("\"hello\"")
 
-            val provider = project.providers.ofKt(StringInstanceIdentityValueSource::class) {
+            val provider = project.providers.of(StringInstanceIdentityValueSource::class.java) {
                 parameters.service.set(service)
             }
 
@@ -49,7 +49,7 @@ class AbstractInstanceIdentityValueSourceSpec : FunSpec() {
 
             every { client.get(any()) } returns Ec2MetadataResponse.create("\"hello\"")
 
-            val provider = project.providers.ofKt(NullReturningInstanceIdentityValueSource::class) {
+            val provider = project.providers.of(NullReturningInstanceIdentityValueSource::class.java) {
                 parameters.service.set(service)
             }
 

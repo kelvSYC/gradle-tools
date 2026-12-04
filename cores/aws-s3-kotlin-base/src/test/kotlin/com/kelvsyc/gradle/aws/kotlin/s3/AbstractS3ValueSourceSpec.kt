@@ -29,7 +29,7 @@ class AbstractS3ValueSourceSpec : FunSpec() {
                 block(mockk())
             }
 
-            val provider = project.providers.ofKt(MyS3ValueSource::class) {
+            val provider = project.providers.of(MyS3ValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.bucket.set("bucket")
                 parameters.key.set("key")

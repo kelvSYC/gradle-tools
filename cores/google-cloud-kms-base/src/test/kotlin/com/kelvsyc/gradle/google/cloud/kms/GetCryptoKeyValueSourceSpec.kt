@@ -24,7 +24,7 @@ class GetCryptoKeyValueSourceSpec : FunSpec() {
             every { client.getCryptoKey(keyName) } returns
                 CryptoKey.newBuilder().setName(keyName).build()
 
-            val provider = project.providers.ofKt(GetCryptoKeyValueSource::class) {
+            val provider = project.providers.of(GetCryptoKeyValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.cryptoKeyName.set(keyName)
             }
@@ -41,7 +41,7 @@ class GetCryptoKeyValueSourceSpec : FunSpec() {
 
             every { client.getCryptoKey(any<String>()) } throws mockk<ApiException>(relaxed = true)
 
-            val provider = project.providers.ofKt(GetCryptoKeyValueSource::class) {
+            val provider = project.providers.of(GetCryptoKeyValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.cryptoKeyName.set("projects/my-project/locations/global/keyRings/r/cryptoKeys/missing")
             }

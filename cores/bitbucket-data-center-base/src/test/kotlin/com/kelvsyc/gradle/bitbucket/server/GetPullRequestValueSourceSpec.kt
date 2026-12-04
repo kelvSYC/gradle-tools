@@ -36,7 +36,7 @@ class GetPullRequestValueSourceSpec : FunSpec() {
             every { call.execute() } returns Response.success(pr)
             every { client.getPullRequest("PROJ", "my-repo", 7) } returns call
 
-            val provider = project.providers.ofKt(GetPullRequestValueSource::class) {
+            val provider = project.providers.of(GetPullRequestValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectKey.set("PROJ")
                 parameters.repoSlug.set("my-repo")

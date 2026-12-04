@@ -28,7 +28,7 @@ class GetParameterValueSourceSpec : FunSpec() {
             every { response.parameter() } returns parameter
             every { client.getParameter(capture(slot)) } returns response
 
-            val provider = project.providers.ofKt(GetParameterValueSource::class) {
+            val provider = project.providers.of(GetParameterValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.parameterName.set("/my/parameter")
                 parameters.withDecryption.set(true)
@@ -49,7 +49,7 @@ class GetParameterValueSourceSpec : FunSpec() {
                 client.getParameter(any<GetParameterRequest>())
             } throws SsmException.builder().message("not found").build()
 
-            val provider = project.providers.ofKt(GetParameterValueSource::class) {
+            val provider = project.providers.of(GetParameterValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.parameterName.set("/missing/parameter")
             }

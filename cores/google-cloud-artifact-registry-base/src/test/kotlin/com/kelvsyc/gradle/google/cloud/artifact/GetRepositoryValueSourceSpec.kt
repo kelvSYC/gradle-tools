@@ -25,7 +25,7 @@ class GetRepositoryValueSourceSpec : FunSpec() {
             val slot = slot<GetRepositoryRequest>()
             every { client.getRepository(capture(slot)) } returns expected
 
-            val provider = project.providers.ofKt(GetRepositoryValueSource::class) {
+            val provider = project.providers.of(GetRepositoryValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectName.set("my-project")
                 parameters.location.set("us-east1")

@@ -38,7 +38,7 @@ class ListFunctionsValueSourceSpec : FunSpec() {
 
             every { client.listFunctionsPaginator(any<ListFunctionsRequest>()) } returns paginator
 
-            val provider = project.providers.ofKt(ListFunctionsValueSource::class) {
+            val provider = project.providers.of(ListFunctionsValueSource::class.java) {
                 parameters.service.set(service)
             }
             val result = provider.get()

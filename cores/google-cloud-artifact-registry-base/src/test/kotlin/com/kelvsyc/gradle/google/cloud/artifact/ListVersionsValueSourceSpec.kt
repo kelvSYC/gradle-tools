@@ -29,7 +29,7 @@ class ListVersionsValueSourceSpec : FunSpec() {
             val slot = slot<ListVersionsRequest>()
             every { client.listVersions(capture(slot)) } returns paged
 
-            val provider = project.providers.ofKt(ListVersionsValueSource::class) {
+            val provider = project.providers.of(ListVersionsValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectName.set("p")
                 parameters.location.set("us-east1")

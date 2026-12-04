@@ -32,7 +32,7 @@ class AbstractBlobStorageValueSourceSpec : FunSpec() {
             every { mockContainerClient.getBlobClient("my-blob") } returns mockBlobClient
             every { mockBlobClient.downloadContent() } returns BinaryData.fromString("hello world")
 
-            val provider = project.providers.ofKt(StringValueSource::class) {
+            val provider = project.providers.of(StringValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.containerName.set("my-container")
                 parameters.blobName.set("my-blob")

@@ -25,7 +25,7 @@ class GetFeatureFlagValueSourceSpec : FunSpec() {
             val flag = FeatureFlagConfigurationSetting("new-ui", true)
             every { client.getConfigurationSetting(any(), null) } returns flag
 
-            val provider = project.providers.ofKt(GetFeatureFlagValueSource::class) {
+            val provider = project.providers.of(GetFeatureFlagValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.featureName.set("new-ui")
             }
@@ -44,7 +44,7 @@ class GetFeatureFlagValueSourceSpec : FunSpec() {
             val flag = FeatureFlagConfigurationSetting("old-ui", false)
             every { client.getConfigurationSetting(any(), null) } returns flag
 
-            val provider = project.providers.ofKt(GetFeatureFlagValueSource::class) {
+            val provider = project.providers.of(GetFeatureFlagValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.featureName.set("old-ui")
             }
@@ -63,7 +63,7 @@ class GetFeatureFlagValueSourceSpec : FunSpec() {
             every { client.getConfigurationSetting(any(), null) } throws
                 ResourceNotFoundException("not found", null)
 
-            val provider = project.providers.ofKt(GetFeatureFlagValueSource::class) {
+            val provider = project.providers.of(GetFeatureFlagValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.featureName.set("missing-flag")
             }
@@ -83,7 +83,7 @@ class GetFeatureFlagValueSourceSpec : FunSpec() {
             val flag = FeatureFlagConfigurationSetting("my-feature", true)
             every { client.getConfigurationSetting(capture(keySlot), null) } returns flag
 
-            val provider = project.providers.ofKt(GetFeatureFlagValueSource::class) {
+            val provider = project.providers.of(GetFeatureFlagValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.featureName.set("my-feature")
             }
@@ -104,7 +104,7 @@ class GetFeatureFlagValueSourceSpec : FunSpec() {
             val flag = FeatureFlagConfigurationSetting("my-feature", true)
             every { client.getConfigurationSetting(any(), capture(labelSlot)) } returns flag
 
-            val provider = project.providers.ofKt(GetFeatureFlagValueSource::class) {
+            val provider = project.providers.of(GetFeatureFlagValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.featureName.set("my-feature")
                 parameters.label.set("prod")

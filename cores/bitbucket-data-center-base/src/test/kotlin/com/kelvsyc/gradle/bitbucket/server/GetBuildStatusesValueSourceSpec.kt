@@ -37,7 +37,7 @@ class GetBuildStatusesValueSourceSpec : FunSpec() {
             every { call2.execute() } returns Response.success(page2)
             every { client.getBuildStatuses("abc123", start = 1, limit = null) } returns call2
 
-            val provider = project.providers.ofKt(GetBuildStatusesValueSource::class) {
+            val provider = project.providers.of(GetBuildStatusesValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.commitId.set("abc123")
             }

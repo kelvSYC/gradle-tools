@@ -29,7 +29,7 @@ class DescribeKeyValueSourceSpec : FunSpec() {
                 }
             }
 
-            val provider = project.providers.ofKt(DescribeKeyValueSource::class) {
+            val provider = project.providers.of(DescribeKeyValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.keyId.set("alias/my-key")
             }
@@ -46,7 +46,7 @@ class DescribeKeyValueSourceSpec : FunSpec() {
             val service = project.gradle.sharedServices.registerIfAbsent("kms", MockKmsClientBuildService::class)
             coEvery { client.describeKey(any<DescribeKeyRequest>()) } throws KmsException("not found")
 
-            val provider = project.providers.ofKt(DescribeKeyValueSource::class) {
+            val provider = project.providers.of(DescribeKeyValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.keyId.set("alias/missing")
             }

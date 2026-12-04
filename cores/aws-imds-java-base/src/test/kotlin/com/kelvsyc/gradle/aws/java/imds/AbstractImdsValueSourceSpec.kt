@@ -25,7 +25,7 @@ class AbstractImdsValueSourceSpec : FunSpec() {
             val pathSlot = slot<String>()
             every { client.get(capture(pathSlot)) } returns Ec2MetadataResponse.create("sg-1\nsg-2\nsg-3")
 
-            val provider = project.providers.ofKt(ListImdsValueSource::class) {
+            val provider = project.providers.of(ListImdsValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.path.set("/latest/meta-data/security-groups")
             }

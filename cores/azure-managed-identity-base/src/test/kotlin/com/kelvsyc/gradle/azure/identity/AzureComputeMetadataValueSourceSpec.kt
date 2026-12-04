@@ -33,7 +33,7 @@ class AzureComputeMetadataValueSourceSpec : FunSpec() {
             every { call.execute() } returns Response.success(metadata)
             every { imdsService.getComputeMetadata(any()) } returns call
 
-            val provider = project.providers.ofKt(AzureComputeMetadataValueSource::class) {
+            val provider = project.providers.of(AzureComputeMetadataValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.apiVersion.set("2021-02-01")
             }
@@ -63,7 +63,7 @@ class AzureComputeMetadataValueSourceSpec : FunSpec() {
             every { call.execute() } returns Response.success(metadata)
             every { imdsService.getComputeMetadata(any()) } returns call
 
-            val provider = project.providers.ofKt(AzureComputeMetadataValueSource::class) {
+            val provider = project.providers.of(AzureComputeMetadataValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.apiVersion.set("2021-02-01")
             }

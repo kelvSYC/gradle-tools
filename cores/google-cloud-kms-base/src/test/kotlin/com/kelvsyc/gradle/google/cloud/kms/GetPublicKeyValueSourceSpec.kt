@@ -26,7 +26,7 @@ class GetPublicKeyValueSourceSpec : FunSpec() {
             every { client.getPublicKey(versionName) } returns
                 PublicKey.newBuilder().setPem(pem).build()
 
-            val provider = project.providers.ofKt(GetPublicKeyValueSource::class) {
+            val provider = project.providers.of(GetPublicKeyValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.cryptoKeyVersionName.set(versionName)
             }
@@ -43,7 +43,7 @@ class GetPublicKeyValueSourceSpec : FunSpec() {
 
             every { client.getPublicKey(any<String>()) } throws mockk<ApiException>(relaxed = true)
 
-            val provider = project.providers.ofKt(GetPublicKeyValueSource::class) {
+            val provider = project.providers.of(GetPublicKeyValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.cryptoKeyVersionName.set(
                     "projects/my-project/locations/global/keyRings/r/cryptoKeys/k/cryptoKeyVersions/1"

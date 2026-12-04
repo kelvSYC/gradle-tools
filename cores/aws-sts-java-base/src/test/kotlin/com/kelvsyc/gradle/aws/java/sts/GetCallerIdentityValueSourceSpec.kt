@@ -24,7 +24,7 @@ class GetCallerIdentityValueSourceSpec : FunSpec() {
             every { response.userId() } returns "AIDA1234EXAMPLE"
             every { client.getCallerIdentity(any<GetCallerIdentityRequest>()) } returns response
 
-            val provider = project.providers.ofKt(GetCallerIdentityValueSource::class) {
+            val provider = project.providers.of(GetCallerIdentityValueSource::class.java) {
                 parameters.service.set(service)
             }
             val result = provider.get()

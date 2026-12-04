@@ -28,7 +28,7 @@ class ListFilesValueSourceSpec : FunSpec() {
             val slot = slot<ListFilesRequest>()
             every { client.listFiles(capture(slot)) } returns paged
 
-            val provider = project.providers.ofKt(ListFilesValueSource::class) {
+            val provider = project.providers.of(ListFilesValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectName.set("p")
                 parameters.location.set("us-east1")

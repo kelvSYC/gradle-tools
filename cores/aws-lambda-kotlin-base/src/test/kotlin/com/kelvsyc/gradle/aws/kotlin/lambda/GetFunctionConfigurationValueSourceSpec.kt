@@ -26,7 +26,7 @@ class GetFunctionConfigurationValueSourceSpec : FunSpec() {
                 functionArn = "arn:aws:lambda:us-east-1:123456789012:function:my-fn:42"
             }
 
-            val provider = project.providers.ofKt(GetFunctionConfigurationValueSource::class) {
+            val provider = project.providers.of(GetFunctionConfigurationValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.functionName.set("my-fn")
                 parameters.qualifier.set("42")
@@ -48,7 +48,7 @@ class GetFunctionConfigurationValueSourceSpec : FunSpec() {
                 client.getFunctionConfiguration(any<GetFunctionConfigurationRequest>())
             } throws LambdaException("not found")
 
-            val provider = project.providers.ofKt(GetFunctionConfigurationValueSource::class) {
+            val provider = project.providers.of(GetFunctionConfigurationValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.functionName.set("missing")
             }

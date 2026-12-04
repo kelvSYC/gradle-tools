@@ -27,7 +27,7 @@ class GetManagedIdentityInfoValueSourceSpec : FunSpec() {
             every { call.execute() } returns Response.success(info)
             every { imdsService.getManagedIdentityInfo(any()) } returns call
 
-            val provider = project.providers.ofKt(GetManagedIdentityInfoValueSource::class) {
+            val provider = project.providers.of(GetManagedIdentityInfoValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.apiVersion.set("2018-02-01")
             }

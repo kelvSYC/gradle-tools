@@ -27,7 +27,7 @@ class GetRepositoryEndpointValueSourceSpec : FunSpec() {
             every { response.repositoryEndpoint() } returns "https://example.codeartifact.amazonaws.com/"
             every { client.getRepositoryEndpoint(capture(slot)) } returns response
 
-            val provider = project.providers.ofKt(GetRepositoryEndpointValueSource::class) {
+            val provider = project.providers.of(GetRepositoryEndpointValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")
@@ -52,7 +52,7 @@ class GetRepositoryEndpointValueSourceSpec : FunSpec() {
             every { response.repositoryEndpoint() } returns "https://example.codeartifact.amazonaws.com/"
             every { client.getRepositoryEndpoint(capture(slot)) } returns response
 
-            val provider = project.providers.ofKt(GetRepositoryEndpointValueSource::class) {
+            val provider = project.providers.of(GetRepositoryEndpointValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")
@@ -74,7 +74,7 @@ class GetRepositoryEndpointValueSourceSpec : FunSpec() {
             every { client.getRepositoryEndpoint(any<GetRepositoryEndpointRequest>()) } throws
                 CodeartifactException.builder().message("Not found").build()
 
-            val provider = project.providers.ofKt(GetRepositoryEndpointValueSource::class) {
+            val provider = project.providers.of(GetRepositoryEndpointValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")

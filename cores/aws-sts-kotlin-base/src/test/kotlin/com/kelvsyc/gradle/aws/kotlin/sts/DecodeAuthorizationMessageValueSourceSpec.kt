@@ -25,7 +25,7 @@ class DecodeAuthorizationMessageValueSourceSpec : FunSpec() {
                 decodedMessage = "{\"allowed\":false}"
             }
 
-            val provider = project.providers.ofKt(DecodeAuthorizationMessageValueSource::class) {
+            val provider = project.providers.of(DecodeAuthorizationMessageValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.encodedMessage.set("encoded-blob")
             }
@@ -44,7 +44,7 @@ class DecodeAuthorizationMessageValueSourceSpec : FunSpec() {
                 client.decodeAuthorizationMessage(any<DecodeAuthorizationMessageRequest>())
             } throws StsException("expired")
 
-            val provider = project.providers.ofKt(DecodeAuthorizationMessageValueSource::class) {
+            val provider = project.providers.of(DecodeAuthorizationMessageValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.encodedMessage.set("encoded-blob")
             }

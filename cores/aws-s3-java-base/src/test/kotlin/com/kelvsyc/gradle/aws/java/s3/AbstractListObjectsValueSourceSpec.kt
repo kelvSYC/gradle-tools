@@ -38,7 +38,7 @@ class AbstractListObjectsValueSourceSpec : FunSpec() {
             every { iterable.iterator() } answers { mutableListOf(page1, page2).iterator() }
             every { client.listObjectsV2Paginator(capture(requestSlot)) } returns iterable
 
-            val provider = project.providers.ofKt(KeysValueSource::class) {
+            val provider = project.providers.of(KeysValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.bucket.set("my-bucket")
                 parameters.prefix.set("artifacts/")
@@ -63,7 +63,7 @@ class AbstractListObjectsValueSourceSpec : FunSpec() {
             }
             every { client.listObjectsV2Paginator(capture(requestSlot)) } returns iterable
 
-            val provider = project.providers.ofKt(KeysValueSource::class) {
+            val provider = project.providers.of(KeysValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.bucket.set("my-bucket")
             }

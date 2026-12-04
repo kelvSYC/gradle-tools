@@ -32,7 +32,7 @@ class GetServiceValueSourceSpec : FunSpec() {
             val nameSlot = slot<String>()
             every { client.getService(capture(nameSlot)) } returns serviceProto
 
-            val provider = project.providers.ofKt(GetServiceValueSource::class) {
+            val provider = project.providers.of(GetServiceValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.serviceName.set("projects/my-project/locations/us-central1/services/my-service")
             }
@@ -58,7 +58,7 @@ class GetServiceValueSourceSpec : FunSpec() {
 
             every { client.getService(any<String>()) } returns serviceProto
 
-            val provider = project.providers.ofKt(GetServiceValueSource::class) {
+            val provider = project.providers.of(GetServiceValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.serviceName.set("projects/my-project/locations/us-central1/services/my-service")
             }
@@ -82,7 +82,7 @@ class GetServiceValueSourceSpec : FunSpec() {
                 false
             )
 
-            val provider = project.providers.ofKt(GetServiceValueSource::class) {
+            val provider = project.providers.of(GetServiceValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.serviceName.set("projects/my-project/locations/us-central1/services/nonexistent")
             }

@@ -15,7 +15,7 @@ class GetConfigurationValueSourceSpec : FunSpec({
         val service = project.gradle.sharedServices
             .registerIfAbsent("appconfig-data", MockAppConfigDataClientBuildService::class)
 
-        val provider = project.providers.ofKt(GetConfigurationValueSource::class) {
+        val provider = project.providers.of(GetConfigurationValueSource::class.java) {
             parameters.service.set(service)
             parameters.applicationIdentifier.set("my-app")
             parameters.environmentIdentifier.set("production")
@@ -32,7 +32,7 @@ class GetConfigurationValueSourceSpec : FunSpec({
         val service = project.gradle.sharedServices
             .registerIfAbsent("appconfig-data", MockAppConfigDataClientBuildService::class)
 
-        val provider = project.providers.ofKt(GetConfigurationValueSource::class) {
+        val provider = project.providers.of(GetConfigurationValueSource::class.java) {
             parameters.service.set(service)
             parameters.applicationIdentifier.set("missing-app")
             parameters.environmentIdentifier.set("production")
@@ -49,7 +49,7 @@ class GetConfigurationValueSourceSpec : FunSpec({
         val service = project.gradle.sharedServices
             .registerIfAbsent("appconfig-data", MockAppConfigDataClientBuildService::class)
 
-        val provider = project.providers.ofKt(GetConfigurationValueSource::class) {
+        val provider = project.providers.of(GetConfigurationValueSource::class.java) {
             parameters.service.set(service)
             parameters.applicationIdentifier.set("my-app")
             parameters.environmentIdentifier.set("production")

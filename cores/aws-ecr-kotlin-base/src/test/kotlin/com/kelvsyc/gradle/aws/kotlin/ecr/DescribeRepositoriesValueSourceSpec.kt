@@ -39,7 +39,7 @@ class DescribeRepositoriesValueSourceSpec : FunSpec() {
                 }
             )
 
-            val provider = project.providers.ofKt(DescribeRepositoriesValueSource::class) {
+            val provider = project.providers.of(DescribeRepositoriesValueSource::class.java) {
                 parameters.service.set(service)
             }
             val result = provider.get()

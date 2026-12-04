@@ -39,7 +39,7 @@ class AbstractListObjectsValueSourceSpec : FunSpec() {
             }
             coEvery { client.listObjectsV2(capture(requestSlot)) } returnsMany listOf(page1, page2)
 
-            val provider = project.providers.ofKt(KeysValueSource::class) {
+            val provider = project.providers.of(KeysValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.bucket.set("my-bucket")
                 parameters.prefix.set("artifacts/")
@@ -63,7 +63,7 @@ class AbstractListObjectsValueSourceSpec : FunSpec() {
                 isTruncated = false
             }
 
-            val provider = project.providers.ofKt(KeysValueSource::class) {
+            val provider = project.providers.of(KeysValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.bucket.set("my-bucket")
             }

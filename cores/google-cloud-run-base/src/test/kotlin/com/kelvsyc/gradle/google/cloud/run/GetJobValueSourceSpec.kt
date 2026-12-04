@@ -37,7 +37,7 @@ class GetJobValueSourceSpec : FunSpec() {
             val nameSlot = slot<String>()
             every { client.getJob(capture(nameSlot)) } returns jobProto
 
-            val provider = project.providers.ofKt(GetJobValueSource::class) {
+            val provider = project.providers.of(GetJobValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.jobName.set("projects/my-project/locations/us-central1/jobs/my-job")
             }
@@ -66,7 +66,7 @@ class GetJobValueSourceSpec : FunSpec() {
 
             every { client.getJob(any<String>()) } returns jobProto
 
-            val provider = project.providers.ofKt(GetJobValueSource::class) {
+            val provider = project.providers.of(GetJobValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.jobName.set("projects/my-project/locations/us-central1/jobs/my-job")
             }
@@ -90,7 +90,7 @@ class GetJobValueSourceSpec : FunSpec() {
                 false
             )
 
-            val provider = project.providers.ofKt(GetJobValueSource::class) {
+            val provider = project.providers.of(GetJobValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.jobName.set("projects/my-project/locations/us-central1/jobs/nonexistent")
             }

@@ -41,7 +41,7 @@ class GetParametersByPathValueSourceSpec : FunSpec() {
 
             every { client.getParametersByPathPaginator(capture(requestSlot)) } returns paginator
 
-            val provider = project.providers.ofKt(GetParametersByPathValueSource::class) {
+            val provider = project.providers.of(GetParametersByPathValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.path.set("/app/")
                 parameters.recursive.set(true)

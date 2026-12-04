@@ -50,7 +50,7 @@ class GetJobExecutionValueSourceSpec : FunSpec() {
             every { jobsExecutions.list("my-rg", "my-job") } returns paged
             every { execution.status().toString() } returns "Succeeded"
 
-            val provider = project.providers.ofKt(GetJobExecutionValueSource::class) {
+            val provider = project.providers.of(GetJobExecutionValueSource::class.java) {
                 parameters.service.set(jobService)
                 parameters.executionName.set("my-job--exec-abc123")
             }

@@ -26,7 +26,7 @@ class GetAuthorizationTokenValueSourceSpec : FunSpec() {
             every { client.getAuthorizationToken(capture(slot)) } returns response
 
             @Suppress("DEPRECATION")
-            val provider = project.providers.ofKt(GetAuthorizationTokenValueSource::class) {
+            val provider = project.providers.of(GetAuthorizationTokenValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")
@@ -48,7 +48,7 @@ class GetAuthorizationTokenValueSourceSpec : FunSpec() {
                 CodeartifactException.builder().message("Unauthorized").build()
 
             @Suppress("DEPRECATION")
-            val provider = project.providers.ofKt(GetAuthorizationTokenValueSource::class) {
+            val provider = project.providers.of(GetAuthorizationTokenValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")

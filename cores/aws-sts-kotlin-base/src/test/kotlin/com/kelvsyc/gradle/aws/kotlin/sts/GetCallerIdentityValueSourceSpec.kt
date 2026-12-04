@@ -24,7 +24,7 @@ class GetCallerIdentityValueSourceSpec : FunSpec() {
                 userId = "AIDA1234EXAMPLE"
             }
 
-            val provider = project.providers.ofKt(GetCallerIdentityValueSource::class) {
+            val provider = project.providers.of(GetCallerIdentityValueSource::class.java) {
                 parameters.service.set(service)
             }
             val result = provider.get()

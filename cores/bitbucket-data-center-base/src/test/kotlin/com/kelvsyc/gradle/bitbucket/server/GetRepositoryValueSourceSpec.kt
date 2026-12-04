@@ -30,7 +30,7 @@ class GetRepositoryValueSourceSpec : FunSpec() {
             every { call.execute() } returns Response.success(repo)
             every { client.getRepository("PROJ", "my-repo") } returns call
 
-            val provider = project.providers.ofKt(GetRepositoryValueSource::class) {
+            val provider = project.providers.of(GetRepositoryValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectKey.set("PROJ")
                 parameters.repoSlug.set("my-repo")

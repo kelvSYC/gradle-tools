@@ -29,7 +29,7 @@ class GetParameterValueSourceSpec : FunSpec() {
                 }
             }
 
-            val provider = project.providers.ofKt(GetParameterValueSource::class) {
+            val provider = project.providers.of(GetParameterValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.parameterName.set("/my/parameter")
                 parameters.withDecryption.set(true)
@@ -48,7 +48,7 @@ class GetParameterValueSourceSpec : FunSpec() {
             val service = project.gradle.sharedServices.registerIfAbsent("ssm", MockSsmClientBuildService::class)
             coEvery { client.getParameter(any<GetParameterRequest>()) } throws SsmException("not found")
 
-            val provider = project.providers.ofKt(GetParameterValueSource::class) {
+            val provider = project.providers.of(GetParameterValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.parameterName.set("/missing/parameter")
             }

@@ -38,7 +38,7 @@ class ListConfigurationStoresValueSourceSpec : FunSpec() {
                 this.parameters.resourceGroup.set("rg")
             }
 
-            val provider = project.providers.ofKt(ListConfigurationStoresValueSource::class) {
+            val provider = project.providers.of(ListConfigurationStoresValueSource::class.java) {
                 parameters.service.set(service)
             }
 
@@ -65,7 +65,7 @@ class ListConfigurationStoresValueSourceSpec : FunSpec() {
                 this.parameters.resourceGroup.set("rg")
             }
 
-            val provider = project.providers.ofKt(ListConfigurationStoresValueSource::class) {
+            val provider = project.providers.of(ListConfigurationStoresValueSource::class.java) {
                 parameters.service.set(service)
             }
 
@@ -97,7 +97,7 @@ class ListConfigurationStoresValueSourceSpec : FunSpec() {
                 this.parameters.resourceGroup.set("rg")
             }
 
-            val provider = project.providers.ofKt(ListConfigurationStoresValueSource::class) {
+            val provider = project.providers.of(ListConfigurationStoresValueSource::class.java) {
                 parameters.service.set(service)
             }
 

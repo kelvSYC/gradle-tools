@@ -32,7 +32,7 @@ class SecretManagerValueSourceSpec : FunSpec() {
             every { client.accessSecretVersion(capture(slot)) } returns response
 
             @Suppress("DEPRECATION")
-            val provider = project.providers.ofKt(SecretManagerValueSource::class) {
+            val provider = project.providers.of(SecretManagerValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectId.set("my-project")
                 parameters.secretId.set("my-secret")
@@ -58,7 +58,7 @@ class SecretManagerValueSourceSpec : FunSpec() {
             every { client.accessSecretVersion(capture(slot)) } returns response
 
             @Suppress("DEPRECATION")
-            val provider = project.providers.ofKt(SecretManagerValueSource::class) {
+            val provider = project.providers.of(SecretManagerValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectId.set("my-project")
                 parameters.secretId.set("my-secret")
@@ -77,7 +77,7 @@ class SecretManagerValueSourceSpec : FunSpec() {
             every { client.accessSecretVersion(any<AccessSecretVersionRequest>()) } throws mockk<ApiException>(relaxed = true)
 
             @Suppress("DEPRECATION")
-            val provider = project.providers.ofKt(SecretManagerValueSource::class) {
+            val provider = project.providers.of(SecretManagerValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectId.set("my-project")
                 parameters.secretId.set("missing-secret")

@@ -29,7 +29,7 @@ class ListPackagesValueSourceSpec : FunSpec() {
             val slot = slot<ListPackagesRequest>()
             every { client.listPackages(capture(slot)) } returns paged
 
-            val provider = project.providers.ofKt(ListPackagesValueSource::class) {
+            val provider = project.providers.of(ListPackagesValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectName.set("p")
                 parameters.location.set("us-east1")

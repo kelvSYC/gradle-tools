@@ -26,7 +26,7 @@ class GetAuthorizationTokenValueSourceSpec : FunSpec() {
             coEvery { response.authorizationToken } returns "token-value"
             coEvery { client.getAuthorizationToken(capture(slot)) } returns response
 
-            val provider = project.providers.ofKt(GetAuthorizationTokenValueSource::class) {
+            val provider = project.providers.of(GetAuthorizationTokenValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")
@@ -49,7 +49,7 @@ class GetAuthorizationTokenValueSourceSpec : FunSpec() {
             coEvery { response.authorizationToken } returns null
             coEvery { client.getAuthorizationToken(any()) } returns response
 
-            val provider = project.providers.ofKt(GetAuthorizationTokenValueSource::class) {
+            val provider = project.providers.of(GetAuthorizationTokenValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")

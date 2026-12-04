@@ -24,7 +24,7 @@ class AzureAttestedDataValueSourceSpec : FunSpec() {
             every { call.execute() } returns Response.success(data)
             every { imdsService.getAttestedData(any(), any()) } returns call
 
-            val provider = project.providers.ofKt(AzureAttestedDataValueSource::class) {
+            val provider = project.providers.of(AzureAttestedDataValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.apiVersion.set("2021-02-01")
             }
@@ -45,7 +45,7 @@ class AzureAttestedDataValueSourceSpec : FunSpec() {
             every { call.execute() } returns Response.success(data)
             every { imdsService.getAttestedData("2021-02-01", "abc123") } returns call
 
-            val provider = project.providers.ofKt(AzureAttestedDataValueSource::class) {
+            val provider = project.providers.of(AzureAttestedDataValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.apiVersion.set("2021-02-01")
                 parameters.nonce.set("abc123")

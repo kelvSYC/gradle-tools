@@ -51,7 +51,7 @@ class ListRevisionsValueSourceSpec : FunSpec() {
             every { manager.containerAppsRevisions() } returns revisions
             every { revisions.listRevisions("my-rg", "my-app") } returns paged
 
-            val provider = project.providers.ofKt(ListRevisionsValueSource::class) {
+            val provider = project.providers.of(ListRevisionsValueSource::class.java) {
                 parameters.service.set(appService)
             }
             provider.orNull shouldBe listOf("my-app--aaa111", "my-app--bbb222")

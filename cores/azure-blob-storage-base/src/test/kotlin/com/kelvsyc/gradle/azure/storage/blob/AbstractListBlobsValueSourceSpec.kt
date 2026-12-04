@@ -42,7 +42,7 @@ class AbstractListBlobsValueSourceSpec : FunSpec() {
             every { mockIterable.iterator() } returns mutableListOf(item1, item2).iterator()
             every { mockContainerClient.listBlobs(capture(optionsSlot), any()) } returns mockIterable
 
-            val provider = project.providers.ofKt(BlobNamesValueSource::class) {
+            val provider = project.providers.of(BlobNamesValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.containerName.set("my-container")
                 parameters.prefix.set("artifacts/")
@@ -69,7 +69,7 @@ class AbstractListBlobsValueSourceSpec : FunSpec() {
             every { mockIterable.iterator() } returns mutableListOf<BlobItem>().iterator()
             every { mockContainerClient.listBlobs(capture(optionsSlot), any()) } returns mockIterable
 
-            val provider = project.providers.ofKt(BlobNamesValueSource::class) {
+            val provider = project.providers.of(BlobNamesValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.containerName.set("my-container")
             }

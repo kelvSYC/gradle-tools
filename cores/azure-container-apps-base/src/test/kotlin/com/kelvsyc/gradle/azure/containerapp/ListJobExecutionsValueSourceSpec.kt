@@ -51,7 +51,7 @@ class ListJobExecutionsValueSourceSpec : FunSpec() {
             every { manager.jobsExecutions() } returns jobsExecutions
             every { jobsExecutions.list("my-rg", "my-job") } returns paged
 
-            val provider = project.providers.ofKt(ListJobExecutionsValueSource::class) {
+            val provider = project.providers.of(ListJobExecutionsValueSource::class.java) {
                 parameters.service.set(jobService)
             }
             provider.orNull shouldBe listOf("my-job--exec-aaa", "my-job--exec-bbb")

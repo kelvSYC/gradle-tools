@@ -36,7 +36,7 @@ class AbstractGetGenericAssetValueSourceSpec : FunSpec() {
                 )
             } returns "asset-content"
 
-            val provider = project.providers.ofKt(StringAssetValueSource::class) {
+            val provider = project.providers.of(StringAssetValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")
