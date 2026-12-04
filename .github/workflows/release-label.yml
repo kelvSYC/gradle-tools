@@ -1,11 +1,12 @@
 name: Release label
 
-# Fails a pull request whose release:* labels are below what its own public-API change requires (the shared
-# release-label action of gradle-build-conventions; see AGENTS.md, Releasing).
+# Fails a pull request whose release:* labels are below what its own public-API change requires, and one whose
+# description lacks the release notes the release assembles (the shared release-label and release-notes-check actions of
+# gradle-build-conventions; see AGENTS.md, Releasing).
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -20,8 +21,23 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check release label
-        uses: kelvSYC/gradle-build-conventions/.github/actions/release-label@9bebdc53788d8aa851588dee07b0ef254d49b6c3 # v0.12.1
+        uses: kelvSYC/gradle-build-conventions/.github/actions/release-label@220e8fb1ee69000059b2bd5e6e0c9b687232b8c3 # v0.12.2
         with:
           base-sha: ${{ github.event.pull_request.base.sha }}
           head-sha: ${{ github.event.pull_request.head.sha }}
           labels: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+
+  release-notes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check release notes
+        uses: kelvSYC/gradle-build-conventions/.github/actions/release-notes-check@220e8fb1ee69000059b2bd5e6e0c9b687232b8c3 # v0.12.2
+        with:
+          base-sha: ${{ github.event.pull_request.base.sha }}
+          head-sha: ${{ github.event.pull_request.head.sha }}
+          pr-number: ${{ github.event.pull_request.number }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
