@@ -160,4 +160,30 @@ class AntOperationsSpec : FunSpec({
         resultFile shouldNotBe null
         resultFile?.exists() shouldBe false
     }
+
+    test("configure - copies the nodes, classpath, project directory and results to the parameters") {
+        val project = ProjectBuilder.builder().build()
+        val operations = object : AntOperations(mockk<WorkerExecutor>(), project.layout) {}
+        val node = AntNode("echo", null, mapOf("message" to "hi"), null, emptyList())
+        val resultFile = project.file("results.properties")
+        val params = project.objects.newInstance(AntWorkAction.Parameters::class.java)
+
+        operations.configure(params, listOf(node), project.files("ant.jar"), setOf("rev"), resultFile)
+
+        params.nodes.get() shouldBe listOf(node)
+        params.antClasspath.files shouldBe setOf(project.file("ant.jar"))
+        params.baseDirectory.get().asFile shouldBe project.projectDir
+        params.resultProperties.get() shouldBe setOf("rev")
+        params.resultFile.get().asFile shouldBe resultFile
+    }
+
+    test("configure - leaves the result file absent when none is given") {
+        val project = ProjectBuilder.builder().build()
+        val operations = object : AntOperations(mockk<WorkerExecutor>(), project.layout) {}
+        val params = project.objects.newInstance(AntWorkAction.Parameters::class.java)
+
+        operations.configure(params, emptyList(), project.files(), emptySet(), null)
+
+        params.resultFile.isPresent shouldBe false
+    }
 })
