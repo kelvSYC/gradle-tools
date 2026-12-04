@@ -3,6 +3,7 @@ package com.kelvsyc.gradle.jdbc
 import com.kelvsyc.gradle.jdbc.actions.RunSqlScriptsAction
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.ProjectLayout
+import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
@@ -55,12 +56,15 @@ abstract class RunSqlScripts @Inject constructor(private val layout: ProjectLayo
     @TaskAction
     fun run() {
         val files = scripts.files.map { layout.projectDirectory.file(it.absolutePath) }
-        workerExecutor.noIsolation().submit(RunSqlScriptsAction::class.java) {
-            connectionFrom(this@RunSqlScripts)
-            scripts.set(files)
-            delimiter.set(this@RunSqlScripts.delimiter)
-            autoCommit.set(this@RunSqlScripts.autoCommit)
-            encoding.set(this@RunSqlScripts.encoding)
-        }
+        workerExecutor.noIsolation().submit(RunSqlScriptsAction::class.java) { configure(this, files) }
+    }
+
+    /** Copies this task's properties, and the [files] resolved from [scripts], to [params]. Internal: exposed for tests. */
+    internal fun configure(params: RunSqlScriptsAction.Parameters, files: List<RegularFile>) {
+        params.connectionFrom(this)
+        params.scripts.set(files)
+        params.delimiter.set(delimiter)
+        params.autoCommit.set(autoCommit)
+        params.encoding.set(encoding)
     }
 }
