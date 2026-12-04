@@ -244,6 +244,12 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     if: github.event_name == 'push'
+    # Pushes to main in quick succession all publish the same -SNAPSHOT version; concurrent uploads collide on its
+    # timestamped files and metadata (GitHub Packages answers 409 Conflict). One publish runs at a time; a newer one
+    # waits, and GitHub drops a waiting one superseded by a newer push, which only matters for the latest snapshot.
+    concurrency:
+      group: snapshot-publish
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: write
