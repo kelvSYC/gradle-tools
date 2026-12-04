@@ -54,11 +54,14 @@ abstract class AbstractUpsertServiceTask : DefaultTask() {
 
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(UpsertServiceAction::class.java) {
-            this.service.set(this@AbstractUpsertServiceTask.service)
-            this.serviceName.set(this@AbstractUpsertServiceTask.serviceName)
-            this.imageUri.set(this@AbstractUpsertServiceTask.imageUri)
-            this.envVars.set(this@AbstractUpsertServiceTask.envVars)
-        }
+        workerExecutor.noIsolation().submit(UpsertServiceAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: UpsertServiceAction.Parameters) {
+        params.service.set(service)
+        params.serviceName.set(serviceName)
+        params.imageUri.set(imageUri)
+        params.envVars.set(envVars)
     }
 }

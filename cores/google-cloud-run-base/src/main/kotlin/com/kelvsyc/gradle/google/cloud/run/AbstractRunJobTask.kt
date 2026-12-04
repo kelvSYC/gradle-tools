@@ -118,11 +118,14 @@ abstract class AbstractRunJobTask : DefaultTask() {
         if (executionNameFile.isPresent) {
             executionNameFile.get().asFile.writeText(executionName)
         } else {
-            workerExecutor.noIsolation().submit(WaitForExecutionAction::class.java) {
-                this.service.set(this@AbstractRunJobTask.executionsService)
-                this.executionName.set(executionName)
-            }
+            workerExecutor.noIsolation().submit(WaitForExecutionAction::class.java) { configure(this, executionName) }
         }
+    }
+
+    /** Copies this task's executions service and [executionName] to [params]. Internal: exposed for tests. */
+    internal fun configure(params: WaitForExecutionAction.Parameters, executionName: String) {
+        params.service.set(executionsService)
+        params.executionName.set(executionName)
     }
 
     companion object {

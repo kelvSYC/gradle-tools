@@ -45,9 +45,12 @@ abstract class AbstractWaitForJobExecutionTask : DefaultTask() {
     @TaskAction
     fun run() {
         val executionName = executionNameFile.get().asFile.readText().trim()
-        workerExecutor.noIsolation().submit(WaitForExecutionAction::class.java) {
-            this.service.set(this@AbstractWaitForJobExecutionTask.service)
-            this.executionName.set(executionName)
-        }
+        workerExecutor.noIsolation().submit(WaitForExecutionAction::class.java) { configure(this, executionName) }
+    }
+
+    /** Copies this task's service and [executionName] to [params]. Internal: exposed for tests. */
+    internal fun configure(params: WaitForExecutionAction.Parameters, executionName: String) {
+        params.service.set(service)
+        params.executionName.set(executionName)
     }
 }
