@@ -53,12 +53,15 @@ abstract class GetGiteaRepoArchive @Inject constructor(private val workers: Work
 
     @TaskAction
     fun execute() {
-        workers.noIsolation().submit(GetGiteaRepoArchiveAction::class.java) {
-            service.set(this@GetGiteaRepoArchive.service)
-            owner.set(this@GetGiteaRepoArchive.owner)
-            repo.set(this@GetGiteaRepoArchive.repo)
-            ref.set(this@GetGiteaRepoArchive.ref)
-            outputFile.set(this@GetGiteaRepoArchive.outputFile)
-        }
+        workers.noIsolation().submit(GetGiteaRepoArchiveAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: GetGiteaRepoArchiveAction.Parameters) {
+        params.service.set(service)
+        params.owner.set(owner)
+        params.repo.set(repo)
+        params.ref.set(ref)
+        params.outputFile.set(outputFile)
     }
 }
