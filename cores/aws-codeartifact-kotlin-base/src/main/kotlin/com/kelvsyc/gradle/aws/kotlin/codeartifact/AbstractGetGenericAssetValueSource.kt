@@ -16,14 +16,6 @@ import org.gradle.api.tasks.Internal
  * Subclasses should implement the [doObtain] function, transforming the supplied parameters to an object of the
  * desired type.
  *
- * **Configuration cache and sensitive assets:** Gradle serializes the result of every [ValueSource.obtain] call to
- * the configuration cache in plaintext when the cache is written. If the asset retrieved by a subclass contains
- * sensitive data — private keys, API tokens, credentials, or any secret material — that data will be stored in
- * `.gradle/configuration-cache/` and is readable by any process with access to the build directory. This applies
- * regardless of how the [org.gradle.api.provider.Provider] is stored: wiring the result into a task `@Input`
- * property, a `@get:Internal` property, or a private `val` all cause `obtain()` to run at configuration time and
- * the result to be cached.
- *
  * If the fetched asset may contain sensitive data, either:
  * - Use the [GetGenericPackageVersionAsset] (or [BatchGetGenericPackageVersionAsset]) task to download the asset
  *   to a file at task execution time, then read the file in the consuming task's action; or
@@ -32,6 +24,13 @@ import org.gradle.api.tasks.Internal
  *
  * If the fetched asset is non-sensitive (version manifests, changelogs, metadata), this `ValueSource` is safe to
  * use at configuration time.
+ *
+ * **Configuration cache and sensitive values:** the result is computed when it is first needed and is not stored in
+ * the configuration cache, unless something reads it during configuration (`get()` in a build script or a plugin's
+ * `apply`). As a task `@Input` it is also recorded in plaintext in Gradle's execution history. For a sensitive value,
+ * wire the provider into an `@Internal` task property, a worker parameter or a build service parameter, and read it
+ * only during execution. See
+ * [Sensitive values](https://github.com/kelvSYC/gradle-tools/blob/main/docs/sensitive-values.md).
  */
 abstract class AbstractGetGenericAssetValueSource<T : Any, P : AbstractGetGenericAssetValueSource.Parameters> :
     ValueSource<T, P> {

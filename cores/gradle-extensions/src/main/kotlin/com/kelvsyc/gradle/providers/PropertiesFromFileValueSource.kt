@@ -10,16 +10,16 @@ import java.util.*
 /**
  * Gradle [ValueSource] that provides a [Properties] object from reading a properties file.
  *
- * **Configuration cache:** The entire [Properties] result returned by [obtain] is serialized to the Gradle
- * configuration cache in plaintext when the cache is written. If the file contains sensitive values — passwords,
- * tokens, API keys — those values will be stored in `.gradle/configuration-cache/` and are readable by any
- * process with access to the build directory. Only use this source with files whose complete contents can be
- * safely cached. When sensitive values must be available at task execution time, read the file inside a
- * [org.gradle.workers.WorkAction] instead.
- *
  * **Missing and malformed input:** if the input file does not exist, no value is provided. If the file exists but is
  * malformed (a bad `\uXXXX` escape) or cannot be read, the build fails with an [InvalidUserDataException] naming the
  * file.
+ *
+ * **Configuration cache and sensitive values:** the result is computed when it is first needed and is not stored in
+ * the configuration cache, unless something reads it during configuration (`get()` in a build script or a plugin's
+ * `apply`). As a task `@Input` it is also recorded in plaintext in Gradle's execution history. For a sensitive value,
+ * wire the provider into an `@Internal` task property, a worker parameter or a build service parameter, and read it
+ * only during execution. See
+ * [Sensitive values](https://github.com/kelvSYC/gradle-tools/blob/main/docs/sensitive-values.md).
  */
 abstract class PropertiesFromFileValueSource : ValueSource<Properties, PropertiesFromFileValueSource.Parameters> {
     /**

@@ -13,17 +13,16 @@ import java.io.InputStream
  * Subclasses should implement the [doObtain] function, transforming an [InputStream] object to an object of the
  * desired type.
  *
- * **Configuration cache and sensitive artifacts:** Gradle serializes the result of every [ValueSource.obtain] call
- * to the configuration cache in plaintext when the cache is written. Whatever [doObtain] returns — including any
- * sensitive content the artifact may contain (credentials, private keys, tokens) — will be stored in
- * `.gradle/configuration-cache/` and is readable by any process with access to the build directory. This applies
- * regardless of how the resulting [org.gradle.api.provider.Provider] is stored: wiring it into a task `@Input`
- * property, a `@get:Internal` property, or a private `val` all cause `obtain()` to run at configuration time and
- * the result to be cached.
- *
  * If the fetched artifact may contain sensitive data, call the [ArtifactoryClientBuildService] client directly
  * inside a [org.gradle.workers.WorkAction.execute] body instead, where the result is never written to the cache.
  * Non-sensitive artifacts (version manifests, metadata, changelogs) are safe to use at configuration time.
+ *
+ * **Configuration cache and sensitive values:** the result is computed when it is first needed and is not stored in
+ * the configuration cache, unless something reads it during configuration (`get()` in a build script or a plugin's
+ * `apply`). As a task `@Input` it is also recorded in plaintext in Gradle's execution history. For a sensitive value,
+ * wire the provider into an `@Internal` task property, a worker parameter or a build service parameter, and read it
+ * only during execution. See
+ * [Sensitive values](https://github.com/kelvSYC/gradle-tools/blob/main/docs/sensitive-values.md).
  */
 abstract class AbstractArtifactValueSource<T : Any, P : AbstractArtifactValueSource.Parameters> : ValueSource<T, P> {
     /**

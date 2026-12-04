@@ -27,7 +27,6 @@ class GetAuthorizationTokenValueSourceSpec : FunSpec() {
 
             every { client.getAuthorizationToken(any<GetAuthorizationTokenRequest>()) } returns response
 
-            @Suppress("DEPRECATION")
             val provider = project.providers.of(GetAuthorizationTokenValueSource::class.java) {
                 parameters.service.set(service)
             }

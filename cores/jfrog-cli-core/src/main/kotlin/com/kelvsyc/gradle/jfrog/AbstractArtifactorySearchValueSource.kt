@@ -17,18 +17,12 @@ import javax.inject.Inject
  * Subclasses must implement [buildSearchArgs] to supply the search-specific CLI arguments (pattern, file spec path,
  * or AQL flags), and [doObtain] to transform the raw JSON string into the desired type.
  *
- * **Configuration cache — access token:** If [Parameters.accessTokenRef] is set, only the lookup reference
- * (environment variable name or system property key) is serialized to `.gradle/configuration-cache/` — never
- * the token value itself. The token is resolved via [CredentialReference.resolve] inside [obtain], which runs
- * at configuration time but leaves no trace of the raw value in the cache. Prefer leaving
- * [Parameters.accessTokenRef] unset and configuring credentials in the JFrog CLI itself (via `jf config add`)
- * to avoid token resolution at configuration time entirely.
- *
- * **Configuration cache — search results:** Gradle serializes the result of every [ValueSource.obtain] call to
- * the configuration cache in plaintext. Whatever [doObtain] returns will be stored in
- * `.gradle/configuration-cache/`. Search results are typically artifact metadata (names, checksums, paths) and
- * are not sensitive. However, storing the resulting [org.gradle.api.provider.Provider] in any task field —
- * `@Input`, `@get:Internal`, or a private `val` — causes `obtain()` to run at configuration time.
+ * **Configuration cache and sensitive values:** the result is computed when it is first needed and is not stored in
+ * the configuration cache, unless something reads it during configuration (`get()` in a build script or a plugin's
+ * `apply`). As a task `@Input` it is also recorded in plaintext in Gradle's execution history. For a sensitive value,
+ * wire the provider into an `@Internal` task property, a worker parameter or a build service parameter, and read it
+ * only during execution. See
+ * [Sensitive values](https://github.com/kelvSYC/gradle-tools/blob/main/docs/sensitive-values.md).
  *
  * @param T The type of value produced by this source.
  * @param P The parameters type, which must extend [Parameters].

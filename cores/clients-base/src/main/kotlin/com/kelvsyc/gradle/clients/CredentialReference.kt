@@ -5,17 +5,22 @@ package com.kelvsyc.gradle.clients
  *
  * ## Why this type exists
  *
- * Gradle's configuration cache serializes the resolved value of every [org.gradle.api.provider.Property] on
- * [org.gradle.api.services.BuildServiceParameters] to `.gradle/configuration-cache/` as plaintext when the cache
- * is first written. This happens regardless of whether the caller used
- * [org.gradle.api.provider.ProviderFactory.environmentVariable] or a literal string — the provider chain is
- * fully resolved at cache-write time, and the concrete string is stored on disk. Any user or process with read
- * access to the build directory can extract those values.
+ * A credential held in a `Property<String>` on [BuildServiceParameters][org.gradle.api.services.BuildServiceParameters]
+ * is safe only if it is wired lazily: a provider such as
+ * [ProviderFactory.environmentVariable][org.gradle.api.provider.ProviderFactory.environmentVariable] is resolved when
+ * first needed, during execution, and is not stored in the configuration cache. The parameter type cannot tell that
+ * apart from an eager value, though: `set(System.getenv("TOKEN"))`, a provider's `get()` during configuration, or a
+ * literal string all resolve the secret during configuration, and the configuration cache then stores it in plaintext
+ * in `.gradle/configuration-cache/`. Nothing flags the mistake.
  *
- * To keep secrets out of the cache, [BuildServiceParameters][org.gradle.api.services.BuildServiceParameters]
- * properties that hold credentials use `Property<CredentialReference>` instead of `Property<String>`. A
- * [CredentialReference] stores only the *name* of an environment variable or JVM system property — never the
- * secret value itself. Only non-sensitive metadata (a string name) is serialized to the cache.
+ * A [CredentialReference] makes the safe path the only one: it holds only the *name* of an environment variable or JVM
+ * system property, never the value, and the build service resolves it inside `createClient()`. Only that name is
+ * stored in the configuration cache. The one way to store a secret is to ask for it explicitly with [Literal].
+ *
+ * It can only name an environment variable or system property. A secret held in a secret store (AWS Secrets Manager,
+ * Azure Key Vault, Google Secret Manager) cannot be referenced: a parameter that takes only a [CredentialReference]
+ * can receive such a secret only through an environment variable or system property. See
+ * [Sensitive values](https://github.com/kelvSYC/gradle-tools/blob/main/docs/sensitive-values.md).
  *
  * ## Where resolution happens
  *
@@ -78,8 +83,8 @@ sealed class CredentialReference : java.io.Serializable {
     /**
      * Stores a credential value directly as a plain string.
      *
-     * **WARNING — configuration cache unsafe**: This value is serialized to the Gradle configuration
-     * cache in plaintext. Any process with read access to `.gradle/configuration-cache/` can extract it.
+     * **WARNING — configuration cache unsafe**: the value is set during configuration, so the Gradle configuration
+     * cache stores it in plaintext. Any process with read access to `.gradle/configuration-cache/` can extract it.
      * Prefer [EnvironmentVariable] or [SystemProperty] for all production and CI/CD use.
      *
      * This variant exists to support the `from(Provider<PasswordCredentials>)` family of extension

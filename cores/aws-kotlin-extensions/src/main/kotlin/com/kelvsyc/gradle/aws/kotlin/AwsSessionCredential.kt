@@ -10,13 +10,12 @@ import java.time.Instant
  * `doExecute` body — typically by constructing a short-lived AWS SDK client with a
  * `StaticCredentialsProvider` backed by these values.
  *
- * ## Configuration cache safety
+ * ## Keeping the credential contained
  *
  * This credential must not escape the body of `doExecute()`. The ways it can leak:
  *
- * - **WorkParameters property** (even `@get:Internal`): Gradle serializes all WorkParameters to
- *   `.gradle/configuration-cache/` in plaintext.
- * - **Task input, output, or property**: same serialization path.
+ * - **Task input or output**: an `@Input` is recorded in plaintext in Gradle's execution history (and is part of
+ *   build cache keys); an output is written to disk, and possibly to the build cache.
  * - **Shared file or static field**: the value persists on disk beyond this build invocation.
  *
  * The correct pattern is to create and close an SDK client within the same `doExecute` call:

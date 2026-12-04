@@ -8,33 +8,17 @@ import software.amazon.awssdk.services.codeartifact.model.CodeartifactException
 import software.amazon.awssdk.services.codeartifact.model.GetAuthorizationTokenRequest
 
 /**
- * **Deprecated — configuration cache unsafe.** Gradle serializes the result of every
- * [ValueSource.obtain] call to the configuration cache in plaintext. An authorization token
- * returned here will be stored in `.gradle/configuration-cache/`. For task-execution use cases
- * (e.g. `docker login`), retrieve the token inside a [org.gradle.workers.WorkAction] instead.
- * If the token is genuinely needed at configuration time (e.g. for Maven repository authentication),
- * be aware of the cache-storage implication.
- *
- * **Task-field storage is also unsafe.** Gradle's config-cache codec walks the entire task
- * object graph — including `@get:Internal` properties and private `val` fields — and resolves
- * all `Provider` values at cache-write time. Wiring a `Provider` backed by this `ValueSource`
- * into any task field (annotated or not) causes `obtain()` to run at configuration time and the
- * token to be stored on disk. For task-execution use cases, use this `ValueSource` only entirely
- * within a `WorkAction.execute()` body; calling the build service client directly there is
- * simpler and avoids the `ValueSource` abstraction overhead.
- *
  * [ValueSource] implementation retrieving an authorization token from AWS CodeArtifact.
  *
  * The value is obtained from a request to AWS CodeArtifact.
+ *
+ * **Configuration cache and sensitive values:** the result is computed when it is first needed and is not stored in
+ * the configuration cache, unless something reads it during configuration (`get()` in a build script or a plugin's
+ * `apply`). As a task `@Input` it is also recorded in plaintext in Gradle's execution history. For a sensitive value,
+ * wire the provider into an `@Internal` task property, a worker parameter or a build service parameter, and read it
+ * only during execution. See
+ * [Sensitive values](https://github.com/kelvSYC/gradle-tools/blob/main/docs/sensitive-values.md).
  */
-@Deprecated(
-    message = "ValueSource results are serialized to the Gradle configuration cache; authorization tokens " +
-        "returned by obtain() are stored in plaintext in .gradle/configuration-cache/. " +
-        "For task-execution use cases such as docker login, retrieve the token inside a " +
-        "WorkAction instead. If the token is required at configuration time (e.g. for repository " +
-        "authentication), be aware that the token value will be cached.",
-    level = DeprecationLevel.WARNING
-)
 abstract class GetAuthorizationTokenValueSource : ValueSource<String, GetAuthorizationTokenValueSource.Parameters> {
     /**
      * Parameters for [GetAuthorizationTokenValueSource].

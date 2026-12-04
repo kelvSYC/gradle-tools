@@ -31,11 +31,15 @@ default region provider chain. Omit the credentials call to skip the `credential
 case the SDK applies its own default behavior. See [aws-kotlin-extensions](../aws-kotlin-extensions) for the full
 set of credential configuration functions.
 
-## **Deprecated.** Value Source: `GetAuthorizationTokenValueSource`
+## Value Source: `GetAuthorizationTokenValueSource`
 
 Retrieves an AWS CodeArtifact authorization token.
 
-> **Deprecated — configuration cache unsafe.** Gradle serializes `ValueSource.obtain()` results to `.gradle/configuration-cache/` in plaintext at cache-write time. The token value is written to disk. See the class KDoc for full safety constraints, including the `@get:Internal` and private `val` caveats.
+**Configuration cache and sensitive values:** a value source's result is computed when it is first needed and is
+not stored in the configuration cache unless something reads it during configuration. For a sensitive value, wire the
+provider into an `@Internal` task property, a worker parameter or a build service parameter, read it only during
+execution, and never make it a task `@Input`, which records it in plaintext in Gradle's execution history. See
+[Sensitive values](../../docs/sensitive-values.md).
 
 **Repository authentication** is the common use case, but Gradle resolves `maven { credentials { } }` blocks at configuration time — any token obtained here will be stored in the cache regardless of how it was fetched. There is no deferred-credential mechanism. The pre-generation pattern avoids this ValueSource entirely:
 
@@ -103,7 +107,7 @@ abstract class MyAssetValueSource
 }
 ```
 
-> **Security note:** Whatever `doObtain()` returns is serialized to `.gradle/configuration-cache/` in plaintext at cache-write time — this applies whether the resulting `Provider` is stored in a task `@Input`, a `@get:Internal` property, or a private `val`. If the asset contains sensitive data (private keys, credentials, tokens), use `GetGenericPackageVersionAsset` to download it to a file at task execution time, or call the `CodeArtifactClientBuildService` client directly inside a `DefaultTask` `@TaskAction`. Non-sensitive assets (version manifests, metadata) are safe to use at configuration time.
+> **Security note:** what `doObtain()` returns is computed when first needed and enters the configuration cache only if it is read during configuration. If the asset contains sensitive data, follow [Sensitive values](../../docs/sensitive-values.md): wire the provider into an `@Internal` task property or a worker parameter, read it only during execution, and never make it a task `@Input`.
 
 ## Value Source: `ListPackageVersionsValueSource`
 

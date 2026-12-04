@@ -283,8 +283,8 @@ password-type parameters.
 
 The properties exposed by `TeamCityProviders` are limited to well-known, non-sensitive system properties. However,
 if you access additional properties from the same files — for example to read a custom `system.myPassword` parameter
-— those values will be serialized to the Gradle configuration cache in plaintext. Read sensitive TeamCity
-parameters inside a `WorkAction` at task execution time instead.
+— follow [Sensitive values](../../docs/sensitive-values.md): keep the provider lazy, wire it into an `@Internal` task
+property or a worker parameter, and never read it during configuration or make it a task `@Input`.
 
 ## Logging Extensions (`GradleLoggerExtensions`)
 
@@ -311,28 +311,19 @@ companion object {
 
 ## Value Sources
 
-**Configuration cache behaviour:** Gradle serializes the result of every `ValueSource.obtain()` call to the
-configuration cache when the cache is written, and reuses that result on subsequent builds without re-running
-`obtain()`. Two implications follow:
+**Configuration cache behaviour:** a value source's result is computed when it is first needed, not when the
+configuration cache is written:
 
-- **Staleness:** The cached result reflects the state at the time the cache was written. External state — file
-  contents, API responses, environment variables — is not re-read on cache hits. For file-backed sources, Gradle
-  uses the input file as a cache key and invalidates the cache when the file changes. For sources that call
-  external services or read values that change independently of the inputs declared in `Parameters`, the cached
-  result may be stale until the cache is explicitly invalidated (e.g. `--rerun-tasks` or deleting
-  `.gradle/configuration-cache/`).
+- **Wired into a task** (a task input, an `@Internal` property, a worker or build service parameter): `obtain()` runs
+  during execution, on every build, including when the configuration cache is reused. The result is never stored in
+  the configuration cache, and is never stale.
+- **Read during configuration** (`get()` in a build script or a plugin's `apply`): `obtain()` runs then, and the
+  result is stored in the configuration cache. On the next build Gradle runs `obtain()` again to check it, and
+  configures the build again if the result changed.
 
-- **Plaintext storage:** The serialized result is stored in plaintext in `.gradle/configuration-cache/`. If
-  `obtain()` returns sensitive values (passwords, tokens, secrets), those values are readable by any process with
-  access to the build directory. Retrieve sensitive values at task execution time instead — either inside a
-  `@TaskAction` body or inside a `WorkAction.execute()` body — by calling `ProviderFactory` (or our extensions)
-  directly there. Values obtained this way are resolved after the cache has been read and are never written to it.
-  The unsafe pattern is storing a `Provider` backed by a `ValueSource` in any task field — whether `@Input`,
-  `@get:Internal`, or a private `val` — because Gradle's config-cache codec walks the entire task object graph
-  and resolves all `Provider` values at cache-write time regardless of annotation. The only safe location is
-  creating and resolving the `Provider` entirely within a `@TaskAction` or `WorkAction.execute()` body;
-  `providers.of(...)` or `providers.environmentVariable(...)` called there runs after the cache has been read
-  and the value is never serialized.
+For sensitive values (passwords, tokens, secrets), keep the provider lazy: wire it into an `@Internal` task property,
+a worker parameter or a build service parameter, read it only during execution, and never make it a task `@Input`,
+which records it in plaintext in Gradle's execution history. See [Sensitive values](../../docs/sensitive-values.md).
 
 ### `AbstractResourceValueSource`
 
@@ -381,11 +372,9 @@ Reads a `.properties` file into a `Provider<Properties>`. Use via `ProviderFacto
 is malformed (a bad `\uXXXX` escape) or unreadable (a directory, permissions) fails the build with an
 `InvalidUserDataException` naming the file.
 
-**Configuration cache:** The entire `Properties` result is serialized to the Gradle configuration cache in
-plaintext when the cache is written. If the file contains sensitive values (passwords, tokens, API keys), those
-values will be stored in `.gradle/configuration-cache/`. Only use this source with files whose complete contents
-can be safely cached. When sensitive values are required at task execution time, read the file inside a
-`WorkAction` instead.
+**Configuration cache:** as for every value source, the `Properties` are read when first needed and enter the
+configuration cache only if read during configuration. For a file with sensitive values, see
+[Sensitive values](../../docs/sensitive-values.md).
 
 ### `ChecksumValueSource`
 

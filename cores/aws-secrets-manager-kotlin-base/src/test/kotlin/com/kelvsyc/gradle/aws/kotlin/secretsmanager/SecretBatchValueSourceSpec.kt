@@ -37,7 +37,6 @@ class SecretBatchValueSourceSpec : FunSpec() {
                 }
             )
 
-            @Suppress("DEPRECATION")
             val provider = project.providers.of(SecretBatchValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.secretIds.set(setOf("secret-one", "secret-two"))

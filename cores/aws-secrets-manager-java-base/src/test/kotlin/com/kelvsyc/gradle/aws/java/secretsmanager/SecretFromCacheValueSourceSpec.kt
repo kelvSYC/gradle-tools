@@ -20,7 +20,6 @@ class SecretFromCacheValueSourceSpec : FunSpec() {
             )
             every { cache.getSecretString("my-secret") } returns "cached-value"
 
-            @Suppress("DEPRECATION")
             val provider = project.providers.of(SecretFromCacheValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.secretName.set("my-secret")

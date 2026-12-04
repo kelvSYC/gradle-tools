@@ -36,9 +36,13 @@ back to the SDK's default application-default-credential resolution.
 The GCP project ID is not part of the build service — each value source and action takes its own `projectId`
 parameter, so a single client can serve calls against multiple projects.
 
-## Value Source: **Deprecated.** `SecretManagerValueSource`
+## Value Source: `SecretManagerValueSource`
 
-**Note on configuration cache safety:** Gradle serializes the result of every `ValueSource.obtain()` call to the configuration cache in plaintext. Any credential or secret value returned by a `ValueSource` will be stored in `.gradle/configuration-cache/` and is readable by any process with access to the build directory. The `ValueSource` implementations in this component that retrieve credentials or secrets are deprecated for this reason. Retrieve sensitive values inside a `WorkAction` at task execution time instead — the value is resolved after the cache has been read and is never written to it.
+**Configuration cache and sensitive values:** a value source's result is computed when it is first needed and is
+not stored in the configuration cache unless something reads it during configuration. For a sensitive value, wire the
+provider into an `@Internal` task property, a worker parameter or a build service parameter, read it only during
+execution, and never make it a task `@Input`, which records it in plaintext in Gradle's execution history. See
+[Sensitive values](../../docs/sensitive-values.md).
 
 Retrieves a secret version payload as a UTF-8 string.
 
