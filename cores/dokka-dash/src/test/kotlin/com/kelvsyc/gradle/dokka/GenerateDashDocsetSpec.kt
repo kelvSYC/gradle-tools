@@ -1,9 +1,11 @@
 package com.kelvsyc.gradle.dokka
 
+import com.kelvsyc.gradle.dokka.actions.GenerateDashDocsetAction
 import com.kelvsyc.gradle.plugins.DokkaDashPlugin
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import org.gradle.kotlin.dsl.apply
+import org.gradle.kotlin.dsl.newInstance
 import org.gradle.kotlin.dsl.register
 import org.gradle.testfixtures.ProjectBuilder
 import java.nio.file.Files
@@ -94,6 +96,40 @@ class GenerateDashDocsetSpec : FunSpec() {
                 val task = project.tasks.register<GenerateDashDocset>("myTask").get()
 
                 task.workerClasspath.from.isEmpty() shouldBe false
+            }
+        }
+
+        context("GenerateDashDocset - worker wiring") {
+            test("configure - passes the task's own values to the worker parameters") {
+                val project = ProjectBuilder.builder().build()
+                val dokkaOutput = project.layout.projectDirectory.dir("dokka-html")
+                val docsetsDir = project.layout.buildDirectory.dir("docsets").get()
+                val task = project.tasks.register<GenerateDashDocset>("myTask") {
+                    dokkaOutputDirectory.set(dokkaOutput)
+                    docsetName.set("MyLibrary")
+                    bundleIdentifier.set("com.example.mylibrary")
+                    indexPage.set("overview.html")
+                    outputDirectory.set(docsetsDir)
+                }.get()
+
+                val params = project.objects.newInstance<GenerateDashDocsetAction.Parameters>()
+                task.configure(params)
+
+                params.dokkaOutputDirectory.get().asFile shouldBe dokkaOutput.asFile
+                params.docsetName.get() shouldBe "MyLibrary"
+                params.bundleIdentifier.get() shouldBe "com.example.mylibrary"
+                params.indexPage.get() shouldBe "overview.html"
+                params.docsetDirectory.get().asFile shouldBe docsetsDir.dir("MyLibrary.docset").asFile
+            }
+
+            test("configure - leaves the index page unset when the task has none") {
+                val project = ProjectBuilder.builder().build()
+                val task = project.tasks.register<GenerateDashDocset>("myTask").get()
+
+                val params = project.objects.newInstance<GenerateDashDocsetAction.Parameters>()
+                task.configure(params)
+
+                params.indexPage.isPresent shouldBe false
             }
         }
     }
