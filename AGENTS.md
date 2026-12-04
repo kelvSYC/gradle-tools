@@ -241,6 +241,8 @@ Every component (each core, the BOM and the catalog) is released together under 
 
 While 0.x, `release:major` counts as minor; only the release workflow's `bump: major` input leaves 0.x. A higher label than required is allowed.
 
+**Release notes.** A release's notes are a core-by-core breakdown assembled from its PRs' descriptions, so every PR has a "Release notes" section (the PR template has it, with an example in a comment): one bullet per change a consumer will notice, tagged with its core (`- [git-core] …`), `**Breaking:**` on breaking changes, an "Upgrading" sub-section saying what to change for each breaking change, or just `none` (optionally `: reason`) when nothing changes for consumers. New cores need no bullet; the notes list every core added since the previous release. The `release-notes` job of `release-label.yml` (gradle-build-conventions' shared `release-notes-check` action) fails a PR with no section, a tag that names no core, a breaking label without a Breaking bullet or the reverse, or a breaking change without an Upgrading bullet; a core whose sources change without a bullet only gets a warning. Dependabot's PRs are exempt and appear on one "Dependency updates" line. The description is read when the release runs, so notes can be fixed after merging. The format and syntax are documented in gradle-build-conventions' AGENTS.md (Consumer guidance: release notes).
+
 **API dumps.** The API rule reads the dumps at `cores/<core>/api/<core>.api` (see Core Convention Plugins). After an intended API change, run `./gradlew :updateKotlinAbi` (or `./gradlew :<core>:updateKotlinAbi`) and commit the dumps with the change.
 
 **Label check.** `.github/workflows/release-label.yml` (job `release-label`) runs gradle-build-conventions' shared `release-label` action, which fails a PR whose labels are below what its own API change (diffed from the merge base) requires, naming the dumps and the required label. It re-runs on labelling, so adding the label fixes it. The bump rules and their tests live in gradle-build-conventions (`.github/actions/`); this repository pins the actions by SHA with the release tag as a comment, and Dependabot's `github-actions` updates bump the pin (exempt from the cooldown, and auto-merged by `actions-bump.yml`).
@@ -250,14 +252,15 @@ While 0.x, `release:major` counts as minor; only the release workflow's `bump: m
 **Repository prerequisites (owner, once).**
 
 - Create the labels `release:major` and `release:minor` (`gh label create release:major`, `gh label create release:minor`). They must exist before `conventions-bump.yml`'s labelling step runs or a PR can use them.
-- Add the `release-label` check to the required status checks of the "Main Ruleset", next to `build`. Until then it is advisory; the release workflow applies the API rule again regardless.
+- Add the `release-label` and `release-notes` checks to the required status checks of the "Main Ruleset", next to `build`. Until then they are advisory; the release workflow applies the API rule again regardless, and assembles whatever notes the PRs have.
 - Enable GitHub private vulnerability reporting (repository Settings, Code security), which is the reporting route `SECURITY.md` names.
 
 **Running a release.** Run the `Release` workflow (`.github/workflows/release.yml`, `workflow_dispatch`, from `main` only) with `bump` (`auto`, `patch`, `minor`, `major`) and `dry-run`. Run it with `dry-run: true` first and read the plan in the run summary.
 
 1. It releases the commit `main` pointed at when dispatched, and fails unless that commit's `build` check (the required check of `gradle-build.yml`) concluded `success`.
 2. gradle-build-conventions' shared `release-plan` action computes the version from the latest `vX.Y.Z` tag: the largest bump of the labels of the PRs merged since (first-parent commits of `main`; labels are read at dispatch, so a label added after merge counts), raised to what the API change over that range requires (`raised=` in the plan). Commits with no PR (direct pushes) count as patch and are listed as `direct=`. A `bump` input other than `auto` overrides the result but fails if it is lower. No commits since the latest tag fails. `dry-run` stops here.
-3. It tags `HEAD` locally (annotated), runs `./gradlew :publish`, and only after a successful publish pushes the tag and creates the GitHub Release with generated notes, categorised by `.github/release.yml`.
+3. gradle-build-conventions' shared `release-notes` action assembles the notes from the released PRs' Release notes sections (see **Release notes** above) and writes them to the run summary, so a dry run shows them too.
+4. It tags `HEAD` locally (annotated), runs `./gradlew :publish`, and only after a successful publish pushes the tag and creates the GitHub Release with the assembled notes.
 
 The first release after the release automation uses `bump: minor` (→ `v0.2.0`), since earlier PRs are unlabelled.
 
