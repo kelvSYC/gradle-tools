@@ -14,7 +14,7 @@ configure<DokkaExtension> {
 }
 
 dependencies {
-    implementation(local.tomlj)
+    implementation(libs.tomlj)
 
     testImplementation(libs.kotest.property)
 }

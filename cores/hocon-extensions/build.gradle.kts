@@ -14,7 +14,7 @@ configure<DokkaExtension> {
 }
 
 dependencies {
-    implementation(local.typesafe.config)
+    implementation(libs.typesafe.config)
 
     testImplementation(libs.kotest.property)
 }
