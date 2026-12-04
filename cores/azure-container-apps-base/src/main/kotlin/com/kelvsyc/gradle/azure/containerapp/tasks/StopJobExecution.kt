@@ -32,9 +32,9 @@ abstract class StopJobExecution @Inject constructor(
     /** Submits [StopJobExecutionAction]. */
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(StopJobExecutionAction::class.java) { params ->
-            params.service.set(jobService)
-            params.executionName.set(executionName)
+        workerExecutor.noIsolation().submit(StopJobExecutionAction::class.java) {
+            this.service.set(this@StopJobExecution.jobService)
+            this.executionName.set(this@StopJobExecution.executionName)
         }
     }
 }

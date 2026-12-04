@@ -37,7 +37,7 @@ class RunFromPackageFunctionAppActionSpec : FunSpec() {
             val service = project.gradle.sharedServices.registerIfAbsent(
                 "functions-service",
                 MockFunctionAppClientBuildService::class
-            ) { spec -> spec.parameters.resourceGroup.set("test-rg") }
+            ) { this.parameters.resourceGroup.set("test-rg") }
 
             val params = project.objects.newInstance<RunFromPackageFunctionAppAction.Parameters>()
             params.appService.set(service)
@@ -71,7 +71,7 @@ class RunFromPackageFunctionAppActionSpec : FunSpec() {
             val service = project.gradle.sharedServices.registerIfAbsent(
                 "functions-service2",
                 MockFunctionAppClientBuildService::class
-            ) { spec -> spec.parameters.resourceGroup.set("test-rg") }
+            ) { this.parameters.resourceGroup.set("test-rg") }
 
             val params = project.objects.newInstance<RunFromPackageFunctionAppAction.Parameters>()
             params.appService.set(service)

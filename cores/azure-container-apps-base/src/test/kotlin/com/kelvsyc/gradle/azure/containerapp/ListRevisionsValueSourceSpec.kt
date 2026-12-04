@@ -26,19 +26,19 @@ class ListRevisionsValueSourceSpec : FunSpec() {
             MockContainerAppsEnvironmentBuildService.mockManager = manager
             val envService = project.gradle.sharedServices.registerIfAbsent(
                 "containerAppsEnv", MockContainerAppsEnvironmentBuildService::class,
-            ) { spec ->
-                spec.parameters.resourceGroupName.set("my-rg")
-                spec.parameters.subscriptionId.set("sub-id")
-                spec.parameters.environmentName.set("my-env")
+            ) {
+                this.parameters.resourceGroupName.set("my-rg")
+                this.parameters.subscriptionId.set("sub-id")
+                this.parameters.environmentName.set("my-env")
             }
 
             val app = mockk<ContainerApp>()
             MockContainerAppBuildService.mockApp = app
             val appService = project.gradle.sharedServices.registerIfAbsent(
                 "containerApp", MockContainerAppBuildService::class,
-            ) { spec ->
-                spec.parameters.environmentService.set(envService)
-                spec.parameters.containerAppName.set("my-app")
+            ) {
+                this.parameters.environmentService.set(envService)
+                this.parameters.containerAppName.set("my-app")
             }
 
             val rev1 = mockk<Revision>()

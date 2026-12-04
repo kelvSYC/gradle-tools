@@ -53,11 +53,11 @@ abstract class AbstractCreateJobTask : DefaultTask() {
 
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(CreateJobAction::class.java) { params ->
-            params.service.set(service)
-            params.jobName.set(jobName)
-            params.imageUri.set(imageUri)
-            params.envVars.set(envVars)
+        workerExecutor.noIsolation().submit(CreateJobAction::class.java) {
+            this.service.set(this@AbstractCreateJobTask.service)
+            this.jobName.set(this@AbstractCreateJobTask.jobName)
+            this.imageUri.set(this@AbstractCreateJobTask.imageUri)
+            this.envVars.set(this@AbstractCreateJobTask.envVars)
         }
     }
 }

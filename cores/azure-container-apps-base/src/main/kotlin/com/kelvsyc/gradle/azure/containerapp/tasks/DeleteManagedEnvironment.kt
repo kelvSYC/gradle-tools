@@ -27,8 +27,8 @@ abstract class DeleteManagedEnvironment @Inject constructor(
     /** Submits [DeleteManagedEnvironmentAction]. */
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(DeleteManagedEnvironmentAction::class.java) { params ->
-            params.service.set(environmentService)
+        workerExecutor.noIsolation().submit(DeleteManagedEnvironmentAction::class.java) {
+            this.service.set(this@DeleteManagedEnvironment.environmentService)
         }
     }
 }

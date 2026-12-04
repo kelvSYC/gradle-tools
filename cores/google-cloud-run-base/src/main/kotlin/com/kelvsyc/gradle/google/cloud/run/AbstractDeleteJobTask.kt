@@ -39,9 +39,9 @@ abstract class AbstractDeleteJobTask : DefaultTask() {
 
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(DeleteJobAction::class.java) { params ->
-            params.service.set(service)
-            params.jobName.set(jobName)
+        workerExecutor.noIsolation().submit(DeleteJobAction::class.java) {
+            this.service.set(this@AbstractDeleteJobTask.service)
+            this.jobName.set(this@AbstractDeleteJobTask.jobName)
         }
     }
 }

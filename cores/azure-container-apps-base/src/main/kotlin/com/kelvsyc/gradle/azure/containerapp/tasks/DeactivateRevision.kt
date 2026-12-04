@@ -32,9 +32,9 @@ abstract class DeactivateRevision @Inject constructor(
     /** Submits [DeactivateRevisionAction]. */
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(DeactivateRevisionAction::class.java) { params ->
-            params.service.set(containerAppService)
-            params.revisionName.set(revisionName)
+        workerExecutor.noIsolation().submit(DeactivateRevisionAction::class.java) {
+            this.service.set(this@DeactivateRevision.containerAppService)
+            this.revisionName.set(this@DeactivateRevision.revisionName)
         }
     }
 }

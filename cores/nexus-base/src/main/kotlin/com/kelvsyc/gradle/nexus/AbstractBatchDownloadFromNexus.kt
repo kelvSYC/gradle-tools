@@ -99,11 +99,11 @@ abstract class AbstractBatchDownloadFromNexus : DefaultTask() {
     fun run() {
         val queue = workerExecutor.noIsolation()
         artifacts.get().forEach { (_, artifact) ->
-            queue.submit(DownloadArtifactAction::class.java) { params ->
-                params.service.set(this@AbstractBatchDownloadFromNexus.service)
-                params.repository.set(artifact.repository)
-                params.path.set(artifact.path)
-                params.outputFile.set(artifact.outputFile)
+            queue.submit(DownloadArtifactAction::class.java) {
+                this.service.set(this@AbstractBatchDownloadFromNexus.service)
+                this.repository.set(artifact.repository)
+                this.path.set(artifact.path)
+                this.outputFile.set(artifact.outputFile)
             }
         }
     }

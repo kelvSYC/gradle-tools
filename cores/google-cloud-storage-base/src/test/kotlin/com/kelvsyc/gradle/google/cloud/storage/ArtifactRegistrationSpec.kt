@@ -14,10 +14,10 @@ class ArtifactRegistrationSpec : FunSpec() {
                 val project = ProjectBuilder.builder().build()
                 val task = project.tasks.register<BatchDownloadFromGCS>("download").get()
 
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("my-bucket")
-                    artifact.blobName.set("path/to/blob")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("out/foo"))
+                task.registerArtifact("foo") {
+                    this.bucket.set("my-bucket")
+                    this.blobName.set("path/to/blob")
+                    this.outputFile.set(project.layout.buildDirectory.file("out/foo"))
                 }
 
                 val artifacts = task.artifacts.get()
@@ -30,15 +30,15 @@ class ArtifactRegistrationSpec : FunSpec() {
                 val project = ProjectBuilder.builder().build()
                 val task = project.tasks.register<BatchDownloadFromGCS>("download").get()
 
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("bucket-a")
-                    artifact.blobName.set("blob-a")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("out/foo"))
+                task.registerArtifact("foo") {
+                    this.bucket.set("bucket-a")
+                    this.blobName.set("blob-a")
+                    this.outputFile.set(project.layout.buildDirectory.file("out/foo"))
                 }
-                task.registerArtifact("bar") { artifact ->
-                    artifact.bucket.set("bucket-b")
-                    artifact.blobName.set("blob-b")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("out/bar"))
+                task.registerArtifact("bar") {
+                    this.bucket.set("bucket-b")
+                    this.blobName.set("blob-b")
+                    this.outputFile.set(project.layout.buildDirectory.file("out/bar"))
                 }
 
                 val artifacts = task.artifacts.get()
@@ -52,15 +52,15 @@ class ArtifactRegistrationSpec : FunSpec() {
                 val project = ProjectBuilder.builder().build()
                 val task = project.tasks.register<BatchDownloadFromGCS>("download").get()
 
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("original-bucket")
-                    artifact.blobName.set("original-blob")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("out/foo"))
+                task.registerArtifact("foo") {
+                    this.bucket.set("original-bucket")
+                    this.blobName.set("original-blob")
+                    this.outputFile.set(project.layout.buildDirectory.file("out/foo"))
                 }
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("new-bucket")
-                    artifact.blobName.set("new-blob")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("out/foo2"))
+                task.registerArtifact("foo") {
+                    this.bucket.set("new-bucket")
+                    this.blobName.set("new-blob")
+                    this.outputFile.set(project.layout.buildDirectory.file("out/foo2"))
                 }
 
                 val artifacts = task.artifacts.get()
@@ -79,10 +79,10 @@ class ArtifactRegistrationSpec : FunSpec() {
                 val task = project.tasks.register<BatchDownloadFromGCS>("download").get()
                 val expectedFile = project.layout.buildDirectory.file("out/foo").get()
 
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("my-bucket")
-                    artifact.blobName.set("path/to/blob")
-                    artifact.outputFile.set(expectedFile)
+                task.registerArtifact("foo") {
+                    this.bucket.set("my-bucket")
+                    this.blobName.set("path/to/blob")
+                    this.outputFile.set(expectedFile)
                 }
 
                 val outputFiles = task.outputFiles.get()
@@ -94,15 +94,15 @@ class ArtifactRegistrationSpec : FunSpec() {
                 val project = ProjectBuilder.builder().build()
                 val task = project.tasks.register<BatchDownloadFromGCS>("download").get()
 
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("bucket-a")
-                    artifact.blobName.set("blob-a")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("out/foo"))
+                task.registerArtifact("foo") {
+                    this.bucket.set("bucket-a")
+                    this.blobName.set("blob-a")
+                    this.outputFile.set(project.layout.buildDirectory.file("out/foo"))
                 }
-                task.registerArtifact("bar") { artifact ->
-                    artifact.bucket.set("bucket-b")
-                    artifact.blobName.set("blob-b")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("out/bar"))
+                task.registerArtifact("bar") {
+                    this.bucket.set("bucket-b")
+                    this.blobName.set("blob-b")
+                    this.outputFile.set(project.layout.buildDirectory.file("out/bar"))
                 }
 
                 val outputFiles = task.outputFiles.get()
@@ -116,10 +116,10 @@ class ArtifactRegistrationSpec : FunSpec() {
                 val project = ProjectBuilder.builder().build()
                 val task = project.tasks.register<BatchUploadToGCS>("upload").get()
 
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("my-bucket")
-                    artifact.blobName.set("path/to/blob")
-                    artifact.inputFile.set(project.layout.projectDirectory.file("src/foo.txt"))
+                task.registerArtifact("foo") {
+                    this.bucket.set("my-bucket")
+                    this.blobName.set("path/to/blob")
+                    this.inputFile.set(project.layout.projectDirectory.file("src/foo.txt"))
                 }
 
                 val artifacts = task.artifacts.get()
@@ -132,15 +132,15 @@ class ArtifactRegistrationSpec : FunSpec() {
                 val project = ProjectBuilder.builder().build()
                 val task = project.tasks.register<BatchUploadToGCS>("upload").get()
 
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("bucket-a")
-                    artifact.blobName.set("blob-a")
-                    artifact.inputFile.set(project.layout.projectDirectory.file("src/foo.txt"))
+                task.registerArtifact("foo") {
+                    this.bucket.set("bucket-a")
+                    this.blobName.set("blob-a")
+                    this.inputFile.set(project.layout.projectDirectory.file("src/foo.txt"))
                 }
-                task.registerArtifact("bar") { artifact ->
-                    artifact.bucket.set("bucket-b")
-                    artifact.blobName.set("blob-b")
-                    artifact.inputFile.set(project.layout.projectDirectory.file("src/bar.txt"))
+                task.registerArtifact("bar") {
+                    this.bucket.set("bucket-b")
+                    this.blobName.set("blob-b")
+                    this.inputFile.set(project.layout.projectDirectory.file("src/bar.txt"))
                 }
 
                 val artifacts = task.artifacts.get()
@@ -152,15 +152,15 @@ class ArtifactRegistrationSpec : FunSpec() {
                 val project = ProjectBuilder.builder().build()
                 val task = project.tasks.register<BatchUploadToGCS>("upload").get()
 
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("original-bucket")
-                    artifact.blobName.set("original-blob")
-                    artifact.inputFile.set(project.layout.projectDirectory.file("src/foo.txt"))
+                task.registerArtifact("foo") {
+                    this.bucket.set("original-bucket")
+                    this.blobName.set("original-blob")
+                    this.inputFile.set(project.layout.projectDirectory.file("src/foo.txt"))
                 }
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("new-bucket")
-                    artifact.blobName.set("new-blob")
-                    artifact.inputFile.set(project.layout.projectDirectory.file("src/foo2.txt"))
+                task.registerArtifact("foo") {
+                    this.bucket.set("new-bucket")
+                    this.blobName.set("new-blob")
+                    this.inputFile.set(project.layout.projectDirectory.file("src/foo2.txt"))
                 }
 
                 val artifacts = task.artifacts.get()
@@ -178,10 +178,10 @@ class ArtifactRegistrationSpec : FunSpec() {
                 val project = ProjectBuilder.builder().build()
                 val task = project.tasks.register<BatchUploadToGCS>("upload").get()
 
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("my-bucket")
-                    artifact.blobName.set("blob")
-                    artifact.inputFile.set(project.layout.projectDirectory.file("src/foo.txt"))
+                task.registerArtifact("foo") {
+                    this.bucket.set("my-bucket")
+                    this.blobName.set("blob")
+                    this.inputFile.set(project.layout.projectDirectory.file("src/foo.txt"))
                 }
 
                 task.artifacts.get() shouldNotContainKey "bar"

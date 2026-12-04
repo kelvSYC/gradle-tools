@@ -51,7 +51,7 @@ class ZipDeployFunctionAppActionSpec : FunSpec() {
             val service = project.gradle.sharedServices.registerIfAbsent(
                 "functions-service",
                 MockFunctionAppClientBuildService::class
-            ) { spec -> spec.parameters.resourceGroup.set("test-rg") }
+            ) { this.parameters.resourceGroup.set("test-rg") }
 
             val zipFile = File.createTempFile("deploy", ".zip").also { it.deleteOnExit() }
             val params = project.objects.newInstance<ZipDeployFunctionAppAction.Parameters>()

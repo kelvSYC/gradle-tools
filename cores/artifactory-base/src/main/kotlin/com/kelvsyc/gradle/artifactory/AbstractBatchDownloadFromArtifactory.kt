@@ -98,11 +98,11 @@ abstract class AbstractBatchDownloadFromArtifactory : DefaultTask() {
     fun run() {
         val queue = workerExecutor.noIsolation()
         artifacts.get().forEach { (_, artifact) ->
-            queue.submit(DownloadArtifactAction::class.java) { params ->
-                params.service.set(this@AbstractBatchDownloadFromArtifactory.service)
-                params.repository.set(artifact.repository)
-                params.path.set(artifact.path)
-                params.outputFile.set(artifact.outputFile)
+            queue.submit(DownloadArtifactAction::class.java) {
+                this.service.set(this@AbstractBatchDownloadFromArtifactory.service)
+                this.repository.set(artifact.repository)
+                this.path.set(artifact.path)
+                this.outputFile.set(artifact.outputFile)
             }
         }
     }

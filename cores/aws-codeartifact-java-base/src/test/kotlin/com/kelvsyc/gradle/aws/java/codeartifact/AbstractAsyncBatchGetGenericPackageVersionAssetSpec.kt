@@ -25,14 +25,14 @@ class AbstractAsyncBatchGetGenericPackageVersionAssetSpec : FunSpec() {
             val task = project.tasks.register<AbstractAsyncBatchGetGenericPackageVersionAsset>("myTask") {
                 this.client.set(service.map { it.getClient() })
                 registerArtifact("artifact1") {
-                    it.domain.set("my-domain")
-                    it.domainOwner.set("123456789012")
-                    it.repository.set("my-repo")
-                    it.namespace.set("my-namespace")
-                    it.packageValue.set("my-package")
-                    it.packageVersion.set("1.0.0")
-                    it.assetName.set("my-asset.zip")
-                    it.outputFile.set(project.layout.buildDirectory.file("downloads/my-asset.zip"))
+                    this.domain.set("my-domain")
+                    this.domainOwner.set("123456789012")
+                    this.repository.set("my-repo")
+                    this.namespace.set("my-namespace")
+                    this.packageValue.set("my-package")
+                    this.packageVersion.set("1.0.0")
+                    this.assetName.set("my-asset.zip")
+                    this.outputFile.set(project.layout.buildDirectory.file("downloads/my-asset.zip"))
                 }
             }
 
@@ -63,24 +63,24 @@ class AbstractAsyncBatchGetGenericPackageVersionAssetSpec : FunSpec() {
             val task = project.tasks.register<AbstractAsyncBatchGetGenericPackageVersionAsset>("myTask") {
                 this.client.set(service.map { it.getClient() })
                 registerArtifact("artifact1") {
-                    it.domain.set("my-domain")
-                    it.domainOwner.set("123456789012")
-                    it.repository.set("my-repo")
-                    it.namespace.set("ns1")
-                    it.packageValue.set("pkg1")
-                    it.packageVersion.set("1.0.0")
-                    it.assetName.set("asset1.zip")
-                    it.outputFile.set(project.layout.buildDirectory.file("downloads/asset1.zip"))
+                    this.domain.set("my-domain")
+                    this.domainOwner.set("123456789012")
+                    this.repository.set("my-repo")
+                    this.namespace.set("ns1")
+                    this.packageValue.set("pkg1")
+                    this.packageVersion.set("1.0.0")
+                    this.assetName.set("asset1.zip")
+                    this.outputFile.set(project.layout.buildDirectory.file("downloads/asset1.zip"))
                 }
                 registerArtifact("artifact2") {
-                    it.domain.set("my-domain")
-                    it.domainOwner.set("123456789012")
-                    it.repository.set("my-repo")
-                    it.namespace.set("ns2")
-                    it.packageValue.set("pkg2")
-                    it.packageVersion.set("2.0.0")
-                    it.assetName.set("asset2.zip")
-                    it.outputFile.set(project.layout.buildDirectory.file("downloads/asset2.zip"))
+                    this.domain.set("my-domain")
+                    this.domainOwner.set("123456789012")
+                    this.repository.set("my-repo")
+                    this.namespace.set("ns2")
+                    this.packageValue.set("pkg2")
+                    this.packageVersion.set("2.0.0")
+                    this.assetName.set("asset2.zip")
+                    this.outputFile.set(project.layout.buildDirectory.file("downloads/asset2.zip"))
                 }
             }
 
