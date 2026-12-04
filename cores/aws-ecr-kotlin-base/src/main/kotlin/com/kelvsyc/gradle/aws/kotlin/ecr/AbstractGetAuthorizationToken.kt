@@ -23,13 +23,12 @@ import org.gradle.api.tasks.UntrackedTask
  * can be explicitly revoked in a `finally` block. [doExecute] therefore provides the correct and
  * complete execution-time scope for this token.
  *
- * ## Configuration cache safety
+ * ## Keeping the token contained
  *
  * Do not let the token escape [doExecute]. The ways it can leak:
  *
- * - **Task property** (even `@get:Internal`): if stored in a property and accessed during configuration,
- *   Gradle may serialize it to the configuration cache in plaintext.
- * - **Task input, output, or property**: same serialization risk.
+ * - **Task input or output**: an `@Input` is recorded in plaintext in Gradle's execution history (and is part of
+ *   build cache keys); an output is written to disk, and possibly to the build cache.
  * - **Shared file or static field**: the value persists on disk beyond this build invocation.
  *
  * Subclass and implement [doExecute] to use the token:

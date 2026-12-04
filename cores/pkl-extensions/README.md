@@ -121,8 +121,9 @@ Each `pklPath` evaluates the file once. `obtain()` runs again whenever a cached 
 file, to the modules it imports, or to the allowed environment variables are picked up: Gradle compares the result,
 not a list of files, so imports need no declaring.
 
-Gradle stores the result in the configuration cache in plaintext. Do not read secrets this way: evaluate a module
-containing sensitive data inside a `@TaskAction` or `WorkAction` instead.
+The result is stored in the configuration cache only if something reads it during configuration. For a file with
+sensitive values, follow [Sensitive values](../../docs/sensitive-values.md): wire the provider into an `@Internal`
+task property or a worker parameter, read it only during execution, and never make it a task `@Input`.
 
 ## Custom value sources
 

@@ -36,7 +36,7 @@ Missing input and malformed input are separate cases:
   `gradle-extensions` helpers (`getting`), not a format-specific duplicate. Parser types do not appear in the public
   API.
 - The result must be configuration-cache serializable. Each `ValueSource` KDoc carries the same contract paragraph and
-  the plaintext-in-cache warning.
+  the standard "Configuration cache and sensitive values" paragraph.
 
 ## Scope and guardrails
 
@@ -67,6 +67,7 @@ contract and links to the root README's family section.
 3. `## Reading a string`: `Provider<String>.parseX()`, or one line saying the format is file-only.
 4. `## Reading values`: the accessors and how paths are written, or the format's own lookup.
 5. `## Missing and malformed input`: the contract above, plus the format's specifics.
-6. `## Configuration cache`: parse once, re-evaluated when a cached configuration is reused, the plaintext warning.
+6. `## Configuration cache`: parse once, re-evaluated when a cached configuration is reused, and the pointer to
+   [Sensitive values](sensitive-values.md) (stored only if read during configuration).
 7. Format-specific sections (migration helpers, type adapters, base classes), if any.
 8. `## Installation`.

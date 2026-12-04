@@ -33,9 +33,13 @@ set of credential configuration functions.
 
 ## Value Sources
 
-**Note on configuration cache safety:** Gradle serializes the result of every `ValueSource.obtain()` call to the configuration cache in plaintext. Any credential or secret value returned by a `ValueSource` will be stored in `.gradle/configuration-cache/` and is readable by any process with access to the build directory. The `ValueSource` implementations in this component that retrieve credentials or secrets are deprecated for this reason. Retrieve sensitive values inside a task action at execution time instead — the value is resolved after the cache has been read and is never written to it.
+**Configuration cache and sensitive values:** a value source's result is computed when it is first needed and is
+not stored in the configuration cache unless something reads it during configuration. For a sensitive value, wire the
+provider into an `@Internal` task property, a worker parameter or a build service parameter, read it only during
+execution, and never make it a task `@Input`, which records it in plaintext in Gradle's execution history. See
+[Sensitive values](../../docs/sensitive-values.md).
 
-### **Deprecated.** `SecretsManagerValueSource`
+### `SecretsManagerValueSource`
 
 Retrieves a single string secret from Secrets Manager:
 
@@ -50,7 +54,7 @@ val secret: Provider<String> = providers.of(SecretsManagerValueSource::class) {
 
 Only string secrets are supported. The `secretString` field of the response is returned directly.
 
-### **Deprecated.** `SecretBatchValueSource`
+### `SecretBatchValueSource`
 
 Retrieves multiple secrets using the paginated batch API, returning a `Map<String, String>` keyed by secret name:
 

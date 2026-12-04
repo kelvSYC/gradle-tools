@@ -66,8 +66,9 @@ checked first.
 Each `xmlFile` or `xpath` parses its file once; accessors on the result are lazy `map`s. `obtain()` runs again whenever
 a cached configuration is reused, so edits to the file are picked up.
 
-Gradle stores the result in the configuration cache in plaintext. Do not read secrets this way: read a file containing
-sensitive data inside a `@TaskAction` or `WorkAction` instead.
+The result is stored in the configuration cache only if something reads it during configuration. For a file with
+sensitive values, follow [Sensitive values](../../docs/sensitive-values.md): wire the provider into an `@Internal`
+task property or a worker parameter, read it only during execution, and never make it a task `@Input`.
 
 ## Groovy migration helpers
 

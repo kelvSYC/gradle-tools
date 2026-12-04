@@ -113,9 +113,9 @@ The file is parsed once; every accessor is a lazy `map` on the result. `obtain()
 configuration is reused, so edits to the file, to its includes, or to the allowed environment variables are picked
 up: Gradle compares the result, not a list of files, so includes need no declaring.
 
-Gradle stores the parsed object in the configuration cache in plaintext, including values substituted from environment
-variables. Do not read secrets this way: read a file containing sensitive data inside a `@TaskAction` or `WorkAction`
-instead.
+The result is stored in the configuration cache only if something reads it during configuration. For a file with
+sensitive values, follow [Sensitive values](../../docs/sensitive-values.md): wire the provider into an `@Internal`
+task property or a worker parameter, read it only during execution, and never make it a task `@Input`.
 
 ## Installation
 

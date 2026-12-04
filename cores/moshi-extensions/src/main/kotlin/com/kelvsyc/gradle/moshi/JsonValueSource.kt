@@ -13,13 +13,12 @@ import org.gradle.api.provider.ValueSourceParameters
  * malformed (including empty) or cannot be read, the build fails with an [org.gradle.api.InvalidUserDataException]
  * naming the file.
  *
- * **Configuration cache and sensitive files:** Gradle serializes the entire [JsonValue] result to the configuration
- * cache in plaintext when the cache is written. If the JSON file contains sensitive values — API keys, tokens,
- * passwords — those values will be stored in `.gradle/configuration-cache/`. This applies regardless of how the
- * resulting [org.gradle.api.provider.Provider] is stored: a task `@Input`, `@get:Internal`, or private `val` all
- * cause `obtain()` to run at configuration time and the parsed tree to be cached. For files containing sensitive
- * data, read and use the file entirely within a `@TaskAction` or [org.gradle.workers.WorkAction.execute] body
- * instead.
+ * **Configuration cache and sensitive values:** the result is computed when it is first needed and is not stored in
+ * the configuration cache, unless something reads it during configuration (`get()` in a build script or a plugin's
+ * `apply`). As a task `@Input` it is also recorded in plaintext in Gradle's execution history. For a sensitive value,
+ * wire the provider into an `@Internal` task property, a worker parameter or a build service parameter, and read it
+ * only during execution. See
+ * [Sensitive values](https://github.com/kelvSYC/gradle-tools/blob/main/docs/sensitive-values.md).
  */
 abstract class JsonValueSource : ValueSource<JsonValue, JsonValueSource.Parameters> {
     /**

@@ -61,9 +61,13 @@ lazily — the underlying service is not instantiated until the cache itself is 
 
 ## Value Sources
 
-**Note on configuration cache safety:** Gradle serializes the result of every `ValueSource.obtain()` call to the configuration cache in plaintext. Any credential or secret value returned by a `ValueSource` will be stored in `.gradle/configuration-cache/` and is readable by any process with access to the build directory. The `ValueSource` implementations in this component that retrieve credentials or secrets are deprecated for this reason. Retrieve sensitive values inside a `WorkAction` at task execution time instead — the value is resolved after the cache has been read and is never written to it.
+**Configuration cache and sensitive values:** a value source's result is computed when it is first needed and is
+not stored in the configuration cache unless something reads it during configuration. For a sensitive value, wire the
+provider into an `@Internal` task property, a worker parameter or a build service parameter, read it only during
+execution, and never make it a task `@Input`, which records it in plaintext in Gradle's execution history. See
+[Sensitive values](../../docs/sensitive-values.md).
 
-### **Deprecated.** `SecretsManagerValueSource`
+### `SecretsManagerValueSource`
 
 Retrieves a single string secret directly from Secrets Manager:
 
@@ -78,7 +82,7 @@ val secret: Provider<String> = providers.of(SecretsManagerValueSource::class) {
 
 Returns `null` and logs a warning if the call throws `SecretsManagerException`. Only string secrets are supported.
 
-### **Deprecated.** `SecretFromCacheValueSource`
+### `SecretFromCacheValueSource`
 
 Retrieves a single string secret from the in-memory cache:
 
@@ -91,7 +95,7 @@ val secret: Provider<String> = providers.of(SecretFromCacheValueSource::class) {
 }
 ```
 
-### **Deprecated.** `SecretBatchValueSource`
+### `SecretBatchValueSource`
 
 Retrieves multiple secrets in a single paginated batch call, returning a `Map<String, String>` keyed by secret
 name:

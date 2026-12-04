@@ -34,11 +34,15 @@ Both `regionId` and the credentials extension call are optional. Leave `regionId
 
 ## Value Sources
 
-### **Deprecated.** `GetAuthorizationTokenValueSource`
+### `GetAuthorizationTokenValueSource`
 
 Returns the base64-encoded `user:password` ECR authorization token for the caller's default registry.
 
-> **Deprecated — configuration cache unsafe.** Gradle serializes `ValueSource.obtain()` results to `.gradle/configuration-cache/` in plaintext at cache-write time. The token value is written to disk. See the class KDoc for full safety constraints, including the `@get:Internal` and private `val` caveats.
+**Configuration cache and sensitive values:** a value source's result is computed when it is first needed and is
+not stored in the configuration cache unless something reads it during configuration. For a sensitive value, wire the
+provider into an `@Internal` task property, a worker parameter or a build service parameter, read it only during
+execution, and never make it a task `@Input`, which records it in plaintext in Gradle's execution history. See
+[Sensitive values](../../docs/sensitive-values.md).
 
 **Repository authentication** is the common use case, but Gradle resolves `maven { credentials { } }` blocks at configuration time — any token obtained here will be stored in the cache regardless of how it was fetched. There is no deferred-credential mechanism. The pre-generation pattern avoids this ValueSource entirely:
 

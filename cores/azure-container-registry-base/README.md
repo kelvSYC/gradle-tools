@@ -166,9 +166,8 @@ Parameters:
 |---|---|---|
 | `service` | `Property<ContainerRepositoryClientBuildService>` | The build service supplying the repository-scoped Container Repository client |
 
-**Configuration cache note:** Results are serialized to the Gradle configuration cache, but these ValueSources
-only return non-sensitive string identifiers (repository names, tag names, digest hashes), so they are safe
-to use at configuration time.
+**Configuration cache note:** these value sources return only non-sensitive identifiers (repository names, tag names,
+digest hashes), so reading them during configuration, which stores the result in the configuration cache, is safe.
 
 ## See Also
 

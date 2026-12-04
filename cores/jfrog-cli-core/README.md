@@ -164,8 +164,9 @@ abstract class MyTask @Inject constructor(private val workers: WorkerExecutor) :
 
 ## Artifact Search Value Source
 
-`AbstractArtifactorySearchValueSource` runs `jf rt search` at configuration time and makes the JSON
-output available to the build graph as a typed `Provider`. Use it to query artifact metadata before tasks
+`AbstractArtifactorySearchValueSource` runs `jf rt search` when its value is first needed (during configuration if a
+build script reads it then, otherwise when the task using it runs) and makes the JSON output available to the build
+as a typed `Provider`. Use it to query artifact metadata before tasks
 run — for example, to check whether a version already exists or to find the latest build artifact.
 
 Extend it by implementing `buildSearchArgs()` (which CLI arguments identify the search) and

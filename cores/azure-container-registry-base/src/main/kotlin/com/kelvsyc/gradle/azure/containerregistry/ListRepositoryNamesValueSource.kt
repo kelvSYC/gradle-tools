@@ -9,7 +9,7 @@ import org.gradle.api.tasks.Internal
  * [ValueSource] implementation providing a list of all repository names in an Azure Container Registry.
  *
  * Returns the names of all repositories accessible via the registry service.
- * The result of `obtain()` is serialized to the Gradle configuration cache. This ValueSource only returns
+ * The result enters the configuration cache only if read during configuration. This ValueSource only returns
  * non-sensitive string identifiers (repository names), so it is safe to use at configuration time.
  */
 abstract class ListRepositoryNamesValueSource : ValueSource<List<String>, ListRepositoryNamesValueSource.Parameters> {
