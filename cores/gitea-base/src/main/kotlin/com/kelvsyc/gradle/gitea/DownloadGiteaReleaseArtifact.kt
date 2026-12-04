@@ -61,13 +61,16 @@ abstract class DownloadGiteaReleaseArtifact @Inject constructor(private val work
 
     @TaskAction
     fun execute() {
-        workers.noIsolation().submit(DownloadGiteaReleaseArtifactAction::class.java) {
-            service.set(this@DownloadGiteaReleaseArtifact.service)
-            owner.set(this@DownloadGiteaReleaseArtifact.owner)
-            repo.set(this@DownloadGiteaReleaseArtifact.repo)
-            tag.set(this@DownloadGiteaReleaseArtifact.tag)
-            assetNames.set(this@DownloadGiteaReleaseArtifact.assetNames)
-            outputDirectory.set(this@DownloadGiteaReleaseArtifact.outputDirectory)
-        }
+        workers.noIsolation().submit(DownloadGiteaReleaseArtifactAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: DownloadGiteaReleaseArtifactAction.Parameters) {
+        params.service.set(service)
+        params.owner.set(owner)
+        params.repo.set(repo)
+        params.tag.set(tag)
+        params.assetNames.set(assetNames)
+        params.outputDirectory.set(outputDirectory)
     }
 }

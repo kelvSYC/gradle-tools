@@ -47,10 +47,13 @@ abstract class CleanBuildInfo @Inject constructor(private val workers: WorkerExe
 
     @TaskAction
     fun run() {
-        workers.noIsolation().submit(CleanBuildInfoAction::class.java) {
-            jfCommand.set(this@CleanBuildInfo.jfCommand)
-            buildName.set(this@CleanBuildInfo.buildName)
-            buildNumber.set(this@CleanBuildInfo.buildNumber)
-        }
+        workers.noIsolation().submit(CleanBuildInfoAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: CleanBuildInfoAction.Parameters) {
+        params.jfCommand.set(jfCommand)
+        params.buildName.set(buildName)
+        params.buildNumber.set(buildNumber)
     }
 }

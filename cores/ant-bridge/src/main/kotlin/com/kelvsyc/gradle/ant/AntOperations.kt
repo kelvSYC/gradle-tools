@@ -119,16 +119,28 @@ abstract class AntOperations @Inject constructor(
             AntIsolation.CLASSLOADER -> workers.classLoaderIsolation {}
             AntIsolation.PROCESS -> workers.processIsolation {}
         }
-        queue.submit(AntWorkAction::class.java) {
-            nodes.set(resolved)
-            antClasspath.from(classpath)
-            baseDirectory.set(layout.projectDirectory)
-            resultProperties.set(results)
-            if (resultFile != null) {
-                this.resultFile.set(resultFile)
-            }
-        }
+        queue.submit(AntWorkAction::class.java) { configure(this, resolved, classpath, results, resultFile) }
         workers.await()
+    }
+
+    /**
+     * Copies the resolved [nodes], the Ant [classpath], the project directory as the base directory, the requested
+     * [results] and, when given, the [resultFile] to [params]. Internal: exposed for tests.
+     */
+    internal fun configure(
+        params: AntWorkAction.Parameters,
+        nodes: List<AntNode>,
+        classpath: FileCollection,
+        results: Set<String>,
+        resultFile: File?,
+    ) {
+        params.nodes.set(nodes)
+        params.antClasspath.from(classpath)
+        params.baseDirectory.set(layout.projectDirectory)
+        params.resultProperties.set(results)
+        if (resultFile != null) {
+            params.resultFile.set(resultFile)
+        }
     }
 
     private fun runForResults(

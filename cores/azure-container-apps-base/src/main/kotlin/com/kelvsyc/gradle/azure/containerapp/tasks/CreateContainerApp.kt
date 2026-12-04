@@ -67,16 +67,19 @@ abstract class CreateContainerApp @Inject constructor(
     /** Submits [CreateContainerAppAction]. */
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(CreateContainerAppAction::class.java) {
-            this.service.set(this@CreateContainerApp.environmentService)
-            this.containerAppName.set(this@CreateContainerApp.containerAppName)
-            this.imageUri.set(this@CreateContainerApp.imageUri)
-            this.location.set(this@CreateContainerApp.location)
-            this.ingressEnabled.set(this@CreateContainerApp.ingressEnabled)
-            this.targetPort.set(this@CreateContainerApp.targetPort)
-            this.minReplicas.set(this@CreateContainerApp.minReplicas)
-            this.maxReplicas.set(this@CreateContainerApp.maxReplicas)
-            this.envVars.set(this@CreateContainerApp.envVars)
-        }
+        workerExecutor.noIsolation().submit(CreateContainerAppAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: CreateContainerAppAction.Parameters) {
+        params.service.set(environmentService)
+        params.containerAppName.set(containerAppName)
+        params.imageUri.set(imageUri)
+        params.location.set(location)
+        params.ingressEnabled.set(ingressEnabled)
+        params.targetPort.set(targetPort)
+        params.minReplicas.set(minReplicas)
+        params.maxReplicas.set(maxReplicas)
+        params.envVars.set(envVars)
     }
 }

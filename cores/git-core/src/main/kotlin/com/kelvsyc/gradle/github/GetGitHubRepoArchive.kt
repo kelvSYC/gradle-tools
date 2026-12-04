@@ -85,14 +85,17 @@ abstract class GetGitHubRepoArchive @Inject constructor(private val workers: Wor
     @TaskAction
     fun run() {
         val queue = workers.noIsolation()
-        queue.submit(GitHubRepoArchiveAction::class.java) {
-            ghCommand.set(this@GetGitHubRepoArchive.ghCommand)
-            hostname.set(this@GetGitHubRepoArchive.hostname)
-            this@GetGitHubRepoArchive.tokenRef.orNull?.let { token.set(it.resolve()) }
-            owner.set(this@GetGitHubRepoArchive.owner)
-            repo.set(this@GetGitHubRepoArchive.repo)
-            ref.set(this@GetGitHubRepoArchive.ref)
-            outputFile.set(this@GetGitHubRepoArchive.outputFile)
-        }
+        queue.submit(GitHubRepoArchiveAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params], resolving [tokenRef]. Internal: exposed for tests. */
+    internal fun configure(params: GitHubRepoArchiveAction.Parameters) {
+        params.ghCommand.set(ghCommand)
+        params.hostname.set(hostname)
+        tokenRef.orNull?.let { params.token.set(it.resolve()) }
+        params.owner.set(owner)
+        params.repo.set(repo)
+        params.ref.set(ref)
+        params.outputFile.set(outputFile)
     }
 }

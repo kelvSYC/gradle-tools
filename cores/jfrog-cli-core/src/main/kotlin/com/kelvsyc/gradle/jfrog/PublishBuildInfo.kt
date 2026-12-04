@@ -76,13 +76,16 @@ abstract class PublishBuildInfo @Inject constructor(private val workers: WorkerE
 
     @TaskAction
     fun run() {
-        workers.noIsolation().submit(PublishBuildInfoAction::class.java) {
-            jfCommand.set(this@PublishBuildInfo.jfCommand)
-            serverUrl.set(this@PublishBuildInfo.serverUrl)
-            accessToken.set(this@PublishBuildInfo.accessTokenRef.get().resolve())
-            buildName.set(this@PublishBuildInfo.buildName)
-            buildNumber.set(this@PublishBuildInfo.buildNumber)
-            envExcludePatterns.set(this@PublishBuildInfo.envExcludePatterns)
-        }
+        workers.noIsolation().submit(PublishBuildInfoAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params], resolving [accessTokenRef]. Internal: exposed for tests. */
+    internal fun configure(params: PublishBuildInfoAction.Parameters) {
+        params.jfCommand.set(jfCommand)
+        params.serverUrl.set(serverUrl)
+        params.accessToken.set(accessTokenRef.get().resolve())
+        params.buildName.set(buildName)
+        params.buildNumber.set(buildNumber)
+        params.envExcludePatterns.set(envExcludePatterns)
     }
 }

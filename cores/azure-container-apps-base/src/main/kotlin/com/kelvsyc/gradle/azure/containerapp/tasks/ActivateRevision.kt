@@ -32,9 +32,12 @@ abstract class ActivateRevision @Inject constructor(
     /** Submits [ActivateRevisionAction]. */
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(ActivateRevisionAction::class.java) {
-            this.service.set(this@ActivateRevision.containerAppService)
-            this.revisionName.set(this@ActivateRevision.revisionName)
-        }
+        workerExecutor.noIsolation().submit(ActivateRevisionAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: ActivateRevisionAction.Parameters) {
+        params.service.set(containerAppService)
+        params.revisionName.set(revisionName)
     }
 }

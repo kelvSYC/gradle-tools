@@ -78,12 +78,20 @@ abstract class BatchUploadToAzureBlobStorage @Inject constructor(
     fun run() {
         val queue = workerExecutor.noIsolation()
         artifacts.get().forEach { (_, artifact) ->
-            queue.submit(UploadBlobAction::class.java) {
-                this.service.set(this@BatchUploadToAzureBlobStorage.service)
-                this.containerName.set(artifact.containerName)
-                this.blobName.set(artifact.blobName)
-                this.inputFile.set(artifact.inputFile)
-            }
+            queue.submit(UploadBlobAction::class.java) { configure(this, artifact) }
         }
+    }
+
+    /**
+     * Copies this task's [service] and the values of [artifact] to [params]. Internal: exposed for tests.
+     *
+     * @param params The parameters of the [UploadBlobAction] submitted for [artifact].
+     * @param artifact The artifact the submitted action uploads.
+     */
+    internal fun configure(params: UploadBlobAction.Parameters, artifact: Artifact) {
+        params.service.set(service)
+        params.containerName.set(artifact.containerName)
+        params.blobName.set(artifact.blobName)
+        params.inputFile.set(artifact.inputFile)
     }
 }

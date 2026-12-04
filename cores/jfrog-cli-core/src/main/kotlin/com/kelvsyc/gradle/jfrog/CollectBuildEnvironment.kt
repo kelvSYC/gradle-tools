@@ -66,12 +66,15 @@ abstract class CollectBuildEnvironment @Inject constructor(private val workers: 
 
     @TaskAction
     fun run() {
-        workers.noIsolation().submit(CollectBuildEnvironmentAction::class.java) {
-            jfCommand.set(this@CollectBuildEnvironment.jfCommand)
-            buildName.set(this@CollectBuildEnvironment.buildName)
-            buildNumber.set(this@CollectBuildEnvironment.buildNumber)
-            includePatterns.set(this@CollectBuildEnvironment.includePatterns)
-            excludePatterns.set(this@CollectBuildEnvironment.excludePatterns)
-        }
+        workers.noIsolation().submit(CollectBuildEnvironmentAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: CollectBuildEnvironmentAction.Parameters) {
+        params.jfCommand.set(jfCommand)
+        params.buildName.set(buildName)
+        params.buildNumber.set(buildNumber)
+        params.includePatterns.set(includePatterns)
+        params.excludePatterns.set(excludePatterns)
     }
 }

@@ -74,14 +74,16 @@ abstract class GetGitRemoteArchive @Inject constructor(private val workers: Work
     @TaskAction
     fun run() {
         val queue = workers.noIsolation()
-        queue.submit(GitRemoteArchiveAction::class.java) {
-            gitCommand.set(this@GetGitRemoteArchive.gitCommand)
-            remoteUrl.set(this@GetGitRemoteArchive.remoteUrl)
-            ref.set(this@GetGitRemoteArchive.ref)
-            paths.addAll(this@GetGitRemoteArchive.paths)
+        queue.submit(GitRemoteArchiveAction::class.java) { configure(this) }
+    }
 
-            outputFile.set(this@GetGitRemoteArchive.outputFile)
-            verbose.set(this@GetGitRemoteArchive.verbose)
-        }
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: GitRemoteArchiveAction.Parameters) {
+        params.gitCommand.set(gitCommand)
+        params.remoteUrl.set(remoteUrl)
+        params.ref.set(ref)
+        params.paths.addAll(paths)
+        params.outputFile.set(outputFile)
+        params.verbose.set(verbose)
     }
 }

@@ -1,15 +1,41 @@
 package com.kelvsyc.gradle.jfrog
 
 import com.kelvsyc.gradle.clients.CredentialReference
+import com.kelvsyc.gradle.jfrog.actions.ScanBuildAction
 import com.kelvsyc.gradle.plugins.JFrogCliPlugin
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import org.gradle.kotlin.dsl.apply
+import org.gradle.kotlin.dsl.newInstance
 import org.gradle.kotlin.dsl.register
 import org.gradle.testfixtures.ProjectBuilder
 
 class ScanBuildSpec : FunSpec() {
     init {
+        context("ScanBuild - worker parameter wiring") {
+            test("configure passes the task's own values to the worker parameters") {
+                val project = ProjectBuilder.builder().build()
+                val task = project.tasks.register<ScanBuild>("myTask") {
+                    jfCommand.set("/usr/local/bin/jf")
+                    serverUrl.set("https://artifactory.example.com")
+                    accessTokenRef.set(CredentialReference.Literal("token-value"))
+                    buildName.set("my-build")
+                    buildNumber.set("42")
+                    failBuild.set(true)
+                }.get()
+
+                val params = project.objects.newInstance<ScanBuildAction.Parameters>()
+                task.configure(params)
+
+                params.jfCommand.get() shouldBe "/usr/local/bin/jf"
+                params.serverUrl.get() shouldBe "https://artifactory.example.com"
+                params.accessToken.get() shouldBe "token-value"
+                params.buildName.get() shouldBe "my-build"
+                params.buildNumber.get() shouldBe "42"
+                params.failBuild.get() shouldBe true
+            }
+        }
+
         context("ScanBuild - property configuration") {
             test("buildName can be set and retrieved") {
                 val project = ProjectBuilder.builder().build()

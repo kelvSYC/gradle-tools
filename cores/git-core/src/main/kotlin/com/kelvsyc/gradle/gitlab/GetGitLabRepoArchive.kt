@@ -85,14 +85,17 @@ abstract class GetGitLabRepoArchive @Inject constructor(private val workers: Wor
     @TaskAction
     fun run() {
         val queue = workers.noIsolation()
-        queue.submit(GitLabRepoArchiveAction::class.java) {
-            glabCommand.set(this@GetGitLabRepoArchive.glabCommand)
-            hostname.set(this@GetGitLabRepoArchive.hostname)
-            this@GetGitLabRepoArchive.tokenRef.orNull?.let { token.set(it.resolve()) }
-            owner.set(this@GetGitLabRepoArchive.owner)
-            repo.set(this@GetGitLabRepoArchive.repo)
-            ref.set(this@GetGitLabRepoArchive.ref)
-            outputFile.set(this@GetGitLabRepoArchive.outputFile)
-        }
+        queue.submit(GitLabRepoArchiveAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params], resolving [tokenRef]. Internal: exposed for tests. */
+    internal fun configure(params: GitLabRepoArchiveAction.Parameters) {
+        params.glabCommand.set(glabCommand)
+        params.hostname.set(hostname)
+        tokenRef.orNull?.let { params.token.set(it.resolve()) }
+        params.owner.set(owner)
+        params.repo.set(repo)
+        params.ref.set(ref)
+        params.outputFile.set(outputFile)
     }
 }

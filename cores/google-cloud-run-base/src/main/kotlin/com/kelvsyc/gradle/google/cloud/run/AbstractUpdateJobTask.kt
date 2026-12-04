@@ -52,11 +52,14 @@ abstract class AbstractUpdateJobTask : DefaultTask() {
 
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(UpdateJobAction::class.java) {
-            this.service.set(this@AbstractUpdateJobTask.service)
-            this.jobName.set(this@AbstractUpdateJobTask.jobName)
-            this.imageUri.set(this@AbstractUpdateJobTask.imageUri)
-            this.envVars.set(this@AbstractUpdateJobTask.envVars)
-        }
+        workerExecutor.noIsolation().submit(UpdateJobAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: UpdateJobAction.Parameters) {
+        params.service.set(service)
+        params.jobName.set(jobName)
+        params.imageUri.set(imageUri)
+        params.envVars.set(envVars)
     }
 }

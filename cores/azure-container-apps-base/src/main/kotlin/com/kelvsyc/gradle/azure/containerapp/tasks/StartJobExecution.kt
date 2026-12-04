@@ -38,9 +38,12 @@ abstract class StartJobExecution @Inject constructor(
     /** Submits [StartJobExecutionAction]. */
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(StartJobExecutionAction::class.java) {
-            this.service.set(this@StartJobExecution.jobService)
-            this.executionNameFile.set(this@StartJobExecution.executionNameFile)
-        }
+        workerExecutor.noIsolation().submit(StartJobExecutionAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: StartJobExecutionAction.Parameters) {
+        params.service.set(jobService)
+        params.executionNameFile.set(executionNameFile)
     }
 }

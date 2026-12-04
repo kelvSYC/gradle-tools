@@ -86,12 +86,15 @@ abstract class GenerateDashDocset @Inject constructor(private val workers: Worke
         val queue = workers.processIsolation {
             classpath.from(workerClasspath)
         }
-        queue.submit(GenerateDashDocsetAction::class.java) {
-            dokkaOutputDirectory.set(this@GenerateDashDocset.dokkaOutputDirectory)
-            docsetName.set(this@GenerateDashDocset.docsetName)
-            bundleIdentifier.set(this@GenerateDashDocset.bundleIdentifier)
-            indexPage.set(this@GenerateDashDocset.indexPage)
-            docsetDirectory.set(this@GenerateDashDocset.docsetDirectory)
-        }
+        queue.submit(GenerateDashDocsetAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: GenerateDashDocsetAction.Parameters) {
+        params.dokkaOutputDirectory.set(dokkaOutputDirectory)
+        params.docsetName.set(docsetName)
+        params.bundleIdentifier.set(bundleIdentifier)
+        params.indexPage.set(indexPage)
+        params.docsetDirectory.set(docsetDirectory)
     }
 }

@@ -82,20 +82,24 @@ abstract class GitExport @Inject constructor(
     @TaskAction
     fun run() {
         val queue = workers.noIsolation()
-        queue.submit(GitRemoteArchiveAction::class.java) {
-            gitCommand.set(this@GitExport.gitCommand)
-            remoteUrl.set(this@GitExport.remoteUrl)
-            ref.set(this@GitExport.ref)
-            paths.addAll(this@GitExport.paths)
-
-            outputFile.set(tempZip)
-            verbose.set(this@GitExport.verbose)
-        }
+        queue.submit(GitRemoteArchiveAction::class.java) { configure(this, tempZip) }
 
         // Extract the temporary zip file
         fs.copy {
             from(ar.zipTree(tempZip))
             into(outputDirectory)
         }
+    }
+
+    /**
+     * Copies this task's properties to [params], directing the archive to [archive]. Internal: exposed for tests.
+     */
+    internal fun configure(params: GitRemoteArchiveAction.Parameters, archive: File) {
+        params.gitCommand.set(gitCommand)
+        params.remoteUrl.set(remoteUrl)
+        params.ref.set(ref)
+        params.paths.addAll(paths)
+        params.outputFile.set(archive)
+        params.verbose.set(verbose)
     }
 }

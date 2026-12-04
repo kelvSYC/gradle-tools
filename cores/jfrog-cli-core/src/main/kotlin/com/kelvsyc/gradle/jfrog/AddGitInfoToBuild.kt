@@ -46,10 +46,13 @@ abstract class AddGitInfoToBuild @Inject constructor(private val workers: Worker
 
     @TaskAction
     fun run() {
-        workers.noIsolation().submit(AddGitInfoToBuildAction::class.java) {
-            jfCommand.set(this@AddGitInfoToBuild.jfCommand)
-            buildName.set(this@AddGitInfoToBuild.buildName)
-            buildNumber.set(this@AddGitInfoToBuild.buildNumber)
-        }
+        workers.noIsolation().submit(AddGitInfoToBuildAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: AddGitInfoToBuildAction.Parameters) {
+        params.jfCommand.set(jfCommand)
+        params.buildName.set(buildName)
+        params.buildNumber.set(buildNumber)
     }
 }

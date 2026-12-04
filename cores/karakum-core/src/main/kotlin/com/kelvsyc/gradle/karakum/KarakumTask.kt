@@ -72,13 +72,19 @@ abstract class KarakumTask @Inject constructor(private val workers: WorkerExecut
 
     @TaskAction
     fun run() {
-        workers.noIsolation().submit(RunKarakumAction::class.java) {
-            karakumCommand.set(this@KarakumTask.karakumCommand)
-            inputFiles.from(this@KarakumTask.inputFiles)
-            if (this@KarakumTask.configFile.isPresent) {
-                configFile.set(this@KarakumTask.configFile.get().asFile.absolutePath)
-            }
-            outputDirectory.set(this@KarakumTask.outputDirectory.get().asFile.absolutePath)
+        workers.noIsolation().submit(RunKarakumAction::class.java) { configure(this) }
+    }
+
+    /**
+     * Copies this task's properties to [params]. The config file and output directory go as absolute paths, and the
+     * config file only when the task has one. Internal: exposed for tests.
+     */
+    internal fun configure(params: RunKarakumAction.Parameters) {
+        params.karakumCommand.set(karakumCommand)
+        params.inputFiles.from(inputFiles)
+        if (configFile.isPresent) {
+            params.configFile.set(configFile.get().asFile.absolutePath)
         }
+        params.outputDirectory.set(outputDirectory.get().asFile.absolutePath)
     }
 }

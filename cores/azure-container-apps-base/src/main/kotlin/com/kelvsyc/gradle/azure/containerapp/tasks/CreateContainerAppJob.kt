@@ -62,15 +62,18 @@ abstract class CreateContainerAppJob @Inject constructor(
     /** Submits [CreateContainerAppJobAction]. */
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(CreateContainerAppJobAction::class.java) {
-            this.service.set(this@CreateContainerAppJob.environmentService)
-            this.jobName.set(this@CreateContainerAppJob.jobName)
-            this.imageUri.set(this@CreateContainerAppJob.imageUri)
-            this.location.set(this@CreateContainerAppJob.location)
-            this.triggerType.set(this@CreateContainerAppJob.triggerType)
-            this.cronExpression.set(this@CreateContainerAppJob.cronExpression)
-            this.replicaCompletionCount.set(this@CreateContainerAppJob.replicaCompletionCount)
-            this.envVars.set(this@CreateContainerAppJob.envVars)
-        }
+        workerExecutor.noIsolation().submit(CreateContainerAppJobAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: CreateContainerAppJobAction.Parameters) {
+        params.service.set(environmentService)
+        params.jobName.set(jobName)
+        params.imageUri.set(imageUri)
+        params.location.set(location)
+        params.triggerType.set(triggerType)
+        params.cronExpression.set(cronExpression)
+        params.replicaCompletionCount.set(replicaCompletionCount)
+        params.envVars.set(envVars)
     }
 }

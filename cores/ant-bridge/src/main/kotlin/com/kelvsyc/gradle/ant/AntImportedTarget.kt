@@ -105,14 +105,20 @@ abstract class AntImportedTarget @Inject constructor(
             AntIsolation.CLASSLOADER -> workers.classLoaderIsolation {}
             AntIsolation.PROCESS -> workers.processIsolation {}
         }
-        queue.submit(AntTargetAction::class.java) {
-            buildFiles.set(topLevelBuildFiles)
-            baseDirectories.set(this@AntImportedTarget.baseDirectories)
-            seeds.set(this@AntImportedTarget.seeds)
-            upstreamExports.set(this@AntImportedTarget.upstreamExports)
-            target.set(this@AntImportedTarget.target)
-            exportFile.set(this@AntImportedTarget.exportedPropertiesFile)
-            antClasspath.from(this@AntImportedTarget.antClasspath)
-        }
+        queue.submit(AntTargetAction::class.java) { configure(this) }
+    }
+
+    /**
+     * Copies this task's properties to [params]. The build files sent are [topLevelBuildFiles], not [buildFiles], which
+     * is only the input declaration. Internal: exposed for tests.
+     */
+    internal fun configure(params: AntTargetAction.Parameters) {
+        params.buildFiles.set(topLevelBuildFiles)
+        params.baseDirectories.set(baseDirectories)
+        params.seeds.set(seeds)
+        params.upstreamExports.set(upstreamExports)
+        params.target.set(target)
+        params.exportFile.set(exportedPropertiesFile)
+        params.antClasspath.from(antClasspath)
     }
 }

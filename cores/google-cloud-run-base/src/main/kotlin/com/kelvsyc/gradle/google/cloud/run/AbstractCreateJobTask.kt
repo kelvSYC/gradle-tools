@@ -53,11 +53,14 @@ abstract class AbstractCreateJobTask : DefaultTask() {
 
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(CreateJobAction::class.java) {
-            this.service.set(this@AbstractCreateJobTask.service)
-            this.jobName.set(this@AbstractCreateJobTask.jobName)
-            this.imageUri.set(this@AbstractCreateJobTask.imageUri)
-            this.envVars.set(this@AbstractCreateJobTask.envVars)
-        }
+        workerExecutor.noIsolation().submit(CreateJobAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: CreateJobAction.Parameters) {
+        params.service.set(service)
+        params.jobName.set(jobName)
+        params.imageUri.set(imageUri)
+        params.envVars.set(envVars)
     }
 }

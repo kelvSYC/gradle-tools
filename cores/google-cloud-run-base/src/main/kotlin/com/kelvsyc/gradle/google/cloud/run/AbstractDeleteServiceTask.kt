@@ -39,9 +39,12 @@ abstract class AbstractDeleteServiceTask : DefaultTask() {
 
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(DeleteServiceAction::class.java) {
-            this.service.set(this@AbstractDeleteServiceTask.service)
-            this.serviceName.set(this@AbstractDeleteServiceTask.serviceName)
-        }
+        workerExecutor.noIsolation().submit(DeleteServiceAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: DeleteServiceAction.Parameters) {
+        params.service.set(service)
+        params.serviceName.set(serviceName)
     }
 }
