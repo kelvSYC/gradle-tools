@@ -348,7 +348,7 @@ abstract class MyConfigValueSource :
 
 // Usage:
 val config: Provider<Properties> = providers.of(MyConfigValueSource::class.java) {
-    it.parameters.resourcePath.set("defaults.properties")
+    parameters.resourcePath.set("defaults.properties")
 }
 ```
 
@@ -360,7 +360,7 @@ Reads a classpath resource as a `String`.
 
 ```kotlin
 val version: Provider<String> = providers.of(StringResourceValueSource::class.java) {
-    it.parameters.resourcePath.set("version.txt")
+    parameters.resourcePath.set("version.txt")
 }
 ```
 
@@ -370,7 +370,7 @@ Reads a classpath resource as a `Properties` object.
 
 ```kotlin
 val defaults: Provider<Properties> = providers.of(PropertiesResourceValueSource::class.java) {
-    it.parameters.resourcePath.set("defaults.properties")
+    parameters.resourcePath.set("defaults.properties")
 }
 ```
 

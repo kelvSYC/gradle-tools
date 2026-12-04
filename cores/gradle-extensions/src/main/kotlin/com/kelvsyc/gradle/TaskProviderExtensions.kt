@@ -3,17 +3,16 @@ package com.kelvsyc.gradle
 import org.gradle.api.Task
 import org.gradle.api.tasks.TaskProvider
 
-// Internal workaround since Gradle libraries do not treat Action<in T> as T.() -> Unit
-internal fun <T : Task> TaskProvider<T>.configureKt(action: T.() -> Unit) = configure(action)
-
 /**
  * Configures the task with an additional action.
  *
  * Syntactic shorthand for [configure][TaskProvider.configure]` { `[doLast][Task.doLast]` { action(this) } }`
  */
-fun <T : Task> TaskProvider<T>.doLast(action: T.() -> Unit) = configureKt {
+fun <T : Task> TaskProvider<T>.doLast(action: T.() -> Unit) = configure {
+    // Inside the nested Action, `this` is the plain Task; keep the typed T for action.
+    val task = this
     doLast {
-        action(this)
+        action(task)
     }
 }
 
@@ -22,8 +21,10 @@ fun <T : Task> TaskProvider<T>.doLast(action: T.() -> Unit) = configureKt {
  *
  * Syntactic shorthand for [configure][TaskProvider.configure]` { `[doFirst][Task.doFirst]` { action(this) } }`
  */
-fun <T : Task> TaskProvider<T>.doFirst(action: T.() -> Unit) = configureKt {
+fun <T : Task> TaskProvider<T>.doFirst(action: T.() -> Unit) = configure {
+    // Inside the nested Action, `this` is the plain Task; keep the typed T for action.
+    val task = this
     doFirst {
-        action(this)
+        action(task)
     }
 }

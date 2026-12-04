@@ -12,7 +12,7 @@ class AbstractResourceValueSourceSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
 
             val provider = project.providers.of(StringResourceValueSource::class.java) {
-                it.parameters.resourcePath.set("test-resource.txt")
+                parameters.resourcePath.set("test-resource.txt")
             }
 
             provider.isPresent.shouldBeTrue()
@@ -23,7 +23,7 @@ class AbstractResourceValueSourceSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
 
             val provider = project.providers.of(StringResourceValueSource::class.java) {
-                it.parameters.resourcePath.set("nonexistent-resource.txt")
+                parameters.resourcePath.set("nonexistent-resource.txt")
             }
 
             provider.isPresent.shouldBeFalse()
@@ -33,7 +33,7 @@ class AbstractResourceValueSourceSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
 
             val provider = project.providers.of(PropertiesResourceValueSource::class.java) {
-                it.parameters.resourcePath.set("test-resource.properties")
+                parameters.resourcePath.set("test-resource.properties")
             }
 
             provider.isPresent.shouldBeTrue()
@@ -45,7 +45,7 @@ class AbstractResourceValueSourceSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
 
             val provider = project.providers.of(PropertiesResourceValueSource::class.java) {
-                it.parameters.resourcePath.set("nonexistent.properties")
+                parameters.resourcePath.set("nonexistent.properties")
             }
 
             provider.isPresent.shouldBeFalse()

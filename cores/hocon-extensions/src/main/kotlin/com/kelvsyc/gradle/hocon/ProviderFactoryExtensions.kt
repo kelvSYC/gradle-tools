@@ -4,15 +4,6 @@ import org.gradle.api.Action
 import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
-import org.gradle.api.provider.ValueSource
-import org.gradle.api.provider.ValueSourceParameters
-import org.gradle.api.provider.ValueSourceSpec
-import kotlin.reflect.KClass
-
-private fun <T : Any, P : ValueSourceParameters> ProviderFactory.ofKt(
-    valueSourceType: KClass<out ValueSource<T, P>>,
-    configuration: ValueSourceSpec<P>.() -> Unit
-) = of(valueSourceType.java) { configuration(it) }
 
 /**
  * Returns a [Provider] providing a [HoconObject] parsed from a HOCON file.
@@ -21,7 +12,7 @@ private fun <T : Any, P : ValueSourceParameters> ProviderFactory.ofKt(
  * @see HoconValueSource
  */
 fun ProviderFactory.hoconFile(file: RegularFile): Provider<HoconObject> =
-    ofKt(HoconValueSource::class) {
+    of(HoconValueSource::class.java) {
         parameters.inputFile.set(file)
     }
 
@@ -32,7 +23,7 @@ fun ProviderFactory.hoconFile(file: RegularFile): Provider<HoconObject> =
  * @see HoconValueSource
  */
 fun ProviderFactory.hoconFile(file: Provider<RegularFile>): Provider<HoconObject> =
-    ofKt(HoconValueSource::class) {
+    of(HoconValueSource::class.java) {
         parameters.inputFile.set(file)
     }
 
@@ -47,7 +38,7 @@ fun ProviderFactory.hoconFile(file: Provider<RegularFile>): Provider<HoconObject
 fun ProviderFactory.hoconFile(
     file: RegularFile,
     configure: Action<in HoconValueSource.Parameters>,
-): Provider<HoconObject> = ofKt(HoconValueSource::class) {
+): Provider<HoconObject> = of(HoconValueSource::class.java) {
     parameters.inputFile.set(file)
     configure.execute(parameters)
 }
@@ -63,7 +54,7 @@ fun ProviderFactory.hoconFile(
 fun ProviderFactory.hoconFile(
     file: Provider<RegularFile>,
     configure: Action<in HoconValueSource.Parameters>,
-): Provider<HoconObject> = ofKt(HoconValueSource::class) {
+): Provider<HoconObject> = of(HoconValueSource::class.java) {
     parameters.inputFile.set(file)
     configure.execute(parameters)
 }
