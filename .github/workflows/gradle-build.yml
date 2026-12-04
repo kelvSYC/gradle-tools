@@ -265,15 +265,10 @@ jobs:
           build-scan-publish: true
           build-scan-terms-of-use-url: "https://gradle.com/help/legal-terms-of-use"
           build-scan-terms-of-use-agree: "yes"
-      - name: Delete existing snapshot versions
-        run: |
-          for pkg in $(gh api -H "Accept: application/vnd.github+json" "/user/packages?package_type=maven&per_page=100" --jq '.[].name'); do
-            for ver_id in $(gh api -H "Accept: application/vnd.github+json" "/user/packages/maven/${pkg}/versions?per_page=100" --jq '.[] | select(.name | test("-SNAPSHOT$"; "i")) | .id'); do
-              gh api -X DELETE -H "Accept: application/vnd.github+json" "/user/packages/maven/${pkg}/versions/${ver_id}" || true
-            done
-          done
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # No cleanup step: GitHub Packages keeps one package version per X.Y.Z-SNAPSHOT and adds each publish as
+      # timestamped files under it, which Maven and Gradle resolve to the newest. Deleting that version before
+      # publishing raced the upload (409 Conflict right after the delete, 404 Not Found when another run's delete
+      # landed mid-upload) and listed every package of the owner's account, not just this repository's.
       - name: Publish Snapshot
         run: ./gradlew ":publish" -Dsemver.stage=snapshot -Dsemver.scope=patch
         env:
