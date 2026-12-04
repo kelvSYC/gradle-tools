@@ -83,6 +83,8 @@ abstract class GitExport @Inject constructor(
     fun run() {
         val queue = workers.noIsolation()
         queue.submit(GitRemoteArchiveAction::class.java) { configure(this, tempZip) }
+        // Submitted work may run in parallel with the rest of this action: wait for the archive before extracting it.
+        queue.await()
 
         // Extract the temporary zip file
         fs.copy {
