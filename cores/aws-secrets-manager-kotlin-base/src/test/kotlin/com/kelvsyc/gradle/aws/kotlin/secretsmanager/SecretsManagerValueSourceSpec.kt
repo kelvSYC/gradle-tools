@@ -27,7 +27,7 @@ class SecretsManagerValueSourceSpec : FunSpec() {
             }
 
             @Suppress("DEPRECATION")
-            val provider = project.providers.ofKt(SecretsManagerValueSource::class) {
+            val provider = project.providers.of(SecretsManagerValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.secretName.set("my-secret")
             }
@@ -48,7 +48,7 @@ class SecretsManagerValueSourceSpec : FunSpec() {
             } throws SecretsManagerException("not found")
 
             @Suppress("DEPRECATION")
-            val provider = project.providers.ofKt(SecretsManagerValueSource::class) {
+            val provider = project.providers.of(SecretsManagerValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.secretName.set("missing-secret")
             }

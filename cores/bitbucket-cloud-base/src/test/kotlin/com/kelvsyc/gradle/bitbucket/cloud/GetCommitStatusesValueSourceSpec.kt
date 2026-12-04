@@ -36,7 +36,7 @@ class GetCommitStatusesValueSourceSpec : FunSpec() {
             every { call2.execute() } returns Response.success(page2)
             every { client.getCommitStatusesPage("https://api.bitbucket.org/2.0/next-page") } returns call2
 
-            val provider = project.providers.ofKt(GetCommitStatusesValueSource::class) {
+            val provider = project.providers.of(GetCommitStatusesValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.workspace.set("myworkspace")
                 parameters.repoSlug.set("my-repo")

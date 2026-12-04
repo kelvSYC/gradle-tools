@@ -45,7 +45,7 @@ class SecretBatchValueSourceSpec : FunSpec() {
             every { client.batchGetSecretValuePaginator(capture(requestSlot)) } returns paginator
 
             @Suppress("DEPRECATION")
-            val provider = project.providers.ofKt(SecretBatchValueSource::class) {
+            val provider = project.providers.of(SecretBatchValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.secretIds.set(setOf("secret-one", "secret-two"))
             }

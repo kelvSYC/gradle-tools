@@ -38,7 +38,7 @@ class DescribeRepositoriesValueSourceSpec : FunSpec() {
 
             every { client.describeRepositoriesPaginator(any<DescribeRepositoriesRequest>()) } returns paginator
 
-            val provider = project.providers.ofKt(DescribeRepositoriesValueSource::class) {
+            val provider = project.providers.of(DescribeRepositoriesValueSource::class.java) {
                 parameters.service.set(service)
             }
             val result = provider.get()

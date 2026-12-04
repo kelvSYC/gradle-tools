@@ -27,7 +27,7 @@ class GetRepositoryEndpointValueSourceSpec : FunSpec() {
             coEvery { response.repositoryEndpoint } returns "https://example.codeartifact.amazonaws.com/"
             coEvery { client.getRepositoryEndpoint(capture(slot)) } returns response
 
-            val provider = project.providers.ofKt(GetRepositoryEndpointValueSource::class) {
+            val provider = project.providers.of(GetRepositoryEndpointValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")
@@ -53,7 +53,7 @@ class GetRepositoryEndpointValueSourceSpec : FunSpec() {
             coEvery { response.repositoryEndpoint } returns "https://example.codeartifact.amazonaws.com/"
             coEvery { client.getRepositoryEndpoint(capture(slot)) } returns response
 
-            val provider = project.providers.ofKt(GetRepositoryEndpointValueSource::class) {
+            val provider = project.providers.of(GetRepositoryEndpointValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")
@@ -77,7 +77,7 @@ class GetRepositoryEndpointValueSourceSpec : FunSpec() {
             coEvery { response.repositoryEndpoint } returns null
             coEvery { client.getRepositoryEndpoint(any()) } returns response
 
-            val provider = project.providers.ofKt(GetRepositoryEndpointValueSource::class) {
+            val provider = project.providers.of(GetRepositoryEndpointValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")

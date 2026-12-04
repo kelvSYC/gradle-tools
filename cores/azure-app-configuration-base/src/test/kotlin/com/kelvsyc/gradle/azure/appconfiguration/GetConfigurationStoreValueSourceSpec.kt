@@ -33,7 +33,7 @@ class GetConfigurationStoreValueSourceSpec : FunSpec() {
                 this.parameters.resourceGroup.set("rg")
             }
 
-            val provider = project.providers.ofKt(GetConfigurationStoreValueSource::class) {
+            val provider = project.providers.of(GetConfigurationStoreValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.storeName.set("my-store")
             }
@@ -57,7 +57,7 @@ class GetConfigurationStoreValueSourceSpec : FunSpec() {
                 this.parameters.resourceGroup.set("rg")
             }
 
-            val provider = project.providers.ofKt(GetConfigurationStoreValueSource::class) {
+            val provider = project.providers.of(GetConfigurationStoreValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.storeName.set("missing-store")
             }
@@ -83,7 +83,7 @@ class GetConfigurationStoreValueSourceSpec : FunSpec() {
                 this.parameters.resourceGroup.set("rg")
             }
 
-            val provider = project.providers.ofKt(GetConfigurationStoreValueSource::class) {
+            val provider = project.providers.of(GetConfigurationStoreValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.storeName.set("provisioning-store")
             }
@@ -110,7 +110,7 @@ class GetConfigurationStoreValueSourceSpec : FunSpec() {
                 this.parameters.resourceGroup.set("my-resource-group")
             }
 
-            val provider = project.providers.ofKt(GetConfigurationStoreValueSource::class) {
+            val provider = project.providers.of(GetConfigurationStoreValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.storeName.set("test-store")
             }

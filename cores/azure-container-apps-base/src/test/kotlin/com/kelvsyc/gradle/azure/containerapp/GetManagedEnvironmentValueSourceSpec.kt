@@ -33,7 +33,7 @@ class GetManagedEnvironmentValueSourceSpec : FunSpec() {
             every { managedEnvs.getByResourceGroup("my-rg", "my-env") } returns env
             every { env.defaultDomain() } returns "my-env.eastus.azurecontainerapps.io"
 
-            val provider = project.providers.ofKt(GetManagedEnvironmentValueSource::class) {
+            val provider = project.providers.of(GetManagedEnvironmentValueSource::class.java) {
                 parameters.service.set(service)
             }
             provider.orNull shouldBe "my-env.eastus.azurecontainerapps.io"

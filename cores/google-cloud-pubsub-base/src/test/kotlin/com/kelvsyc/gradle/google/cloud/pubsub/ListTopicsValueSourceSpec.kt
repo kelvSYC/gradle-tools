@@ -29,7 +29,7 @@ class ListTopicsValueSourceSpec : FunSpec() {
             val slot = slot<ListTopicsRequest>()
             every { client.listTopics(capture(slot)) } returns paged
 
-            val provider = project.providers.ofKt(ListTopicsValueSource::class) {
+            val provider = project.providers.of(ListTopicsValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectId.set("p")
             }

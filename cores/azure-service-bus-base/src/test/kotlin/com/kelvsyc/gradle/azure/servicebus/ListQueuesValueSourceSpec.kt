@@ -25,7 +25,7 @@ class ListQueuesValueSourceSpec : FunSpec() {
             every { paged.iterator() } returns mutableListOf(q1, q2).iterator()
             every { client.listQueues() } returns paged
 
-            val provider = project.providers.ofKt(ListQueuesValueSource::class) {
+            val provider = project.providers.of(ListQueuesValueSource::class.java) {
                 parameters.service.set(service)
             }
 

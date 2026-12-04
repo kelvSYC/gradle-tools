@@ -28,7 +28,7 @@ class ListTopicSubscriptionsValueSourceSpec : FunSpec() {
             val slot = slot<ListTopicSubscriptionsRequest>()
             every { client.listTopicSubscriptions(capture(slot)) } returns paged
 
-            val provider = project.providers.ofKt(ListTopicSubscriptionsValueSource::class) {
+            val provider = project.providers.of(ListTopicSubscriptionsValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectId.set("p")
                 parameters.topicId.set("my-topic")

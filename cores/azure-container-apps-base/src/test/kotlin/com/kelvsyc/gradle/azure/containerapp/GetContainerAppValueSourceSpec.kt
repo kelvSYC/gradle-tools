@@ -27,7 +27,7 @@ class GetContainerAppValueSourceSpec : FunSpec() {
             every { config.ingress() } returns ingress
             every { ingress.fqdn() } returns "my-app.eastus.azurecontainerapps.io"
 
-            val provider = project.providers.ofKt(GetContainerAppValueSource::class) {
+            val provider = project.providers.of(GetContainerAppValueSource::class.java) {
                 parameters.service.set(service)
             }
             provider.orNull shouldBe "my-app.eastus.azurecontainerapps.io"

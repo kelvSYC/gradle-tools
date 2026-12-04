@@ -26,7 +26,7 @@ class GetConfigurationSettingValueSourceSpec : FunSpec() {
             val setting = ConfigurationSetting().setKey("app.name").setValue("hello")
             every { client.getConfigurationSetting(capture(keySlot), null) } returns setting
 
-            val provider = project.providers.ofKt(GetConfigurationSettingValueSource::class) {
+            val provider = project.providers.of(GetConfigurationSettingValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.key.set("app.name")
             }
@@ -48,7 +48,7 @@ class GetConfigurationSettingValueSourceSpec : FunSpec() {
                 .setContentType("application/vnd.microsoft.appconfig.keyvaultref+json;charset=utf-8")
             every { client.getConfigurationSetting(any(), null) } returns kvSetting
 
-            val provider = project.providers.ofKt(GetConfigurationSettingValueSource::class) {
+            val provider = project.providers.of(GetConfigurationSettingValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.key.set("kv-ref")
             }
@@ -67,7 +67,7 @@ class GetConfigurationSettingValueSourceSpec : FunSpec() {
             every { client.getConfigurationSetting(any(), null) } throws
                 ResourceNotFoundException("not found", null)
 
-            val provider = project.providers.ofKt(GetConfigurationSettingValueSource::class) {
+            val provider = project.providers.of(GetConfigurationSettingValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.key.set("missing-key")
             }
@@ -88,7 +88,7 @@ class GetConfigurationSettingValueSourceSpec : FunSpec() {
             val setting = ConfigurationSetting().setKey("app.config").setValue("prod-value")
             every { client.getConfigurationSetting(capture(keySlot), capture(labelSlot)) } returns setting
 
-            val provider = project.providers.ofKt(GetConfigurationSettingValueSource::class) {
+            val provider = project.providers.of(GetConfigurationSettingValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.key.set("app.config")
                 parameters.label.set("prod")

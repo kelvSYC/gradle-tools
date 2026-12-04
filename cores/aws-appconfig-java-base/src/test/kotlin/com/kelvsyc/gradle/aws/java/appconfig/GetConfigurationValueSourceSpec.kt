@@ -33,7 +33,7 @@ class GetConfigurationValueSourceSpec : FunSpec() {
             every { configResponse.nextPollConfigurationToken() } returns "next-token"
             every { client.getLatestConfiguration(any<GetLatestConfigurationRequest>()) } returns configResponse
 
-            val provider = project.providers.ofKt(GetConfigurationValueSource::class) {
+            val provider = project.providers.of(GetConfigurationValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.applicationIdentifier.set("my-app")
                 parameters.environmentIdentifier.set("production")
@@ -54,7 +54,7 @@ class GetConfigurationValueSourceSpec : FunSpec() {
                 client.startConfigurationSession(any<StartConfigurationSessionRequest>())
             } throws AppConfigDataException.builder().message("not found").build()
 
-            val provider = project.providers.ofKt(GetConfigurationValueSource::class) {
+            val provider = project.providers.of(GetConfigurationValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.applicationIdentifier.set("missing-app")
                 parameters.environmentIdentifier.set("production")

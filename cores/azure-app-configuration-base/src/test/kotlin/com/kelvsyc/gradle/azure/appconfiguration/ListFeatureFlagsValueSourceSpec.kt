@@ -28,7 +28,7 @@ class ListFeatureFlagsValueSourceSpec : FunSpec() {
             every { client.listConfigurationSettings(any()) } returns
                 mockk { every { iterator() } returns mutableListOf(flag1, flag2).iterator() }
 
-            val provider = project.providers.ofKt(ListFeatureFlagsValueSource::class) {
+            val provider = project.providers.of(ListFeatureFlagsValueSource::class.java) {
                 parameters.service.set(service)
             }
 
@@ -46,7 +46,7 @@ class ListFeatureFlagsValueSourceSpec : FunSpec() {
             every { client.listConfigurationSettings(any()) } returns
                 mockk { every { iterator() } returns mutableListOf<FeatureFlagConfigurationSetting>().iterator() }
 
-            val provider = project.providers.ofKt(ListFeatureFlagsValueSource::class) {
+            val provider = project.providers.of(ListFeatureFlagsValueSource::class.java) {
                 parameters.service.set(service)
             }
 
@@ -65,7 +65,7 @@ class ListFeatureFlagsValueSourceSpec : FunSpec() {
             every { client.listConfigurationSettings(any()) } returns
                 mockk { every { iterator() } returns mutableListOf(flag).iterator() }
 
-            val provider = project.providers.ofKt(ListFeatureFlagsValueSource::class) {
+            val provider = project.providers.of(ListFeatureFlagsValueSource::class.java) {
                 parameters.service.set(service)
             }
 
@@ -84,7 +84,7 @@ class ListFeatureFlagsValueSourceSpec : FunSpec() {
             every { client.listConfigurationSettings(capture(selectorSlot)) } returns
                 mockk { every { iterator() } returns mutableListOf<FeatureFlagConfigurationSetting>().iterator() }
 
-            val provider = project.providers.ofKt(ListFeatureFlagsValueSource::class) {
+            val provider = project.providers.of(ListFeatureFlagsValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.label.set("prod")
             }

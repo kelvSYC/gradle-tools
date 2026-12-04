@@ -40,7 +40,7 @@ class ListSnapshotsValueSourceSpec : FunSpec() {
                         listOf(readySnapshot1, readySnapshot2, archivedSnapshot).toMutableList().iterator()
                 }
 
-            val provider = project.providers.ofKt(ListSnapshotsValueSource::class) {
+            val provider = project.providers.of(ListSnapshotsValueSource::class.java) {
                 parameters.service.set(service)
             }
             val result = provider.get()
@@ -60,7 +60,7 @@ class ListSnapshotsValueSourceSpec : FunSpec() {
             every { client.listSnapshots(any()) } returns
                 mockk { every { iterator() } returns listOf<ConfigurationSnapshot>().toMutableList().iterator() }
 
-            val provider = project.providers.ofKt(ListSnapshotsValueSource::class) {
+            val provider = project.providers.of(ListSnapshotsValueSource::class.java) {
                 parameters.service.set(service)
             }
             val result = provider.get()
@@ -84,7 +84,7 @@ class ListSnapshotsValueSourceSpec : FunSpec() {
             every { client.listSnapshots(any()) } returns
                 mockk { every { iterator() } returns listOf(snapshot).toMutableList().iterator() }
 
-            val provider = project.providers.ofKt(ListSnapshotsValueSource::class) {
+            val provider = project.providers.of(ListSnapshotsValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.nameFilter.set("prod*")
             }

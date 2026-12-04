@@ -21,7 +21,7 @@ class ImdsValueSourceSpec : FunSpec() {
             val pathSlot = slot<String>()
             every { client.get(capture(pathSlot)) } returns Ec2MetadataResponse.create("i-0123456789abcdef0")
 
-            val provider = project.providers.ofKt(ImdsValueSource::class) {
+            val provider = project.providers.of(ImdsValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.path.set("/latest/meta-data/instance-id")
             }

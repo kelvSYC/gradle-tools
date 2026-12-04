@@ -27,7 +27,7 @@ class AbstractInstanceIdentityValueSourceSpec : FunSpec() {
                 client.get(AbstractInstanceIdentityValueSource.DOCUMENT_REQUEST_PATH)
             } returns "document-content"
 
-            val provider = project.providers.ofKt(StringInstanceIdentityValueSource::class) {
+            val provider = project.providers.of(StringInstanceIdentityValueSource::class.java) {
                 parameters.service.set(service)
             }
 
@@ -41,7 +41,7 @@ class AbstractInstanceIdentityValueSourceSpec : FunSpec() {
             val service = project.gradle.sharedServices.registerIfAbsent("imds", MockImdsClientBuildService::class)
             coEvery { client.get(any()) } throws EC2MetadataError(HttpStatusCode.NotFound, "not found")
 
-            val provider = project.providers.ofKt(StringInstanceIdentityValueSource::class) {
+            val provider = project.providers.of(StringInstanceIdentityValueSource::class.java) {
                 parameters.service.set(service)
             }
 

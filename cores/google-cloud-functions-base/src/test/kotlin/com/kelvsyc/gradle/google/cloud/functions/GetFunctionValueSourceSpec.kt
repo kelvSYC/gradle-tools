@@ -32,7 +32,7 @@ class GetFunctionValueSourceSpec : FunSpec() {
             val requestSlot = slot<GetFunctionRequest>()
             every { client.getFunction(capture(requestSlot)) } returns function
 
-            val provider = project.providers.ofKt(GetFunctionValueSource::class) {
+            val provider = project.providers.of(GetFunctionValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.functionName.set("projects/my-project/locations/us-central1/functions/my-function")
             }
@@ -57,7 +57,7 @@ class GetFunctionValueSourceSpec : FunSpec() {
 
             every { client.getFunction(any<GetFunctionRequest>()) } returns function
 
-            val provider = project.providers.ofKt(GetFunctionValueSource::class) {
+            val provider = project.providers.of(GetFunctionValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.functionName.set("projects/my-project/locations/us-central1/functions/my-function")
             }

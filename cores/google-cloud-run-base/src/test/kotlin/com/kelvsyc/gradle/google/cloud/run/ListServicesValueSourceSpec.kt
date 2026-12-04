@@ -37,7 +37,7 @@ class ListServicesValueSourceSpec : FunSpec() {
             val parentSlot = slot<String>()
             every { client.listServices(capture(parentSlot)) } returns paged
 
-            val provider = project.providers.ofKt(ListServicesValueSource::class) {
+            val provider = project.providers.of(ListServicesValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectId.set("p")
                 parameters.location.set("us-central1")
@@ -64,7 +64,7 @@ class ListServicesValueSourceSpec : FunSpec() {
 
             every { client.listServices(any<String>()) } returns paged
 
-            val provider = project.providers.ofKt(ListServicesValueSource::class) {
+            val provider = project.providers.of(ListServicesValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectId.set("p")
                 parameters.location.set("us-central1")

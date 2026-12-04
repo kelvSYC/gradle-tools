@@ -25,7 +25,7 @@ class GetFunctionConfigurationValueSourceSpec : FunSpec() {
             every { response.functionArn() } returns "arn:aws:lambda:us-east-1:123:function:my-fn:42"
             every { client.getFunctionConfiguration(capture(slot)) } returns response
 
-            val provider = project.providers.ofKt(GetFunctionConfigurationValueSource::class) {
+            val provider = project.providers.of(GetFunctionConfigurationValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.functionName.set("my-fn")
                 parameters.qualifier.set("42")
@@ -44,7 +44,7 @@ class GetFunctionConfigurationValueSourceSpec : FunSpec() {
             val service = project.gradle.sharedServices.registerIfAbsent("lambda", MockLambdaClientBuildService::class)
             every { client.getFunctionConfiguration(any<GetFunctionConfigurationRequest>()) } throws LambdaException.builder().message("not found").build()
 
-            val provider = project.providers.ofKt(GetFunctionConfigurationValueSource::class) {
+            val provider = project.providers.of(GetFunctionConfigurationValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.functionName.set("missing")
             }

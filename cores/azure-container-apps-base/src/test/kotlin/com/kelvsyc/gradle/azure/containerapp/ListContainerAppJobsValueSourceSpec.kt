@@ -38,7 +38,7 @@ class ListContainerAppJobsValueSourceSpec : FunSpec() {
             every { manager.jobs() } returns jobs
             every { jobs.listByResourceGroup("my-rg") } returns paged
 
-            val provider = project.providers.ofKt(ListContainerAppJobsValueSource::class) {
+            val provider = project.providers.of(ListContainerAppJobsValueSource::class.java) {
                 parameters.service.set(service)
             }
             provider.orNull shouldBe listOf("job-one", "job-two")

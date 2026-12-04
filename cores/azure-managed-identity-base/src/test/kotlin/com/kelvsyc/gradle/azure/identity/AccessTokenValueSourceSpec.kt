@@ -27,7 +27,7 @@ class AccessTokenValueSourceSpec : FunSpec() {
             every { credential.getToken(capture(contextSlot)) } returns Mono.just(accessToken)
 
             @Suppress("DEPRECATION")
-            val provider = project.providers.ofKt(AccessTokenValueSource::class) {
+            val provider = project.providers.of(AccessTokenValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.scopes.add("https://management.azure.com/.default")
             }

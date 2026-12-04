@@ -46,7 +46,7 @@ class GetRevisionValueSourceSpec : FunSpec() {
             every { revisions.getRevision("my-rg", "my-app", "my-app--abc123") } returns revision
             every { revision.runningState().toString() } returns "Running"
 
-            val provider = project.providers.ofKt(GetRevisionValueSource::class) {
+            val provider = project.providers.of(GetRevisionValueSource::class.java) {
                 parameters.service.set(appService)
                 parameters.revisionName.set("my-app--abc123")
             }

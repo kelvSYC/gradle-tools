@@ -29,7 +29,7 @@ class DescribeKeyValueSourceSpec : FunSpec() {
             every { response.keyMetadata() } returns metadata
             every { client.describeKey(capture(slot)) } returns response
 
-            val provider = project.providers.ofKt(DescribeKeyValueSource::class) {
+            val provider = project.providers.of(DescribeKeyValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.keyId.set("alias/my-key")
             }
@@ -48,7 +48,7 @@ class DescribeKeyValueSourceSpec : FunSpec() {
                 client.describeKey(any<DescribeKeyRequest>())
             } throws KmsException.builder().message("not found").build()
 
-            val provider = project.providers.ofKt(DescribeKeyValueSource::class) {
+            val provider = project.providers.of(DescribeKeyValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.keyId.set("alias/missing")
             }

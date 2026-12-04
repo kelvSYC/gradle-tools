@@ -21,7 +21,7 @@ class GetContainerAppJobValueSourceSpec : FunSpec() {
 
             every { job.provisioningState().toString() } returns "Succeeded"
 
-            val provider = project.providers.ofKt(GetContainerAppJobValueSource::class) {
+            val provider = project.providers.of(GetContainerAppJobValueSource::class.java) {
                 parameters.service.set(service)
             }
             provider.orNull shouldBe "Succeeded"

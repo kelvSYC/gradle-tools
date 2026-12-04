@@ -31,7 +31,7 @@ class ListPackageVersionsValueSourceSpec : FunSpec() {
                 .build()
             every { client.listPackageVersions(capture(slot)) } returns response
 
-            val provider = project.providers.ofKt(ListPackageVersionsValueSource::class) {
+            val provider = project.providers.of(ListPackageVersionsValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")
@@ -58,7 +58,7 @@ class ListPackageVersionsValueSourceSpec : FunSpec() {
             every { client.listPackageVersions(any<ListPackageVersionsRequest>()) } throws
                 CodeartifactException.builder().message("Not Found").build()
 
-            val provider = project.providers.ofKt(ListPackageVersionsValueSource::class) {
+            val provider = project.providers.of(ListPackageVersionsValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.domain.set("my-domain")
                 parameters.domainOwner.set("123456789012")

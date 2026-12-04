@@ -34,7 +34,7 @@ class ListConfigurationSettingsValueSourceSpec : FunSpec() {
             every { client.listConfigurationSettings(any()) } returns
                 mockk { every { iterator() } returns listOf(setting1, setting2).toMutableList().iterator() }
 
-            val provider = project.providers.ofKt(ListConfigurationSettingsValueSource::class) {
+            val provider = project.providers.of(ListConfigurationSettingsValueSource::class.java) {
                 parameters.service.set(service)
             }
             val result = provider.get()
@@ -67,7 +67,7 @@ class ListConfigurationSettingsValueSourceSpec : FunSpec() {
             every { client.listConfigurationSettings(any()) } returns
                 mockk { every { iterator() } returns listOf(plainSetting, kvSetting).toMutableList().iterator() }
 
-            val provider = project.providers.ofKt(ListConfigurationSettingsValueSource::class) {
+            val provider = project.providers.of(ListConfigurationSettingsValueSource::class.java) {
                 parameters.service.set(service)
             }
             val result = provider.get()
@@ -87,7 +87,7 @@ class ListConfigurationSettingsValueSourceSpec : FunSpec() {
             every { client.listConfigurationSettings(any()) } returns
                 mockk { every { iterator() } returns listOf<ConfigurationSetting>().toMutableList().iterator() }
 
-            val provider = project.providers.ofKt(ListConfigurationSettingsValueSource::class) {
+            val provider = project.providers.of(ListConfigurationSettingsValueSource::class.java) {
                 parameters.service.set(service)
             }
             val result = provider.get()

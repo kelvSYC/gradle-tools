@@ -29,7 +29,7 @@ class AbstractArtifactValueSourceSpec : FunSpec() {
             val mockFile = mockk<com.google.devtools.artifactregistry.v1.File>(relaxed = true)
             every { client.getFile(capture(slot)) } returns mockFile
 
-            val provider = project.providers.ofKt(ConcreteArtifactValueSource::class) {
+            val provider = project.providers.of(ConcreteArtifactValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectName.set("my-project")
                 parameters.location.set("us-central1")
@@ -52,7 +52,7 @@ class AbstractArtifactValueSourceSpec : FunSpec() {
             val mockFile = mockk<com.google.devtools.artifactregistry.v1.File>(relaxed = true)
             every { client.getFile(any<GetFileRequest>()) } returns mockFile
 
-            val provider = project.providers.ofKt(ConcreteArtifactValueSource::class) {
+            val provider = project.providers.of(ConcreteArtifactValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectName.set("my-project")
                 parameters.location.set("us-central1")

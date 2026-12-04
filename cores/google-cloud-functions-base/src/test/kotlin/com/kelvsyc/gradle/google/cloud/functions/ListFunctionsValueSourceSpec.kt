@@ -39,7 +39,7 @@ class ListFunctionsValueSourceSpec : FunSpec() {
             val requestSlot = slot<ListFunctionsRequest>()
             every { client.listFunctions(capture(requestSlot)) } returns paged
 
-            val provider = project.providers.ofKt(ListFunctionsValueSource::class) {
+            val provider = project.providers.of(ListFunctionsValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectId.set("p")
                 parameters.location.set("us-central1")

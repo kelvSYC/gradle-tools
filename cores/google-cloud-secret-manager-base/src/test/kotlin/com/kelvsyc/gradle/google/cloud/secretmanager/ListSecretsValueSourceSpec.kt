@@ -29,7 +29,7 @@ class ListSecretsValueSourceSpec : FunSpec() {
             val slot = slot<ListSecretsRequest>()
             every { client.listSecrets(capture(slot)) } returns paged
 
-            val provider = project.providers.ofKt(ListSecretsValueSource::class) {
+            val provider = project.providers.of(ListSecretsValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectId.set("my-project")
             }

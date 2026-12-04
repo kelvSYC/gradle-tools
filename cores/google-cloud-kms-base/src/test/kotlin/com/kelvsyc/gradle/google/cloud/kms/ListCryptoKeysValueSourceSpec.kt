@@ -34,7 +34,7 @@ class ListCryptoKeysValueSourceSpec : FunSpec() {
             val slot = slot<ListCryptoKeysRequest>()
             every { client.listCryptoKeys(capture(slot)) } returns paged
 
-            val provider = project.providers.ofKt(ListCryptoKeysValueSource::class) {
+            val provider = project.providers.of(ListCryptoKeysValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.projectId.set("my-project")
                 parameters.location.set("global")

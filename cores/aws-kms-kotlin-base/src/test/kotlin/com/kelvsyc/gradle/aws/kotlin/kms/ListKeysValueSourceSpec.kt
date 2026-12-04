@@ -33,7 +33,7 @@ class ListKeysValueSourceSpec : FunSpec() {
                 }
             )
 
-            val provider = project.providers.ofKt(ListKeysValueSource::class) {
+            val provider = project.providers.of(ListKeysValueSource::class.java) {
                 parameters.service.set(service)
             }
             val result = provider.get()

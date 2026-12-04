@@ -26,7 +26,7 @@ class KeyVaultSecretValueSourceSpec : FunSpec() {
             every { client.getSecret(capture(nameSlot)) } returns secret
 
             @Suppress("DEPRECATION")
-            val provider = project.providers.ofKt(KeyVaultSecretValueSource::class) {
+            val provider = project.providers.of(KeyVaultSecretValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.secretName.set("my-secret")
             }
@@ -48,7 +48,7 @@ class KeyVaultSecretValueSourceSpec : FunSpec() {
             every { client.getSecret(capture(nameSlot), capture(versionSlot)) } returns secret
 
             @Suppress("DEPRECATION")
-            val provider = project.providers.ofKt(KeyVaultSecretValueSource::class) {
+            val provider = project.providers.of(KeyVaultSecretValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.secretName.set("my-secret")
                 parameters.version.set("abc123")
@@ -68,7 +68,7 @@ class KeyVaultSecretValueSourceSpec : FunSpec() {
             every { client.getSecret(any<String>()) } throws HttpResponseException("not found", mockk<HttpResponse>(relaxed = true))
 
             @Suppress("DEPRECATION")
-            val provider = project.providers.ofKt(KeyVaultSecretValueSource::class) {
+            val provider = project.providers.of(KeyVaultSecretValueSource::class.java) {
                 parameters.service.set(service)
                 parameters.secretName.set("missing-secret")
             }
