@@ -98,5 +98,14 @@ class YamlValueSourceSpec : FunSpec() {
 
             project.providers.yamlFile(file).isPresent shouldBe false
         }
+
+        test("a duplicate key fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val baseFile = tempfile().apply { writeText("a: 1\na: 2") }
+            val file = project.layout.file(project.providers.provider { baseFile })
+
+            val error = shouldThrowAny { project.providers.yamlFile(file).get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain baseFile.absolutePath
+        }
     }
 }

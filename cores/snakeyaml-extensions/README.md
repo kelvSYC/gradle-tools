@@ -48,14 +48,15 @@ val items: Provider<YamlSequence> = config.sequenceAt("items")
 |-------|--------|
 | File missing | absent |
 | File empty (a YAML document whose value is null) | absent |
-| File present but malformed | build fails |
+| File present but malformed (including a duplicate mapping key) | build fails |
 | File present but unreadable (a directory, permissions) | build fails |
 | Path does not resolve, or the value has another type | absent |
 
 Failures are an `InvalidUserDataException` naming the file and SnakeYAML's message. A malformed string passed to
 `parseYaml()` fails the same way when the provider is queried. SnakeYAML Engine's default limits apply, including its
-limit on aliases, which stops alias-expansion ("billion laughs") documents. A mapping with a duplicate key is not
-rejected: the last value wins, as SnakeYAML Engine's default settings allow.
+limit on aliases, which stops alias-expansion ("billion laughs") documents. A mapping with a duplicate key is
+malformed, as YAML 1.2 requires unique keys, and fails the build; keys are compared as text, so `1` and `"1"` count as
+duplicates.
 
 ## Configuration cache
 
