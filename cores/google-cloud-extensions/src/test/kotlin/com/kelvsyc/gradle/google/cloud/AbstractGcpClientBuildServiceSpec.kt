@@ -32,8 +32,8 @@ class AbstractGcpClientBuildServiceSpec : FunSpec({
             fileProp.set(tmpFile)
 
             val service = project.gradle.sharedServices
-                .registerIfAbsent("extAccountFile", TestGcpClientBuildService::class.java) { spec: BuildServiceSpec<GcpBuildServiceParams> ->
-                    spec.parameters.externalAccount(fileProp)
+                .registerIfAbsent("extAccountFile", TestGcpClientBuildService::class.java) {
+                    this.parameters.externalAccount(fileProp)
                 }
 
             service.get().testResolveCredentials().shouldBeInstanceOf<ExternalAccountCredentials>()
@@ -48,8 +48,8 @@ class AbstractGcpClientBuildServiceSpec : FunSpec({
         try {
             val project = ProjectBuilder.builder().build()
             val service = project.gradle.sharedServices
-                .registerIfAbsent("extAccountEnv", TestGcpClientBuildService::class.java) { spec: BuildServiceSpec<GcpBuildServiceParams> ->
-                    spec.parameters.externalAccount(CredentialReference.SystemProperty(propName))
+                .registerIfAbsent("extAccountEnv", TestGcpClientBuildService::class.java) {
+                    this.parameters.externalAccount(CredentialReference.SystemProperty(propName))
                 }
 
             service.get().testResolveCredentials().shouldBeInstanceOf<ExternalAccountCredentials>()
@@ -64,8 +64,8 @@ class AbstractGcpClientBuildServiceSpec : FunSpec({
         try {
             val project = ProjectBuilder.builder().build()
             val service = project.gradle.sharedServices
-                .registerIfAbsent("workloadIdentity", TestGcpClientBuildService::class.java) { spec: BuildServiceSpec<GcpBuildServiceParams> ->
-                    spec.parameters.workloadIdentity(
+                .registerIfAbsent("workloadIdentity", TestGcpClientBuildService::class.java) {
+                    this.parameters.workloadIdentity(
                         audience = "//iam.googleapis.com/projects/123456/locations/global/workloadIdentityPools/test-pool/providers/test-provider",
                         token = CredentialReference.SystemProperty(tokenPropName),
                     )
@@ -84,8 +84,8 @@ class AbstractGcpClientBuildServiceSpec : FunSpec({
         try {
             val project = ProjectBuilder.builder().build()
             val service = project.gradle.sharedServices
-                .registerIfAbsent("workloadIdentityImp", TestGcpClientBuildService::class.java) { spec: BuildServiceSpec<GcpBuildServiceParams> ->
-                    spec.parameters.workloadIdentity(
+                .registerIfAbsent("workloadIdentityImp", TestGcpClientBuildService::class.java) {
+                    this.parameters.workloadIdentity(
                         audience = "//iam.googleapis.com/projects/123456/locations/global/workloadIdentityPools/test-pool/providers/test-provider",
                         token = CredentialReference.SystemProperty(tokenPropName),
                         impersonateServiceAccount = saEmail,

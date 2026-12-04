@@ -27,7 +27,7 @@ class DeleteConfigurationStoreActionSpec : FunSpec() {
                 "appconfig-manager",
                 MockAppConfigurationManagerBuildService::class
             ) {
-                it.parameters.resourceGroup.set("my-rg")
+                this.parameters.resourceGroup.set("my-rg")
             }
 
             val params = project.objects.newInstance<DeleteConfigurationStoreAction.Parameters>()
@@ -58,7 +58,7 @@ class DeleteConfigurationStoreActionSpec : FunSpec() {
                 "appconfig-manager",
                 MockAppConfigurationManagerBuildService::class
             ) {
-                it.parameters.resourceGroup.set("custom-rg")
+                this.parameters.resourceGroup.set("custom-rg")
             }
 
             val params = project.objects.newInstance<DeleteConfigurationStoreAction.Parameters>()

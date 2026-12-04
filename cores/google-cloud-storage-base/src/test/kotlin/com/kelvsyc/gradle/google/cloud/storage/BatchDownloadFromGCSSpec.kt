@@ -34,10 +34,10 @@ class BatchDownloadFromGCSSpec : FunSpec() {
 
                 val task = project.tasks.register<AbstractBatchDownloadFromGCS>("download").get()
                 task.client.set(storage)
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("my-bucket")
-                    artifact.blobName.set("path/to/blob")
-                    artifact.outputFile.set(outputFile)
+                task.registerArtifact("foo") {
+                    this.bucket.set("my-bucket")
+                    this.blobName.set("path/to/blob")
+                    this.outputFile.set(outputFile)
                 }
 
                 every { storageBatch.submit() } answers {
@@ -63,10 +63,10 @@ class BatchDownloadFromGCSSpec : FunSpec() {
 
                 val task = project.tasks.register<AbstractBatchDownloadFromGCS>("download").get()
                 task.client.set(storage)
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("my-bucket")
-                    artifact.blobName.set("path/to/blob")
-                    artifact.outputFile.set(outputFile)
+                task.registerArtifact("foo") {
+                    this.bucket.set("my-bucket")
+                    this.blobName.set("path/to/blob")
+                    this.outputFile.set(outputFile)
                 }
 
                 shouldThrow<GradleException> { task.run() }
@@ -88,10 +88,10 @@ class BatchDownloadFromGCSSpec : FunSpec() {
 
                 val task = project.tasks.register<AbstractBatchDownloadFromGCS>("download").get()
                 task.client.set(storage)
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("my-bucket")
-                    artifact.blobName.set("path/to/blob")
-                    artifact.outputFile.set(outputFile)
+                task.registerArtifact("foo") {
+                    this.bucket.set("my-bucket")
+                    this.blobName.set("path/to/blob")
+                    this.outputFile.set(outputFile)
                 }
 
                 shouldThrow<GradleException> { task.run() }
@@ -119,15 +119,15 @@ class BatchDownloadFromGCSSpec : FunSpec() {
 
                 val task = project.tasks.register<AbstractBatchDownloadFromGCS>("download").get()
                 task.client.set(storage)
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("bucket-a")
-                    artifact.blobName.set("blob-a")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("out/foo"))
+                task.registerArtifact("foo") {
+                    this.bucket.set("bucket-a")
+                    this.blobName.set("blob-a")
+                    this.outputFile.set(project.layout.buildDirectory.file("out/foo"))
                 }
-                task.registerArtifact("bar") { artifact ->
-                    artifact.bucket.set("bucket-b")
-                    artifact.blobName.set("blob-b")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("out/bar"))
+                task.registerArtifact("bar") {
+                    this.bucket.set("bucket-b")
+                    this.blobName.set("blob-b")
+                    this.outputFile.set(project.layout.buildDirectory.file("out/bar"))
                 }
 
                 shouldThrow<GradleException> { task.run() }
@@ -155,15 +155,15 @@ class BatchDownloadFromGCSSpec : FunSpec() {
 
                 val task = project.tasks.register<AbstractBatchDownloadFromGCS>("download").get()
                 task.client.set(storage)
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("bucket-a")
-                    artifact.blobName.set("blob-a")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("out/foo"))
+                task.registerArtifact("foo") {
+                    this.bucket.set("bucket-a")
+                    this.blobName.set("blob-a")
+                    this.outputFile.set(project.layout.buildDirectory.file("out/foo"))
                 }
-                task.registerArtifact("bar") { artifact ->
-                    artifact.bucket.set("bucket-b")
-                    artifact.blobName.set("blob-b")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("out/bar"))
+                task.registerArtifact("bar") {
+                    this.bucket.set("bucket-b")
+                    this.blobName.set("blob-b")
+                    this.outputFile.set(project.layout.buildDirectory.file("out/bar"))
                 }
 
                 task.run() // should not throw
@@ -183,10 +183,10 @@ class BatchDownloadFromGCSSpec : FunSpec() {
 
                 val task = project.tasks.register<AbstractBatchDownloadFromGCS>("download").get()
                 task.client.set(storage)
-                task.registerArtifact("foo") { artifact ->
-                    artifact.bucket.set("my-bucket")
-                    artifact.blobName.set("path/to/blob")
-                    artifact.outputFile.set(outputFile)
+                task.registerArtifact("foo") {
+                    this.bucket.set("my-bucket")
+                    this.blobName.set("path/to/blob")
+                    this.outputFile.set(outputFile)
                 }
 
                 val ex = shouldThrow<GradleException> { task.run() }

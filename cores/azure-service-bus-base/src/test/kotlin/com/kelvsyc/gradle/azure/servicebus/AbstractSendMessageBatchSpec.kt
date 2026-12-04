@@ -29,8 +29,8 @@ class AbstractSendMessageBatchSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
             val task = project.tasks.register<AbstractSendMessageBatch>("sendBatch") {
                 client.set(sender)
-                registerEntry("e1") { it.body.set("msg 1") }
-                registerEntry("e2") { it.body.set("msg 2") }
+                registerEntry("e1") { this.body.set("msg 1") }
+                registerEntry("e2") { this.body.set("msg 2") }
             }
             task.get().run()
 
@@ -54,8 +54,8 @@ class AbstractSendMessageBatchSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
             val task = project.tasks.register<AbstractSendMessageBatch>("sendBatch") {
                 client.set(sender)
-                registerEntry("e1") { it.body.set("msg 1") }
-                registerEntry("e2") { it.body.set("msg 2") }
+                registerEntry("e1") { this.body.set("msg 1") }
+                registerEntry("e2") { this.body.set("msg 2") }
             }
             task.get().run()
 
@@ -75,10 +75,10 @@ class AbstractSendMessageBatchSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
             val task = project.tasks.register<AbstractSendMessageBatch>("sendBatch") {
                 client.set(sender)
-                registerEntry("e1") { entry ->
-                    entry.body.set("msg")
-                    entry.subject.set("My Subject")
-                    entry.applicationProperties.put("k", "v")
+                registerEntry("e1") {
+                    this.body.set("msg")
+                    this.subject.set("My Subject")
+                    this.applicationProperties.put("k", "v")
                 }
             }
             task.get().run()
@@ -98,7 +98,7 @@ class AbstractSendMessageBatchSpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
             val task = project.tasks.register<AbstractSendMessageBatch>("sendBatch") {
                 client.set(sender)
-                registerEntry("e1") { it.body.set("oversized") }
+                registerEntry("e1") { this.body.set("oversized") }
             }
 
             shouldThrow<IllegalStateException> { task.get().run() }

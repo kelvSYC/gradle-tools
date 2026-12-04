@@ -38,9 +38,9 @@ abstract class BatchDeleteManifestsFromAzureContainerRegistry @Inject constructo
     fun run() {
         val queue = workerExecutor.noIsolation()
         digests.get().forEach { digest ->
-            queue.submit(DeleteManifestAction::class.java) { params ->
-                params.service.set(this@BatchDeleteManifestsFromAzureContainerRegistry.service)
-                params.digest.set(digest)
+            queue.submit(DeleteManifestAction::class.java) {
+                this.service.set(this@BatchDeleteManifestsFromAzureContainerRegistry.service)
+                this.digest.set(digest)
             }
         }
     }

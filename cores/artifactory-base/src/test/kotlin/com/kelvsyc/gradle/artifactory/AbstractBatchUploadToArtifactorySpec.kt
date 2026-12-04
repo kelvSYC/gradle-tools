@@ -15,10 +15,10 @@ class AbstractBatchUploadToArtifactorySpec : FunSpec() {
             val file = tempfile()
 
             val task = project.tasks.register<AbstractBatchUploadToArtifactory>("myTask") {
-                registerArtifact("artifact1") { artifact ->
-                    artifact.repository.set("my-repo")
-                    artifact.path.set("my/path")
-                    artifact.inputFile.set(file)
+                registerArtifact("artifact1") {
+                    this.repository.set("my-repo")
+                    this.path.set("my/path")
+                    this.inputFile.set(file)
                 }
             }
 
@@ -34,15 +34,15 @@ class AbstractBatchUploadToArtifactorySpec : FunSpec() {
             val file2 = tempfile()
 
             val task = project.tasks.register<AbstractBatchUploadToArtifactory>("myTask") {
-                registerArtifact("first") { artifact ->
-                    artifact.repository.set("repo-a")
-                    artifact.path.set("path/a")
-                    artifact.inputFile.set(file1)
+                registerArtifact("first") {
+                    this.repository.set("repo-a")
+                    this.path.set("path/a")
+                    this.inputFile.set(file1)
                 }
-                registerArtifact("second") { artifact ->
-                    artifact.repository.set("repo-b")
-                    artifact.path.set("path/b")
-                    artifact.inputFile.set(file2)
+                registerArtifact("second") {
+                    this.repository.set("repo-b")
+                    this.path.set("path/b")
+                    this.inputFile.set(file2)
                 }
             }
 
@@ -56,10 +56,10 @@ class AbstractBatchUploadToArtifactorySpec : FunSpec() {
             val file = tempfile()
 
             val task = project.tasks.register<AbstractBatchUploadToArtifactory>("myTask") {
-                registerArtifact("artifact1") { artifact ->
-                    artifact.repository.set("my-repo")
-                    artifact.path.set("my/path")
-                    artifact.inputFile.set(file)
+                registerArtifact("artifact1") {
+                    this.repository.set("my-repo")
+                    this.path.set("my/path")
+                    this.inputFile.set(file)
                 }
             }
 

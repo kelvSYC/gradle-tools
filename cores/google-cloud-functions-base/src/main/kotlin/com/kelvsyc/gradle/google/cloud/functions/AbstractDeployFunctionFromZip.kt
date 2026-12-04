@@ -48,10 +48,10 @@ abstract class AbstractDeployFunctionFromZip : DefaultTask() {
 
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(UploadAndUpdateFunctionAction::class.java) { params ->
-            params.service.set(service)
-            params.functionName.set(functionName)
-            params.zipFile.set(zipFile)
+        workerExecutor.noIsolation().submit(UploadAndUpdateFunctionAction::class.java) {
+            this.service.set(this@AbstractDeployFunctionFromZip.service)
+            this.functionName.set(this@AbstractDeployFunctionFromZip.functionName)
+            this.zipFile.set(this@AbstractDeployFunctionFromZip.zipFile)
         }
     }
 }

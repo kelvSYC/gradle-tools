@@ -24,8 +24,8 @@ abstract class BuildServiceWorkerProbeTask @Inject constructor(
     fun run() {
         val queue = workerExecutor.noIsolation()
         val s = service
-        queue.submit(BuildServiceWorkAction::class.java) { params ->
-            params.service.set(s)
+        queue.submit(BuildServiceWorkAction::class.java) {
+            this.service.set(s)
         }
         queue.await()
     }
@@ -48,8 +48,8 @@ abstract class ByoClientWorkerProbeTask @Inject constructor(
             .endpoint(endpoint.get())
             .buildClient()
         val queue = workerExecutor.noIsolation()
-        queue.submit(ByoClientWorkAction::class.java) { params ->
-            params.client.set(client)
+        queue.submit(ByoClientWorkAction::class.java) {
+            this.client.set(client)
         }
         queue.await()
     }

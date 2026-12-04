@@ -34,8 +34,8 @@ class AbstractAwsJavaClientBuildServiceSpec : FunSpec() {
 
         test("resolveRegion - returns Region when regionId is set") {
             val project = ProjectBuilder.builder().build()
-            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) { spec: BuildServiceSpec<AwsBuildServiceParams> ->
-                spec.parameters.regionId.set("us-east-1")
+            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) {
+                this.parameters.regionId.set("us-east-1")
             }
 
             service.get().testResolveRegion() shouldBe Region.US_EAST_1
@@ -50,8 +50,8 @@ class AbstractAwsJavaClientBuildServiceSpec : FunSpec() {
 
         test("resolveCredentialsProvider - returns AnonymousCredentialsProvider when credentialSource is ANONYMOUS") {
             val project = ProjectBuilder.builder().build()
-            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) { spec: BuildServiceSpec<AwsBuildServiceParams> ->
-                spec.parameters.credentialSource.set(AwsCredentialSource.ANONYMOUS)
+            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) {
+                this.parameters.credentialSource.set(AwsCredentialSource.ANONYMOUS)
             }
 
             service.get().testResolveCredentialsProvider().shouldBeInstanceOf<AnonymousCredentialsProvider>()
@@ -59,8 +59,8 @@ class AbstractAwsJavaClientBuildServiceSpec : FunSpec() {
 
         test("resolveCredentialsProvider - returns DefaultCredentialsProvider when credentialSource is DEFAULT_CHAIN") {
             val project = ProjectBuilder.builder().build()
-            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) { spec: BuildServiceSpec<AwsBuildServiceParams> ->
-                spec.parameters.credentialSource.set(AwsCredentialSource.DEFAULT_CHAIN)
+            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) {
+                this.parameters.credentialSource.set(AwsCredentialSource.DEFAULT_CHAIN)
             }
 
             service.get().testResolveCredentialsProvider().shouldBeInstanceOf<DefaultCredentialsProvider>()
@@ -68,8 +68,8 @@ class AbstractAwsJavaClientBuildServiceSpec : FunSpec() {
 
         test("resolveCredentialsProvider - returns a dedicated DefaultCredentialsProvider per call, not the shared singleton") {
             val project = ProjectBuilder.builder().build()
-            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) { spec: BuildServiceSpec<AwsBuildServiceParams> ->
-                spec.parameters.credentialSource.set(AwsCredentialSource.DEFAULT_CHAIN)
+            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) {
+                this.parameters.credentialSource.set(AwsCredentialSource.DEFAULT_CHAIN)
             }
 
             service.get().testResolveCredentialsProvider() shouldNotBeSameInstanceAs service.get().testResolveCredentialsProvider()
@@ -77,10 +77,10 @@ class AbstractAwsJavaClientBuildServiceSpec : FunSpec() {
 
         test("resolveCredentialsProvider - returns StaticCredentialsProvider with AwsBasicCredentials when STATIC and no sessionToken") {
             val project = ProjectBuilder.builder().build()
-            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) { spec: BuildServiceSpec<AwsBuildServiceParams> ->
-                spec.parameters.credentialSource.set(AwsCredentialSource.STATIC)
-                spec.parameters.accessKeyIdRef.set(CredentialReference.Literal("AKID"))
-                spec.parameters.secretAccessKeyRef.set(CredentialReference.Literal("SECRET"))
+            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) {
+                this.parameters.credentialSource.set(AwsCredentialSource.STATIC)
+                this.parameters.accessKeyIdRef.set(CredentialReference.Literal("AKID"))
+                this.parameters.secretAccessKeyRef.set(CredentialReference.Literal("SECRET"))
             }
 
             val provider = service.get().testResolveCredentialsProvider()
@@ -92,11 +92,11 @@ class AbstractAwsJavaClientBuildServiceSpec : FunSpec() {
 
         test("resolveCredentialsProvider - returns StaticCredentialsProvider with AwsSessionCredentials when STATIC with sessionToken") {
             val project = ProjectBuilder.builder().build()
-            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) { spec: BuildServiceSpec<AwsBuildServiceParams> ->
-                spec.parameters.credentialSource.set(AwsCredentialSource.STATIC)
-                spec.parameters.accessKeyIdRef.set(CredentialReference.Literal("AKID"))
-                spec.parameters.secretAccessKeyRef.set(CredentialReference.Literal("SECRET"))
-                spec.parameters.sessionTokenRef.set(CredentialReference.Literal("TOKEN"))
+            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) {
+                this.parameters.credentialSource.set(AwsCredentialSource.STATIC)
+                this.parameters.accessKeyIdRef.set(CredentialReference.Literal("AKID"))
+                this.parameters.secretAccessKeyRef.set(CredentialReference.Literal("SECRET"))
+                this.parameters.sessionTokenRef.set(CredentialReference.Literal("TOKEN"))
             }
 
             val provider = service.get().testResolveCredentialsProvider()
@@ -109,9 +109,9 @@ class AbstractAwsJavaClientBuildServiceSpec : FunSpec() {
 
         test("resolveCredentialsProvider - returns ProfileCredentialsProvider when credentialSource is PROFILE") {
             val project = ProjectBuilder.builder().build()
-            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) { spec: BuildServiceSpec<AwsBuildServiceParams> ->
-                spec.parameters.credentialSource.set(AwsCredentialSource.PROFILE)
-                spec.parameters.credentialsProfile.set("my-profile")
+            val service = project.gradle.sharedServices.registerIfAbsent("test", TestService::class.java) {
+                this.parameters.credentialSource.set(AwsCredentialSource.PROFILE)
+                this.parameters.credentialsProfile.set("my-profile")
             }
 
             service.get().testResolveCredentialsProvider().shouldBeInstanceOf<ProfileCredentialsProvider>()

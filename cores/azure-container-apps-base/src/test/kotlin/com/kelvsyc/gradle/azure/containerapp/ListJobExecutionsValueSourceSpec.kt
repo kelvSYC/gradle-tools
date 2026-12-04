@@ -26,19 +26,19 @@ class ListJobExecutionsValueSourceSpec : FunSpec() {
             MockContainerAppsEnvironmentBuildService.mockManager = manager
             val envService = project.gradle.sharedServices.registerIfAbsent(
                 "containerAppsEnv", MockContainerAppsEnvironmentBuildService::class,
-            ) { spec ->
-                spec.parameters.resourceGroupName.set("my-rg")
-                spec.parameters.subscriptionId.set("sub-id")
-                spec.parameters.environmentName.set("my-env")
+            ) {
+                this.parameters.resourceGroupName.set("my-rg")
+                this.parameters.subscriptionId.set("sub-id")
+                this.parameters.environmentName.set("my-env")
             }
 
             val job = mockk<Job>()
             MockContainerAppJobBuildService.mockJob = job
             val jobService = project.gradle.sharedServices.registerIfAbsent(
                 "containerAppJob", MockContainerAppJobBuildService::class,
-            ) { spec ->
-                spec.parameters.environmentService.set(envService)
-                spec.parameters.jobName.set("my-job")
+            ) {
+                this.parameters.environmentService.set(envService)
+                this.parameters.jobName.set("my-job")
             }
 
             val exec1 = mockk<JobExecution>()

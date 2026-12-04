@@ -10,8 +10,8 @@ class ManagedIdentityCredentialBuildServiceSpec : FunSpec() {
         test("getClient - system-assigned returns non-null credential") {
             val project = ProjectBuilder.builder().build()
             val service = project.gradle.sharedServices
-                .registerIfAbsent("mi", ManagedIdentityCredentialBuildService::class.java) { spec: BuildServiceSpec<ManagedIdentityCredentialBuildService.Params> ->
-                    spec.parameters.systemAssigned()
+                .registerIfAbsent("mi", ManagedIdentityCredentialBuildService::class.java) {
+                    this.parameters.systemAssigned()
                 }
 
             service.get().getClient().shouldNotBeNull()
@@ -20,8 +20,8 @@ class ManagedIdentityCredentialBuildServiceSpec : FunSpec() {
         test("getClient - user-assigned by clientId returns non-null credential") {
             val project = ProjectBuilder.builder().build()
             val service = project.gradle.sharedServices
-                .registerIfAbsent("mi-client", ManagedIdentityCredentialBuildService::class.java) { spec: BuildServiceSpec<ManagedIdentityCredentialBuildService.Params> ->
-                    spec.parameters.userAssigned("00000000-0000-0000-0000-000000000000")
+                .registerIfAbsent("mi-client", ManagedIdentityCredentialBuildService::class.java) {
+                    this.parameters.userAssigned("00000000-0000-0000-0000-000000000000")
                 }
 
             service.get().getClient().shouldNotBeNull()

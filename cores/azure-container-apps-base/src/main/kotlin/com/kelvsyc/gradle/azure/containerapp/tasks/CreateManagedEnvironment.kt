@@ -41,11 +41,11 @@ abstract class CreateManagedEnvironment @Inject constructor(
     /** Submits [CreateManagedEnvironmentAction]. */
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(CreateManagedEnvironmentAction::class.java) { params ->
-            params.service.set(environmentService)
-            params.location.set(location)
-            params.logAnalyticsWorkspaceId.set(logAnalyticsWorkspaceId)
-            params.logAnalyticsWorkspaceKey.set(logAnalyticsWorkspaceKey)
+        workerExecutor.noIsolation().submit(CreateManagedEnvironmentAction::class.java) {
+            this.service.set(this@CreateManagedEnvironment.environmentService)
+            this.location.set(this@CreateManagedEnvironment.location)
+            this.logAnalyticsWorkspaceId.set(this@CreateManagedEnvironment.logAnalyticsWorkspaceId)
+            this.logAnalyticsWorkspaceKey.set(this@CreateManagedEnvironment.logAnalyticsWorkspaceKey)
         }
     }
 }

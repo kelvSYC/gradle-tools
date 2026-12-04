@@ -21,9 +21,9 @@ class AbstractBatchUpdateFunctionCodeSpec : FunSpec() {
                 val task = project.tasks.register<AbstractBatchUpdateFunctionCode>("myTask") {
                     client.set(mockk<LambdaClient>())
                     registerArtifact("fn1") {
-                        it.functionName.set("my-fn")
-                        it.zipFile.set(zipFile)
-                        it.publish.set(true)
+                        this.functionName.set("my-fn")
+                        this.zipFile.set(zipFile)
+                        this.publish.set(true)
                     }
                 }
 
@@ -45,8 +45,8 @@ class AbstractBatchUpdateFunctionCodeSpec : FunSpec() {
                 val task = project.tasks.register<AbstractBatchUpdateFunctionCode>("myTask") {
                     client.set(mockk<LambdaClient>())
                     registerArtifact("fn1") {
-                        it.functionName.set("my-fn")
-                        it.zipFile.set(zipFile)
+                        this.functionName.set("my-fn")
+                        this.zipFile.set(zipFile)
                     }
                 }
 
@@ -67,13 +67,13 @@ class AbstractBatchUpdateFunctionCodeSpec : FunSpec() {
                 val task = project.tasks.register<AbstractBatchUpdateFunctionCode>("myTask") {
                     client.set(mockk<LambdaClient>())
                     registerArtifact("fn1") {
-                        it.functionName.set("my-fn-1")
-                        it.zipFile.set(zipFile1)
-                        it.publish.set(true)
+                        this.functionName.set("my-fn-1")
+                        this.zipFile.set(zipFile1)
+                        this.publish.set(true)
                     }
                     registerArtifact("fn2") {
-                        it.functionName.set("my-fn-2")
-                        it.zipFile.set(zipFile2)
+                        this.functionName.set("my-fn-2")
+                        this.zipFile.set(zipFile2)
                     }
                 }
 

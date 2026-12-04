@@ -51,10 +51,10 @@ abstract class AbstractDeployFunctionAppFromPackage : DefaultTask() {
      */
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(RunFromPackageFunctionAppAction::class.java) { params ->
-            params.appService.set(appService)
-            params.appName.set(appName)
-            configureAction(params)
+        workerExecutor.noIsolation().submit(RunFromPackageFunctionAppAction::class.java) {
+            this.appService.set(this@AbstractDeployFunctionAppFromPackage.appService)
+            this.appName.set(this@AbstractDeployFunctionAppFromPackage.appName)
+            configureAction(this)
         }
     }
 }

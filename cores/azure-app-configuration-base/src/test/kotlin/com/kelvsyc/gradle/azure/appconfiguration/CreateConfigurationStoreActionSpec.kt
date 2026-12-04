@@ -40,7 +40,7 @@ class CreateConfigurationStoreActionSpec : FunSpec() {
                 "appconfig-manager",
                 MockAppConfigurationManagerBuildService::class
             ) {
-                it.parameters.resourceGroup.set("my-rg")
+                this.parameters.resourceGroup.set("my-rg")
             }
 
             val params = project.objects.newInstance<CreateConfigurationStoreAction.Parameters>()
@@ -84,7 +84,7 @@ class CreateConfigurationStoreActionSpec : FunSpec() {
                 "appconfig-manager",
                 MockAppConfigurationManagerBuildService::class
             ) {
-                it.parameters.resourceGroup.set("my-rg")
+                this.parameters.resourceGroup.set("my-rg")
             }
 
             val params = project.objects.newInstance<CreateConfigurationStoreAction.Parameters>()
@@ -127,7 +127,7 @@ class CreateConfigurationStoreActionSpec : FunSpec() {
                 "appconfig-manager",
                 MockAppConfigurationManagerBuildService::class
             ) {
-                it.parameters.resourceGroup.set("service-rg")
+                this.parameters.resourceGroup.set("service-rg")
             }
 
             val params = project.objects.newInstance<CreateConfigurationStoreAction.Parameters>()

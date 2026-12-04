@@ -39,15 +39,15 @@ abstract class AbstractWorkerBatchGetGenericPackageVersionAsset : AbstractBatchG
         val queue = workerExecutor.noIsolation()
         requests.getOrElse(emptyList()).forEach { req ->
             queue.submit(GetGenericPackageVersionAssetAction::class.java) {
-                it.service.set(service)
-                it.domain.set(req.request.domain())
-                it.domainOwner.set(req.request.domainOwner())
-                it.repository.set(req.request.repository())
-                it.namespace.set(req.request.namespace())
-                it.packageValue.set(req.request.packageValue())
-                it.packageVersion.set(req.request.packageVersion())
-                it.asset.set(req.request.asset())
-                it.outputFile.set(req.outputFile)
+                this.service.set(this@AbstractWorkerBatchGetGenericPackageVersionAsset.service)
+                this.domain.set(req.request.domain())
+                this.domainOwner.set(req.request.domainOwner())
+                this.repository.set(req.request.repository())
+                this.namespace.set(req.request.namespace())
+                this.packageValue.set(req.request.packageValue())
+                this.packageVersion.set(req.request.packageVersion())
+                this.asset.set(req.request.asset())
+                this.outputFile.set(req.outputFile)
             }
         }
     }

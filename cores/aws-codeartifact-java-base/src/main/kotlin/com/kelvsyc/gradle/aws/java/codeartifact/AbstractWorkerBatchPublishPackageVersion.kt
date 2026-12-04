@@ -39,18 +39,18 @@ abstract class AbstractWorkerBatchPublishPackageVersion : AbstractBatchPublishPa
         val queue = workerExecutor.noIsolation()
         requests.getOrElse(emptyList()).forEach { req ->
             queue.submit(PublishPackageVersionAction::class.java) {
-                it.service.set(service)
-                it.domain.set(req.request.domain())
-                it.domainOwner.set(req.request.domainOwner())
-                it.repository.set(req.request.repository())
-                it.namespace.set(req.request.namespace())
-                it.packageValue.set(req.request.packageValue())
-                it.packageVersion.set(req.request.packageVersion())
-                it.assetName.set(req.request.assetName())
-                it.assetSHA256.set(req.request.assetSHA256())
-                it.assetContent.set(req.assetContent)
+                this.service.set(this@AbstractWorkerBatchPublishPackageVersion.service)
+                this.domain.set(req.request.domain())
+                this.domainOwner.set(req.request.domainOwner())
+                this.repository.set(req.request.repository())
+                this.namespace.set(req.request.namespace())
+                this.packageValue.set(req.request.packageValue())
+                this.packageVersion.set(req.request.packageVersion())
+                this.assetName.set(req.request.assetName())
+                this.assetSHA256.set(req.request.assetSHA256())
+                this.assetContent.set(req.assetContent)
                 if (req.request.unfinished() != null) {
-                    it.unfinished.set(req.request.unfinished())
+                    this.unfinished.set(req.request.unfinished())
                 }
             }
         }

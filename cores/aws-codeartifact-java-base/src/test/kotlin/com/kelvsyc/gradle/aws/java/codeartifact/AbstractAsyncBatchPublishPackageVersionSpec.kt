@@ -28,15 +28,15 @@ class AbstractAsyncBatchPublishPackageVersionSpec : FunSpec() {
                 val task = project.tasks.register<AbstractAsyncBatchPublishPackageVersion>("myTask") {
                     this.client.set(service.map { it.getClient() })
                     registerArtifact("artifact1") {
-                        it.domain.set("my-domain")
-                        it.domainOwner.set("123456789012")
-                        it.repository.set("my-repo")
-                        it.namespace.set("my-namespace")
-                        it.packageValue.set("my-package")
-                        it.packageVersion.set("1.0.0")
-                        it.assetName.set("my-asset.zip")
-                        it.assetSHA256.set("abc123")
-                        it.assetContent.set(assetFile)
+                        this.domain.set("my-domain")
+                        this.domainOwner.set("123456789012")
+                        this.repository.set("my-repo")
+                        this.namespace.set("my-namespace")
+                        this.packageValue.set("my-package")
+                        this.packageVersion.set("1.0.0")
+                        this.assetName.set("my-asset.zip")
+                        this.assetSHA256.set("abc123")
+                        this.assetContent.set(assetFile)
                     }
                 }
 
@@ -73,16 +73,16 @@ class AbstractAsyncBatchPublishPackageVersionSpec : FunSpec() {
                 val task = project.tasks.register<AbstractAsyncBatchPublishPackageVersion>("myTask") {
                     this.client.set(service.map { it.getClient() })
                     registerArtifact("artifact1") {
-                        it.domain.set("my-domain")
-                        it.domainOwner.set("123456789012")
-                        it.repository.set("my-repo")
-                        it.namespace.set("my-namespace")
-                        it.packageValue.set("my-package")
-                        it.packageVersion.set("1.0.0")
-                        it.assetName.set("my-asset.zip")
-                        it.assetSHA256.set("abc123")
-                        it.assetContent.set(assetFile)
-                        it.unfinished.set(true)
+                        this.domain.set("my-domain")
+                        this.domainOwner.set("123456789012")
+                        this.repository.set("my-repo")
+                        this.namespace.set("my-namespace")
+                        this.packageValue.set("my-package")
+                        this.packageVersion.set("1.0.0")
+                        this.assetName.set("my-asset.zip")
+                        this.assetSHA256.set("abc123")
+                        this.assetContent.set(assetFile)
+                        this.unfinished.set(true)
                     }
                 }
 
@@ -110,27 +110,27 @@ class AbstractAsyncBatchPublishPackageVersionSpec : FunSpec() {
                 val task = project.tasks.register<AbstractAsyncBatchPublishPackageVersion>("myTask") {
                     this.client.set(service.map { it.getClient() })
                     registerArtifact("artifact1") {
-                        it.domain.set("my-domain")
-                        it.domainOwner.set("123456789012")
-                        it.repository.set("my-repo")
-                        it.namespace.set("ns1")
-                        it.packageValue.set("pkg1")
-                        it.packageVersion.set("1.0.0")
-                        it.assetName.set("asset1.zip")
-                        it.assetSHA256.set("sha1")
-                        it.assetContent.set(assetFile1)
-                        it.unfinished.set(true)
+                        this.domain.set("my-domain")
+                        this.domainOwner.set("123456789012")
+                        this.repository.set("my-repo")
+                        this.namespace.set("ns1")
+                        this.packageValue.set("pkg1")
+                        this.packageVersion.set("1.0.0")
+                        this.assetName.set("asset1.zip")
+                        this.assetSHA256.set("sha1")
+                        this.assetContent.set(assetFile1)
+                        this.unfinished.set(true)
                     }
                     registerArtifact("artifact2") {
-                        it.domain.set("my-domain")
-                        it.domainOwner.set("123456789012")
-                        it.repository.set("my-repo")
-                        it.namespace.set("ns1")
-                        it.packageValue.set("pkg1")
-                        it.packageVersion.set("1.0.0")
-                        it.assetName.set("asset2.zip")
-                        it.assetSHA256.set("sha2")
-                        it.assetContent.set(assetFile2)
+                        this.domain.set("my-domain")
+                        this.domainOwner.set("123456789012")
+                        this.repository.set("my-repo")
+                        this.namespace.set("ns1")
+                        this.packageValue.set("pkg1")
+                        this.packageVersion.set("1.0.0")
+                        this.assetName.set("asset2.zip")
+                        this.assetSHA256.set("sha2")
+                        this.assetContent.set(assetFile2)
                     }
                 }
 

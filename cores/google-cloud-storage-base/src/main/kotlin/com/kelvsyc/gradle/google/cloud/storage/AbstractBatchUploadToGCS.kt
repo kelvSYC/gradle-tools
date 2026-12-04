@@ -84,11 +84,11 @@ abstract class AbstractBatchUploadToGCS : DefaultTask() {
     fun run() {
         val queue = workerExecutor.noIsolation()
         artifacts.get().forEach { (_, artifact) ->
-            queue.submit(UploadFileAction::class.java) { params ->
-                params.service.set(this@AbstractBatchUploadToGCS.service)
-                params.bucket.set(artifact.bucket)
-                params.blobName.set(artifact.blobName)
-                params.inputFile.set(artifact.inputFile)
+            queue.submit(UploadFileAction::class.java) {
+                this.service.set(this@AbstractBatchUploadToGCS.service)
+                this.bucket.set(artifact.bucket)
+                this.blobName.set(artifact.blobName)
+                this.inputFile.set(artifact.inputFile)
             }
         }
     }

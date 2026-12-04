@@ -27,10 +27,10 @@ class AbstractBatchDownloadFromS3Spec : FunSpec() {
 
             val task = project.tasks.register<AbstractBatchDownloadFromS3>("myTask") {
                 client.set(transferManager)
-                registerArtifact("artifact1") { artifact ->
-                    artifact.bucket.set("bucket")
-                    artifact.key.set("key")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("filename"))
+                registerArtifact("artifact1") {
+                    this.bucket.set("bucket")
+                    this.key.set("key")
+                    this.outputFile.set(project.layout.buildDirectory.file("filename"))
                 }
             }
             // Simulate running the task
@@ -52,15 +52,15 @@ class AbstractBatchDownloadFromS3Spec : FunSpec() {
 
             val task = project.tasks.register<AbstractBatchDownloadFromS3>("myTask") {
                 client.set(transferManager)
-                registerArtifact("artifact1") { artifact ->
-                    artifact.bucket.set("bucket1")
-                    artifact.key.set("key1")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("filename1"))
+                registerArtifact("artifact1") {
+                    this.bucket.set("bucket1")
+                    this.key.set("key1")
+                    this.outputFile.set(project.layout.buildDirectory.file("filename1"))
                 }
-                registerArtifact("artifact2") { artifact ->
-                    artifact.bucket.set("bucket2")
-                    artifact.key.set("key2")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("filename2"))
+                registerArtifact("artifact2") {
+                    this.bucket.set("bucket2")
+                    this.key.set("key2")
+                    this.outputFile.set(project.layout.buildDirectory.file("filename2"))
                 }
             }
             // Simulate running the task

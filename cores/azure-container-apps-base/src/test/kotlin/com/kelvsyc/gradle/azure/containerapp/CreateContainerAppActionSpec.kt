@@ -25,10 +25,10 @@ class CreateContainerAppActionSpec : FunSpec() {
             val service = project.gradle.sharedServices.registerIfAbsent(
                 "containerAppsEnv",
                 MockContainerAppsEnvironmentBuildService::class,
-            ) { spec ->
-                spec.parameters.resourceGroupName.set("my-rg")
-                spec.parameters.environmentName.set("my-env")
-                spec.parameters.subscriptionId.set("sub-id")
+            ) {
+                this.parameters.resourceGroupName.set("my-rg")
+                this.parameters.environmentName.set("my-env")
+                this.parameters.subscriptionId.set("sub-id")
             }
 
             val containerApps = mockk<ContainerApps>()

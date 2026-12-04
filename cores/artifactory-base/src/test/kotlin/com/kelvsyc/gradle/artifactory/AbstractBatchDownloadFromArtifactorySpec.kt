@@ -13,10 +13,10 @@ class AbstractBatchDownloadFromArtifactorySpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
 
             val task = project.tasks.register<AbstractBatchDownloadFromArtifactory>("myTask") {
-                registerArtifact("artifact1") { artifact ->
-                    artifact.repository.set("my-repo")
-                    artifact.path.set("my/path")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("output.bin"))
+                registerArtifact("artifact1") {
+                    this.repository.set("my-repo")
+                    this.path.set("my/path")
+                    this.outputFile.set(project.layout.buildDirectory.file("output.bin"))
                 }
             }
 
@@ -30,15 +30,15 @@ class AbstractBatchDownloadFromArtifactorySpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
 
             val task = project.tasks.register<AbstractBatchDownloadFromArtifactory>("myTask") {
-                registerArtifact("first") { artifact ->
-                    artifact.repository.set("repo-a")
-                    artifact.path.set("path/a")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("a.bin"))
+                registerArtifact("first") {
+                    this.repository.set("repo-a")
+                    this.path.set("path/a")
+                    this.outputFile.set(project.layout.buildDirectory.file("a.bin"))
                 }
-                registerArtifact("second") { artifact ->
-                    artifact.repository.set("repo-b")
-                    artifact.path.set("path/b")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("b.bin"))
+                registerArtifact("second") {
+                    this.repository.set("repo-b")
+                    this.path.set("path/b")
+                    this.outputFile.set(project.layout.buildDirectory.file("b.bin"))
                 }
             }
 
@@ -51,10 +51,10 @@ class AbstractBatchDownloadFromArtifactorySpec : FunSpec() {
             val project = ProjectBuilder.builder().build()
 
             val task = project.tasks.register<AbstractBatchDownloadFromArtifactory>("myTask") {
-                registerArtifact("artifact1") { artifact ->
-                    artifact.repository.set("my-repo")
-                    artifact.path.set("my/path")
-                    artifact.outputFile.set(project.layout.buildDirectory.file("output.bin"))
+                registerArtifact("artifact1") {
+                    this.repository.set("my-repo")
+                    this.path.set("my/path")
+                    this.outputFile.set(project.layout.buildDirectory.file("output.bin"))
                 }
             }
 

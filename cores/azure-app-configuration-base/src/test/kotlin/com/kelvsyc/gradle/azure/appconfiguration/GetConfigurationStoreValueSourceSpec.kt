@@ -30,7 +30,7 @@ class GetConfigurationStoreValueSourceSpec : FunSpec() {
                 "appconfig-manager",
                 MockAppConfigurationManagerBuildService::class
             ) {
-                it.parameters.resourceGroup.set("rg")
+                this.parameters.resourceGroup.set("rg")
             }
 
             val provider = project.providers.ofKt(GetConfigurationStoreValueSource::class) {
@@ -54,7 +54,7 @@ class GetConfigurationStoreValueSourceSpec : FunSpec() {
                 "appconfig-manager",
                 MockAppConfigurationManagerBuildService::class
             ) {
-                it.parameters.resourceGroup.set("rg")
+                this.parameters.resourceGroup.set("rg")
             }
 
             val provider = project.providers.ofKt(GetConfigurationStoreValueSource::class) {
@@ -80,7 +80,7 @@ class GetConfigurationStoreValueSourceSpec : FunSpec() {
                 "appconfig-manager",
                 MockAppConfigurationManagerBuildService::class
             ) {
-                it.parameters.resourceGroup.set("rg")
+                this.parameters.resourceGroup.set("rg")
             }
 
             val provider = project.providers.ofKt(GetConfigurationStoreValueSource::class) {
@@ -107,7 +107,7 @@ class GetConfigurationStoreValueSourceSpec : FunSpec() {
                 "appconfig-manager",
                 MockAppConfigurationManagerBuildService::class
             ) {
-                it.parameters.resourceGroup.set("my-resource-group")
+                this.parameters.resourceGroup.set("my-resource-group")
             }
 
             val provider = project.providers.ofKt(GetConfigurationStoreValueSource::class) {
