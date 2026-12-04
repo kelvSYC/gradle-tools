@@ -15,7 +15,7 @@ configure<DokkaExtension> {
 
 dependencies {
     api("com.kelvsyc.gradle:gradle-extensions")
-    implementation(local.dotenv.java)
+    implementation(libs.dotenv.java)
 
     testImplementation(libs.kotest.property)
 }
