@@ -37,10 +37,18 @@ abstract class BatchDeleteTagsFromAzureContainerRegistry @Inject constructor(
     fun run() {
         val queue = workerExecutor.noIsolation()
         tags.get().forEach { tagName ->
-            queue.submit(DeleteTagAction::class.java) {
-                this.service.set(this@BatchDeleteTagsFromAzureContainerRegistry.service)
-                this.tagName.set(tagName)
-            }
+            queue.submit(DeleteTagAction::class.java) { configure(this, tagName) }
         }
+    }
+
+    /**
+     * Copies this task's [service] and the tag [tagName] to [params]. Internal: exposed for tests.
+     *
+     * @param params The parameters of the [DeleteTagAction] submitted for [tagName].
+     * @param tagName The name of the tag the submitted action deletes.
+     */
+    internal fun configure(params: DeleteTagAction.Parameters, tagName: String) {
+        params.service.set(service)
+        params.tagName.set(tagName)
     }
 }
