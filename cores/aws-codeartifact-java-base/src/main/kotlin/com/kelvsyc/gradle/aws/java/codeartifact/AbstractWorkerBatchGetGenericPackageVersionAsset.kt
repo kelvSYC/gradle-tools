@@ -38,17 +38,28 @@ abstract class AbstractWorkerBatchGetGenericPackageVersionAsset : AbstractBatchG
     fun run() {
         val queue = workerExecutor.noIsolation()
         requests.getOrElse(emptyList()).forEach { req ->
-            queue.submit(GetGenericPackageVersionAssetAction::class.java) {
-                this.service.set(this@AbstractWorkerBatchGetGenericPackageVersionAsset.service)
-                this.domain.set(req.request.domain())
-                this.domainOwner.set(req.request.domainOwner())
-                this.repository.set(req.request.repository())
-                this.namespace.set(req.request.namespace())
-                this.packageValue.set(req.request.packageValue())
-                this.packageVersion.set(req.request.packageVersion())
-                this.asset.set(req.request.asset())
-                this.outputFile.set(req.outputFile)
-            }
+            queue.submit(GetGenericPackageVersionAssetAction::class.java) { configure(this, req) }
         }
+    }
+
+    /**
+     * Copies this task's [service] and the values of [req] to [params]. Internal: exposed for tests.
+     *
+     * @param params The parameters of the [GetGenericPackageVersionAssetAction] submitted for [req].
+     * @param req The request, and output file, of the asset the submitted action downloads.
+     */
+    internal fun configure(
+        params: GetGenericPackageVersionAssetAction.Parameters,
+        req: AbstractBatchGetGenericPackageVersionAsset.Request,
+    ) {
+        params.service.set(service)
+        params.domain.set(req.request.domain())
+        params.domainOwner.set(req.request.domainOwner())
+        params.repository.set(req.request.repository())
+        params.namespace.set(req.request.namespace())
+        params.packageValue.set(req.request.packageValue())
+        params.packageVersion.set(req.request.packageVersion())
+        params.asset.set(req.request.asset())
+        params.outputFile.set(req.outputFile)
     }
 }
