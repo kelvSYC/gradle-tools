@@ -123,5 +123,14 @@ class XPathValueSourceSpec : FunSpec() {
             error.shouldNotBeNull().message shouldContain "version["
         }
 
+
+        test("an unclosed predicate fails the build") {
+            val project = ProjectBuilder.builder().build()
+            val baseFile = tempfile().apply { writeText("<root><version>1</version></root>") }
+            val file = project.layout.file(project.providers.provider { baseFile })
+
+            val error = shouldThrowAny { project.providers.xpath(file, "version[1").get() }.invalidUserData()
+            error.shouldNotBeNull().message shouldContain "version[1"
+        }
     }
 }

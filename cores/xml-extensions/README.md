@@ -58,9 +58,8 @@ arithmetic operators, union (`|`) or parent navigation; express such logic in Ko
 Failures are an `InvalidUserDataException` naming the file (or the expression) and the parser's message. A malformed
 string passed to `parseXml()` fails the same way when the provider is queried.
 
-A malformed `xpath` expression fails even when the file is missing, since the expression is checked first. The
-kotlin-tools XPath parser is lenient, though: it rejects some malformed expressions (such as `a[`) but reads others
-(such as `a[1` or `a]`) as some valid expression, which then usually matches nothing and is absent.
+A malformed `xpath` expression (such as `a[1` or `a]`) fails even when the file is missing, since the expression is
+checked first.
 
 ## Configuration cache
 
