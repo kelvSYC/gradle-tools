@@ -39,10 +39,13 @@ abstract class UpdateContainerAppJob @Inject constructor(
     /** Submits [UpdateContainerAppJobAction]. */
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(UpdateContainerAppJobAction::class.java) {
-            this.service.set(this@UpdateContainerAppJob.jobService)
-            this.imageUri.set(this@UpdateContainerAppJob.imageUri)
-            this.envVars.set(this@UpdateContainerAppJob.envVars)
-        }
+        workerExecutor.noIsolation().submit(UpdateContainerAppJobAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: UpdateContainerAppJobAction.Parameters) {
+        params.service.set(jobService)
+        params.imageUri.set(imageUri)
+        params.envVars.set(envVars)
     }
 }

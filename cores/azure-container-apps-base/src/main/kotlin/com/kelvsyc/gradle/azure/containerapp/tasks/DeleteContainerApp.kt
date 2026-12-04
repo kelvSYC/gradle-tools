@@ -27,8 +27,11 @@ abstract class DeleteContainerApp @Inject constructor(
     /** Submits [DeleteContainerAppAction]. */
     @TaskAction
     fun run() {
-        workerExecutor.noIsolation().submit(DeleteContainerAppAction::class.java) {
-            this.service.set(this@DeleteContainerApp.containerAppService)
-        }
+        workerExecutor.noIsolation().submit(DeleteContainerAppAction::class.java) { configure(this) }
+    }
+
+    /** Copies this task's properties to [params]. Internal: exposed for tests. */
+    internal fun configure(params: DeleteContainerAppAction.Parameters) {
+        params.service.set(containerAppService)
     }
 }
