@@ -62,10 +62,16 @@ internal object IntegrationTestSupport {
     fun runFailing(projectDir: File, vararg args: String): BuildResult =
         runner(projectDir, args.toList(), emptyMap()).buildAndFail()
 
+    /**
+     * Specs edit a file and run the next build at once. With file system watching, the daemon keeps its file
+     * snapshots between builds and drops one only when the watcher's change event has been processed, which can come
+     * after the next build has checked its inputs, so the edit goes unseen. Without watching, every build snapshots
+     * the files afresh.
+     */
     private fun runner(projectDir: File, args: List<String>, environment: Map<String, String>): GradleRunner {
         val runner = GradleRunner.create()
             .withProjectDir(projectDir)
-            .withArguments(args + "--stacktrace")
+            .withArguments(args + "--stacktrace" + "--no-watch-fs")
             .forwardOutput()
         return if (environment.isEmpty()) runner else runner.withEnvironment(System.getenv() + environment)
     }
