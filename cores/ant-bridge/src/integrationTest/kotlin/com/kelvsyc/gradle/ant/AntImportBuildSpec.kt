@@ -398,11 +398,11 @@ class AntImportBuildSpec : FunSpec({
             result.value("PRINTED") shouldBe "1.0"
         }
 
-        File(dir, "build.properties").writeText("version=2.0\n")
+        File(dir, "build.properties").writeText("version=2.0.1\n")
         val edited = cc(dir, "show", "printer")
         edited.output shouldNotContain REUSED
-        edited.value("SHOWN") shouldBe "2.0"
-        edited.value("PRINTED") shouldBe "2.0"
+        edited.value("SHOWN") shouldBe "2.0.1"
+        edited.value("PRINTED") shouldBe "2.0.1"
     }
 
     test("creating a missing property file read at the top level invalidates the cache") {

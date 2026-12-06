@@ -260,10 +260,13 @@ class AntBridgeConfigurationCacheSpec : FunSpec({
         unchanged.output shouldContain REUSED
         unchanged.task(":message")?.outcome shouldBe TaskOutcome.UP_TO_DATE
 
+        // Edits change the file's length too: without file system watching, Gradle reuses a file's hash while its
+        // length and modification time are unchanged, and the time can be that of the original write on a file
+        // system with coarse timestamps.
         val script = File(dir, "build.gradle.kts")
-        script.writeText(script.readText().replace("\"message\" to \"one\"", "\"message\" to \"two\""))
+        script.writeText(script.readText().replace("\"message\" to \"one\"", "\"message\" to \"three\""))
         cc(dir, "message").task(":message")?.outcome shouldBe TaskOutcome.SUCCESS
-        File(dir, "build/out/message.txt").readText() shouldBe "two"
+        File(dir, "build/out/message.txt").readText() shouldBe "three"
     }
 
     test("AntWork with absent outputs is never up to date") {
@@ -502,11 +505,11 @@ class AntBridgeConfigurationCacheSpec : FunSpec({
         second.output shouldContain "\nV=1.0"
 
         // Read in the script body, the value is a configuration input: a change invalidates the entry.
-        File(dir, "VERSION").writeText("2.0")
+        File(dir, "VERSION").writeText("2.0.1")
         val third = cc(dir, "show")
         third.output shouldNotContain REUSED
-        third.output shouldContain "CONFIG_V=2.0"
-        third.output shouldContain "\nV=2.0"
+        third.output shouldContain "CONFIG_V=2.0.1"
+        third.output shouldContain "\nV=2.0.1"
     }
 
     test("a query read only in a task action is obtained when the task runs") {
@@ -531,10 +534,10 @@ class AntBridgeConfigurationCacheSpec : FunSpec({
         second.output shouldContain "\nV=1.0"
 
         // Not read during configuration, the value is no configuration input: the entry survives the change.
-        File(dir, "VERSION").writeText("2.0")
+        File(dir, "VERSION").writeText("2.0.1")
         val third = cc(dir, "show")
         third.output shouldContain REUSED
-        third.output shouldContain "\nV=2.0"
+        third.output shouldContain "\nV=2.0.1"
     }
 
     test("exported properties reach another task without dependsOn") {
@@ -556,11 +559,11 @@ class AntBridgeConfigurationCacheSpec : FunSpec({
 
         cc(dir, "consumer").output shouldContain "REV=r1"
 
-        File(dir, "rev.txt").writeText("r2")
+        File(dir, "rev.txt").writeText("r10")
         val second = cc(dir, "consumer")
         second.output shouldContain REUSED
         second.task(":producer")?.outcome shouldBe TaskOutcome.SUCCESS
-        second.output shouldContain "REV=r2"
+        second.output shouldContain "REV=r10"
     }
 
     test("adding an exported name reruns the producer") {
@@ -690,10 +693,10 @@ class AntBridgeConfigurationCacheSpec : FunSpec({
         workerPid shouldNotBe null
         workerPid shouldNotBe daemonPid
 
-        File(dir, "rev.txt").writeText("r2")
+        File(dir, "rev.txt").writeText("r10")
         val second = cc(dir, "consumer")
         second.output shouldContain REUSED
-        second.output shouldContain "REV=r2"
+        second.output shouldContain "REV=r10"
     }
 })
 
