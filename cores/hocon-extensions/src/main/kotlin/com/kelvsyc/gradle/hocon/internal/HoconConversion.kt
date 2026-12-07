@@ -8,6 +8,7 @@ import com.typesafe.config.ConfigObject
 import com.typesafe.config.ConfigResolveOptions
 import com.typesafe.config.ConfigValue
 import org.gradle.api.InvalidUserDataException
+import java.util.Collections
 
 /**
  * Resolves the configuration parsed by [parse], reading only [allowedEnvironmentVariables] from the environment, and
@@ -29,14 +30,15 @@ internal fun parseHoconOrThrow(
     throw InvalidUserDataException("Invalid HOCON in $source: ${e.message}", e)
 }
 
-// Typesafe objects are hash-ordered; each value's origin line restores document order.
-private fun ConfigObject.toPlainMap(): Map<String, Any?> = entries
-    .sortedWith(compareBy({ it.value.origin().lineNumber() }, { it.key }))
-    .associateTo(LinkedHashMap()) { it.key to it.value.toPlain() }
+// HOCON objects are unordered, and includes, merges and substitutions leave no single document order, so keys are
+// sorted by name, as Typesafe Config renders them.
+private fun ConfigObject.toPlainMap(): Map<String, Any?> = Collections.unmodifiableMap(
+    entries.sortedBy { it.key }.associateTo(LinkedHashMap()) { it.key to it.value.toPlain() },
+)
 
 private fun ConfigValue.toPlain(): Any? = when (this) {
     is ConfigObject -> toPlainMap()
-    is ConfigList -> map { it.toPlain() }
+    is ConfigList -> Collections.unmodifiableList(map { it.toPlain() })
     else -> when (val value = unwrapped()) {
         is Number -> toPlainNumber(value)
         else -> value

@@ -14,7 +14,7 @@ val env: Provider<Map<String, String>> = providers.dotenvFile(layout.projectDire
 ```
 
 Both a `RegularFile` and a `Provider<RegularFile>` are accepted. Only the keys declared in the file are returned; the
-process environment is never mixed in.
+process environment is never mixed in. The map is read-only.
 
 ## Reading a string
 

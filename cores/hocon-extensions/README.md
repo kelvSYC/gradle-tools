@@ -90,7 +90,8 @@ val items: Provider<List<Any?>>   = config.listAt("items")
 `HoconObject.values` holds the whole object as plain Kotlin types: `Map<String, Any?>` for objects, `List<Any?>` for
 lists, and `String`, `Long`, `Double`, `Boolean` or `null` for scalars. A number whose text does not survive conversion
 (`1.10`, `007`) is kept as its text, a `String`, so `stringAt` returns it as written, like Typesafe's `getString`; the
-numeric accessors still read it. Keys keep their document order.
+numeric accessors still read it. Keys are sorted by name: HOCON objects are unordered, and includes, merges and
+substitutions leave no single document order. The maps and lists are read-only.
 
 ## Missing and malformed input
 

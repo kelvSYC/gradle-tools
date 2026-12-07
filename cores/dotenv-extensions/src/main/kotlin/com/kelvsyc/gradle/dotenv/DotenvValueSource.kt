@@ -9,9 +9,10 @@ import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
 import java.io.File
 import java.io.IOException
+import java.util.Collections
 
 /**
- * Gradle [ValueSource] that provides the entries declared in a dotenv (`.env`) file, in file order.
+ * Gradle [ValueSource] that provides the entries declared in a dotenv (`.env`) file, in file order, as a read-only map.
  *
  * Only keys declared in the file are returned; the process environment is never included. Values are literal:
  * variable expansion (`${VAR}`) is not performed, because `.env` tools (Docker Compose, python-dotenv, Node's
@@ -57,7 +58,9 @@ abstract class DotenvValueSource : ValueSource<Map<String, String>, DotenvValueS
                 .entries(Dotenv.Filter.DECLARED_IN_ENV_FILE)
                 .associate { it.key to it.value }
             // dotenv-java returns its entries in hash order; the scan restores file order.
-            scan.keys.filter { it in entries }.associateWithTo(LinkedHashMap()) { entries.getValue(it) }
+            Collections.unmodifiableMap(
+                scan.keys.filter { it in entries }.associateWithTo(LinkedHashMap()) { entries.getValue(it) },
+            )
         } catch (e: DotenvException) {
             throw InvalidUserDataException("Cannot read dotenv file ${file.absolutePath}: ${e.message}", e)
         } catch (e: IOException) {

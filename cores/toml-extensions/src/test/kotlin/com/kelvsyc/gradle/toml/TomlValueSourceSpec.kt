@@ -1,5 +1,6 @@
 package com.kelvsyc.gradle.toml
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
@@ -83,6 +84,20 @@ class TomlValueSourceSpec : FunSpec() {
         test("keeps key order") {
             val project = ProjectBuilder.builder().build()
             project.tomlOf("z = 1\na = 2\nm = 3").get().values.keys.toList() shouldContainExactly listOf("z", "a", "m")
+        }
+
+        test("keeps key order in inline tables") {
+            val project = ProjectBuilder.builder().build()
+            val inline = project.tomlOf("t = { z = 1, a = 2 }").get().values["t"].shouldBeInstanceOf<Map<String, Any?>>()
+            inline.keys.toList() shouldContainExactly listOf("z", "a")
+        }
+
+        test("values are read-only") {
+            val project = ProjectBuilder.builder().build()
+            val values = project.tomlOf("l = [1]\n[o]\na = 1").get().values
+            shouldThrow<UnsupportedOperationException> { (values as MutableMap<String, Any?>)["b"] = 2 }
+            shouldThrow<UnsupportedOperationException> { (values["o"] as MutableMap<String, Any?>)["b"] = 2 }
+            shouldThrow<UnsupportedOperationException> { (values["l"] as MutableList<Any?>).add(2) }
         }
 
         test("tree holds only plain types") {
