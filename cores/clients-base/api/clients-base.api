@@ -43,3 +43,10 @@ public final class com/kelvsyc/gradle/clients/CredentialReference$SystemProperty
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/kelvsyc/gradle/clients/CredentialReferenceProvidersKt {
+	public static final fun asCredentialReference (Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Provider;
+}
+
+public abstract interface annotation class com/kelvsyc/gradle/clients/StoredCredential : java/lang/annotation/Annotation {
+}
+

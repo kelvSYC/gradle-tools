@@ -86,16 +86,41 @@ abstract class MyValueSource : ValueSource<String, MyValueSource.Parameters> {
 
 ## Credentials
 
-Gradle's configuration cache stores the resolved value of every `BuildServiceParameters` property in plaintext, even
-when it was set from `providers.environmentVariable(...)`. Parameters that hold secrets are therefore
-`Property<CredentialReference>` properties, named with a `Ref` suffix (e.g. `passwordRef`, `tokenRef`). A
-`CredentialReference` stores only *where* the secret can be found; `createClient()` resolves it at execution time.
+Parameters that hold secrets are `Property<CredentialReference>` properties, named with a `Ref` suffix (e.g.
+`passwordRef`, `tokenRef`). A `Property<String>` set lazily would stay out of the configuration cache too, but it
+cannot tell a lazy provider from an eager value, and `set(System.getenv("TOKEN"))` stores the secret without warning.
+A `CredentialReference` names where the secret is found, and `createClient()` resolves it during execution. See
+[Sensitive values](../../docs/sensitive-values.md).
 
 | Variant | Resolves from |
 |---|---|
 | `CredentialReference.EnvironmentVariable(name)` | `System.getenv(name)` |
 | `CredentialReference.SystemProperty(name)` | `System.getProperty(name)` (a `systemProp.<name>` entry in `gradle.properties` is forwarded here) |
-| `CredentialReference.Literal(value)` | The value itself. **Stored in the configuration cache in plaintext**; prefer the other two |
+| `CredentialReference.Literal(value)` | The value itself. Set during configuration, it is **stored in the configuration cache in plaintext**; its `toString()` hides the value. Creating one by hand needs an opt-in (see below) |
+
+A secret held elsewhere (a secret store's value source, a Gradle property) reaches a credential parameter through
+`Provider<String>.asCredentialReference()`, a provider of a `Literal` computed during execution, which keeps the value
+out of the configuration cache:
+
+```kotlin
+parameters.tokenRef.set(providers.gradleProperty("myToken").asCredentialReference())
+```
+
+Gradle credentials (`providers.credentials(PasswordCredentials::class, "name")`) are the exception: Gradle reads them
+during configuration however they are wired, so their values are configuration inputs. Read the underlying Gradle
+properties (`nameUsername`, `namePassword`) with `providers.gradleProperty` instead.
+
+Creating a `Literal` by hand is marked with the `@StoredCredential` opt-in: Kotlin code, build scripts included, gets a
+compiler warning unless it opts in. `asCredentialReference()` needs no opt-in. Where a stored credential is acceptable
+(tests, local throwaway setups), opt in once per declaration, file or module:
+
+```kotlin
+@file:OptIn(com.kelvsyc.gradle.clients.StoredCredential::class) // first line of a file or build script
+```
+
+```kotlin
+kotlin { compilerOptions { optIn.add("com.kelvsyc.gradle.clients.StoredCredential") } } // a whole module
+```
 
 ```kotlin
 abstract class MyClientBuildService :

@@ -56,8 +56,18 @@ gradle.sharedServices.registerIfAbsent("s3", S3ClientBuildService::class) {
 | `staticCredentials(accessKey, secretKey)` | `StaticCredentialsProvider` with basic `Credentials`. Both arguments are `CredentialReference`s, defaulting to the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
 | `sessionCredentials(accessKey, secretKey, token)` | `StaticCredentialsProvider` with session `Credentials`. `CredentialReference` arguments, defaulting to `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN`. |
 | `profileCredentials(profile)` | `ProfileCredentialsProvider` for the named profile |
-| `from(Provider<PasswordCredentials>)` | **Deprecated.** `StaticCredentialsProvider`; maps `username` → `accessKeyId`, `password` → `secretAccessKey`. Resolves the credentials at configuration time, storing their values in the configuration cache. |
-| `from(Provider<AwsCredentials>)` | **Deprecated.** `StaticCredentialsProvider`; maps Gradle `AwsCredentials` fields; uses session credentials when `sessionToken` is non-null. Resolves the credentials at configuration time, storing their values in the configuration cache. |
+| `from(Provider<PasswordCredentials>)` | **Deprecated.** `StaticCredentialsProvider`; maps `username` → `accessKeyId`, `password` → `secretAccessKey`. Gradle reads credentials providers during configuration, so their values are configuration inputs. |
+| `from(Provider<AwsCredentials>)` | **Deprecated.** `StaticCredentialsProvider`; maps Gradle `AwsCredentials` fields; uses session credentials when `sessionToken` is non-null. Gradle reads credentials providers during configuration, so their values are configuration inputs. |
+
+For credentials in `gradle.properties` or a secret store, set the `*Ref` parameters to a lazy provider with
+`asCredentialReference()` (from `clients-base`) instead of using `from()`; it keeps the values out of the configuration
+cache:
+
+```kotlin
+credentialSource.set(AwsCredentialSource.STATIC)
+accessKeyIdRef.set(providers.gradleProperty("awsAccessKeyId").asCredentialReference())
+secretAccessKeyRef.set(providers.gradleProperty("awsSecretAccessKey").asCredentialReference())
+```
 
 ## `AbstractAwsKotlinClientBuildService<C, P>`
 

@@ -26,8 +26,15 @@ abstract class PutSecretValue : DefaultTask() {
     @get:Input
     abstract val secretId: Property<String>
 
-    /** The new secret value (string). */
-    @get:Input
+    /**
+     * The new secret value (string).
+     *
+     * `@Internal` rather than an input: a task input is written in plaintext to Gradle's execution history and is part
+     * of build cache keys. Wire it lazily (a value source, `providers.environmentVariable`) to keep it out of the
+     * configuration cache too. See
+     * [Sensitive values](https://github.com/kelvSYC/gradle-tools/blob/main/docs/sensitive-values.md).
+     */
+    @get:Internal
     abstract val secretString: Property<String>
 
     @TaskAction

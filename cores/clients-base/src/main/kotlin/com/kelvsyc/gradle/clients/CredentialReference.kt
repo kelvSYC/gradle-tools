@@ -15,11 +15,11 @@ package com.kelvsyc.gradle.clients
  *
  * A [CredentialReference] makes the safe path the only one: it holds only the *name* of an environment variable or JVM
  * system property, never the value, and the build service resolves it inside `createClient()`. Only that name is
- * stored in the configuration cache. The one way to store a secret is to ask for it explicitly with [Literal].
+ * stored in the configuration cache. A secret is stored only when it is put into a [Literal] during configuration.
  *
- * It can only name an environment variable or system property. A secret held in a secret store (AWS Secrets Manager,
- * Azure Key Vault, Google Secret Manager) cannot be referenced: a parameter that takes only a [CredentialReference]
- * can receive such a secret only through an environment variable or system property. See
+ * A secret that is not in an environment variable or system property, such as one held in a secret store (AWS Secrets
+ * Manager, Azure Key Vault, Google Secret Manager) or in Gradle credentials, reaches a [CredentialReference] parameter
+ * through [asCredentialReference]: a provider of a [Literal], computed during execution. See
  * [Sensitive values](https://github.com/kelvSYC/gradle-tools/blob/main/docs/sensitive-values.md).
  *
  * ## Where resolution happens
@@ -74,28 +74,29 @@ sealed class CredentialReference : java.io.Serializable {
      * ```
      *
      * This gives callers a `gradle.properties`-backed credential source that stays completely out of
-     * the configuration cache. Contrast with `from(Provider<PasswordCredentials>)` (where available),
-     * which resolves credentials during configuration and stores the resolved values in the cache —
-     * appropriate for local development on a single machine, but not for shared CI/CD environments.
+     * the configuration cache. Gradle credentials (`-PnameUsername`/`-PnamePassword`, or `namePassword` in
+     * `gradle.properties`) work too, through [asCredentialReference].
      */
     data class SystemProperty(val name: String) : CredentialReference()
 
     /**
-     * Stores a credential value directly as a plain string.
+     * Holds a credential value itself.
      *
-     * **WARNING — configuration cache unsafe**: the value is set during configuration, so the Gradle configuration
-     * cache stores it in plaintext. Any process with read access to `.gradle/configuration-cache/` can extract it.
-     * Prefer [EnvironmentVariable] or [SystemProperty] for all production and CI/CD use.
+     * Where it is stored depends on when it is created:
      *
-     * This variant exists to support the `from(Provider<PasswordCredentials>)` family of extension
-     * functions, which must resolve Gradle credential objects during the configuration phase because
-     * [org.gradle.api.credentials.PasswordCredentials] is a configuration-time construct designed for
-     * repository authentication — not for supplying credentials to services that run at task execution
-     * time. Those `from()` functions are deprecated for exactly this reason; prefer
-     * [EnvironmentVariable] or [SystemProperty] directly. For `gradle.properties`-backed credentials,
-     * see [SystemProperty] and the `systemProp.` convention documented there.
+     * - Created lazily, with [asCredentialReference] on a provider (a value source reading a secret store, Gradle
+     *   credentials), it is computed during execution and not stored in the configuration cache.
+     * - Created during configuration (`set(CredentialReference.Literal("..."))`, or from a provider's `get()`), it is
+     *   stored in the configuration cache in plaintext. Any process with read access to `.gradle/configuration-cache/`
+     *   can extract it.
+     *
+     * [toString] does not show the value. Creating one by hand requires opting in to [StoredCredential].
+     *
+     * @param value The credential value.
      */
-    data class Literal(val value: String) : CredentialReference()
+    data class Literal @StoredCredential constructor(val value: String) : CredentialReference() {
+        override fun toString(): String = "Literal(value=****)"
+    }
 
     /**
      * Resolves this reference to the actual credential value.

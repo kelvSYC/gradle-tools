@@ -1,3 +1,5 @@
+@file:OptIn(com.kelvsyc.gradle.clients.StoredCredential::class)
+
 package com.kelvsyc.gradle.ant.tasks
 
 import com.kelvsyc.gradle.ant.AntElement

@@ -1,6 +1,7 @@
 package com.kelvsyc.gradle.aws.kotlin
 
 import com.kelvsyc.gradle.clients.CredentialReference
+import com.kelvsyc.gradle.clients.StoredCredential
 import org.gradle.api.credentials.PasswordCredentials
 import org.gradle.api.provider.Provider
 import org.gradle.api.credentials.AwsCredentials as GradleAwsCredentials
@@ -77,23 +78,29 @@ fun AwsBuildServiceParams.profileCredentials(profile: String) {
  * sourced from Gradle [PasswordCredentials], mapping [PasswordCredentials.getUsername] to the
  * access key ID and [PasswordCredentials.getPassword] to the secret access key.
  *
- * **Deprecated — configuration cache unsafe.** [PasswordCredentials] is a configuration-time
- * construct designed for Gradle repository authentication (dependency resolution). It is not
- * intended to supply credentials to services that authenticate during task execution. Calling
- * this function resolves the provider during the configuration phase, which causes the actual
- * credential values to be stored in the Gradle configuration cache in plaintext.
+ * **Deprecated — configuration cache unsafe.** Gradle reads [PasswordCredentials] providers during
+ * configuration, however they are used, and this function puts the values into the parameters
+ * during configuration, so the Gradle configuration cache stores them in plaintext.
  *
- * **Prefer** [staticCredentials] with [CredentialReference.EnvironmentVariable] for CI/CD, or
- * [CredentialReference.SystemProperty] for `gradle.properties`-backed credentials using the
- * `systemProp.` convention (see [CredentialReference.SystemProperty] for details).
+ * **Prefer** [staticCredentials] with [CredentialReference.EnvironmentVariable] or
+ * [CredentialReference.SystemProperty]. For a value in `gradle.properties` or a secret store, set
+ * the parameters to a lazy provider with
+ * [asCredentialReference][com.kelvsyc.gradle.clients.asCredentialReference], which keeps it out of the cache:
+ *
+ * ```kotlin
+ * credentialSource.set(AwsCredentialSource.STATIC)
+ * accessKeyIdRef.set(providers.gradleProperty("awsAccessKeyId").asCredentialReference())
+ * secretAccessKeyRef.set(providers.gradleProperty("awsSecretAccessKey").asCredentialReference())
+ * ```
  */
 @Deprecated(
-    "PasswordCredentials is a configuration-phase construct designed for repository auth, not " +
-        "for build services that run at task execution time. Resolving it here stores the actual " +
-        "credential values in the Gradle configuration cache. Prefer staticCredentials() with " +
-        "CredentialReference.EnvironmentVariable or CredentialReference.SystemProperty instead.",
+    "Gradle reads PasswordCredentials during configuration, so the configuration cache stores " +
+        "the credential values. Prefer staticCredentials() with CredentialReference.EnvironmentVariable " +
+        "or CredentialReference.SystemProperty, or set accessKeyIdRef and secretAccessKeyRef to a lazy " +
+        "provider with asCredentialReference().",
     level = DeprecationLevel.WARNING,
 )
+@OptIn(StoredCredential::class)
 @JvmName("fromPasswordCredentials")
 fun AwsBuildServiceParams.from(credentials: Provider<PasswordCredentials>) {
     credentialSource.set(AwsCredentialSource.STATIC)
@@ -108,24 +115,29 @@ fun AwsBuildServiceParams.from(credentials: Provider<PasswordCredentials>) {
  * [AwsCredentials.getSessionToken][GradleAwsCredentials.getSessionToken] is non-null, session
  * credentials are used; otherwise basic credentials.
  *
- * **Deprecated — configuration cache unsafe.** [GradleAwsCredentials] is a configuration-time
- * construct designed for Gradle repository authentication (dependency resolution). It is not
- * intended to supply credentials to services that authenticate during task execution. Calling
- * this function resolves the provider during the configuration phase, which causes the actual
- * credential values to be stored in the Gradle configuration cache in plaintext.
+ * **Deprecated — configuration cache unsafe.** Gradle reads [GradleAwsCredentials] providers during
+ * configuration, however they are used, and this function puts the values into the parameters
+ * during configuration, so the Gradle configuration cache stores them in plaintext.
  *
- * **Prefer** [staticCredentials] or [sessionCredentials] with [CredentialReference.EnvironmentVariable]
- * for CI/CD, or [CredentialReference.SystemProperty] for `gradle.properties`-backed credentials
- * using the `systemProp.` convention (see [CredentialReference.SystemProperty] for details).
+ * **Prefer** [staticCredentials] or [sessionCredentials] with [CredentialReference.EnvironmentVariable] or
+ * [CredentialReference.SystemProperty]. For a value in `gradle.properties` or a secret store, set
+ * the parameters to a lazy provider with
+ * [asCredentialReference][com.kelvsyc.gradle.clients.asCredentialReference], which keeps it out of the cache:
+ *
+ * ```kotlin
+ * credentialSource.set(AwsCredentialSource.STATIC)
+ * accessKeyIdRef.set(providers.gradleProperty("awsAccessKeyId").asCredentialReference())
+ * secretAccessKeyRef.set(providers.gradleProperty("awsSecretAccessKey").asCredentialReference())
+ * ```
  */
 @Deprecated(
-    "AwsCredentials is a configuration-phase construct designed for repository auth, not " +
-        "for build services that run at task execution time. Resolving it here stores the actual " +
-        "credential values in the Gradle configuration cache. Prefer staticCredentials() or " +
-        "sessionCredentials() with CredentialReference.EnvironmentVariable or " +
-        "CredentialReference.SystemProperty instead.",
+    "Gradle reads AwsCredentials during configuration, so the configuration cache stores the " +
+        "credential values. Prefer staticCredentials() or sessionCredentials() with " +
+        "CredentialReference.EnvironmentVariable or CredentialReference.SystemProperty, or set the " +
+        "*Ref parameters to a lazy provider with asCredentialReference().",
     level = DeprecationLevel.WARNING,
 )
+@OptIn(StoredCredential::class)
 @JvmName("fromAwsCredentials")
 fun AwsBuildServiceParams.from(credentials: Provider<GradleAwsCredentials>) {
     credentialSource.set(AwsCredentialSource.STATIC)
