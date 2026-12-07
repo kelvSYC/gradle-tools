@@ -1,6 +1,7 @@
 package com.kelvsyc.gradle.aws.kotlin
 
 import com.kelvsyc.gradle.clients.CredentialReference
+import com.kelvsyc.gradle.clients.StoredCredential
 import org.gradle.api.credentials.PasswordCredentials
 import org.gradle.api.provider.Provider
 import org.gradle.api.credentials.AwsCredentials as GradleAwsCredentials
@@ -99,6 +100,7 @@ fun AwsBuildServiceParams.profileCredentials(profile: String) {
         "provider with asCredentialReference().",
     level = DeprecationLevel.WARNING,
 )
+@OptIn(StoredCredential::class)
 @JvmName("fromPasswordCredentials")
 fun AwsBuildServiceParams.from(credentials: Provider<PasswordCredentials>) {
     credentialSource.set(AwsCredentialSource.STATIC)
@@ -135,6 +137,7 @@ fun AwsBuildServiceParams.from(credentials: Provider<PasswordCredentials>) {
         "*Ref parameters to a lazy provider with asCredentialReference().",
     level = DeprecationLevel.WARNING,
 )
+@OptIn(StoredCredential::class)
 @JvmName("fromAwsCredentials")
 fun AwsBuildServiceParams.from(credentials: Provider<GradleAwsCredentials>) {
     credentialSource.set(AwsCredentialSource.STATIC)

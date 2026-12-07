@@ -90,11 +90,11 @@ sealed class CredentialReference : java.io.Serializable {
      *   stored in the configuration cache in plaintext. Any process with read access to `.gradle/configuration-cache/`
      *   can extract it.
      *
-     * [toString] does not show the value.
+     * [toString] does not show the value. Creating one by hand requires opting in to [StoredCredential].
      *
      * @param value The credential value.
      */
-    data class Literal(val value: String) : CredentialReference() {
+    data class Literal @StoredCredential constructor(val value: String) : CredentialReference() {
         override fun toString(): String = "Literal(value=****)"
     }
 

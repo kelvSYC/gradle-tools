@@ -65,7 +65,7 @@ The password is read when the action runs, so it never enters the configuration 
 not invalidate the cache. Keep secrets out of the other settings:
 
 - `CredentialReference.Literal("...")` set during configuration stores the password itself in the configuration cache
-  in plaintext. Use it only for local, throwaway databases. For a password in a secret store or `gradle.properties`,
+  in plaintext, and needs the `@StoredCredential` opt-in. Use it only for local, throwaway databases. For a password in a secret store or `gradle.properties`,
   use a lazy provider instead: `passwordRef.set(providers.gradleProperty("dbPassword").asCredentialReference())`.
 - `url`, `user` and `connectionProperties` are task inputs: their values are stored in the configuration cache and
   are part of build cache keys. A password in the URL is stored with it. `connectionProperties` rejects the keys `user`

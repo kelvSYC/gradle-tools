@@ -1,3 +1,5 @@
+@file:OptIn(com.kelvsyc.gradle.clients.StoredCredential::class)
+
 package com.kelvsyc.gradle.aws.kotlin
 
 import aws.sdk.kotlin.runtime.auth.credentials.DefaultChainCredentialsProvider

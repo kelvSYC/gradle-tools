@@ -1,3 +1,5 @@
+@file:OptIn(com.kelvsyc.gradle.clients.StoredCredential::class)
+
 package com.kelvsyc.gradle.azure.functions
 
 import com.kelvsyc.gradle.clients.CredentialReference

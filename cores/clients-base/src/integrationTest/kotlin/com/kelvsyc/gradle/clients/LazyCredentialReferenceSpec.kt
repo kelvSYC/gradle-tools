@@ -26,6 +26,7 @@ class LazyCredentialReferenceSpec : FunSpec({
 
         val first = run(projectDir)
         first.output shouldContain "resolved-secret=secret-1"
+        first.output shouldNotContain STORED_CREDENTIAL_WARNING
 
         val second = run(projectDir)
         second.output shouldContain "Configuration cache entry reused"
@@ -35,8 +36,22 @@ class LazyCredentialReferenceSpec : FunSpec({
     test("control: a value source read during configuration becomes a configuration input") {
         val projectDir = writeProject("eager", "CredentialReference.Literal(secret.get())")
 
-        run(projectDir).output shouldContain "resolved-secret=secret-1"
+        val first = run(projectDir)
+        first.output shouldContain "resolved-secret=secret-1"
+        first.output shouldContain STORED_CREDENTIAL_WARNING
         run(projectDir).output shouldNotContain "Configuration cache entry reused"
+    }
+
+    test("a build script opts in to a hand-made Literal with @file:OptIn") {
+        val projectDir = writeProject(
+            "opted-in",
+            "CredentialReference.Literal(secret.get())",
+            header = "@file:OptIn(com.kelvsyc.gradle.clients.StoredCredential::class)",
+        )
+
+        val first = run(projectDir)
+        first.output shouldContain "resolved-secret=secret-1"
+        first.output shouldNotContain STORED_CREDENTIAL_WARNING
     }
 
     test("a Gradle property bridged lazily is read during execution, not cached") {
@@ -65,7 +80,9 @@ class LazyCredentialReferenceSpec : FunSpec({
     }
 })
 
-private fun writeProject(name: String, tokenRefValue: String): File = writeScript(
+private const val STORED_CREDENTIAL_WARNING = "is stored in the configuration cache in plaintext"
+
+private fun writeProject(name: String, tokenRefValue: String, header: String = ""): File = writeScript(
     name,
     """
     val secret = providers.of(CountingSecretSource::class) {
@@ -73,21 +90,24 @@ private fun writeProject(name: String, tokenRefValue: String): File = writeScrip
     }
     """.trimIndent(),
     tokenRefValue,
+    header,
 )
 
 private fun writeScript(
     name: String,
     secretDeclaration: String,
     tokenRefValue: String = "secret.asCredentialReference()",
+    header: String = "",
 ): File {
     val projectDir = IntegrationTestSupport.newProjectDir("credential-reference-$name")
     File(projectDir, "settings.gradle.kts").writeText("")
-    File(projectDir, "build.gradle.kts").writeText(buildScript(secretDeclaration, tokenRefValue))
+    File(projectDir, "build.gradle.kts").writeText(buildScript(secretDeclaration, tokenRefValue, header))
     return projectDir
 }
 
-private fun buildScript(secretDeclaration: String, tokenRefValue: String): String =
+private fun buildScript(secretDeclaration: String, tokenRefValue: String, header: String = ""): String =
     """
+    |$header
     |${IntegrationTestSupport.buildscriptBlock()}
     |
     |import com.kelvsyc.gradle.clients.CredentialReference

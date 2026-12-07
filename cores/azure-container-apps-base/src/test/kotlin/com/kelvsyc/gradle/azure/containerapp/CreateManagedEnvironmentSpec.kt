@@ -1,3 +1,5 @@
+@file:OptIn(com.kelvsyc.gradle.clients.StoredCredential::class)
+
 package com.kelvsyc.gradle.azure.containerapp
 
 import com.kelvsyc.gradle.azure.containerapp.actions.CreateManagedEnvironmentAction

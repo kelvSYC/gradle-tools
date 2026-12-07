@@ -1,3 +1,5 @@
+@file:OptIn(StoredCredential::class)
+
 package com.kelvsyc.gradle.clients
 
 import io.kotest.core.spec.style.FunSpec

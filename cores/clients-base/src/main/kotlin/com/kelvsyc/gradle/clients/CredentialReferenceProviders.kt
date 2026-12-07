@@ -23,6 +23,7 @@ import org.gradle.api.provider.Provider
  *
  * @return a provider of a [CredentialReference.Literal] holding the receiver's value, absent when the receiver is.
  */
+@OptIn(StoredCredential::class)
 fun Provider<String>.asCredentialReference(): Provider<CredentialReference> =
     map { CredentialReference.Literal(it) }
 

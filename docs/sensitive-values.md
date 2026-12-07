@@ -46,7 +46,9 @@ one:
 A secret held elsewhere, such as a secret-store value source or a Gradle property, reaches a `CredentialReference`
 parameter through `Provider<String>.asCredentialReference()`: a provider of a `CredentialReference.Literal`, computed
 during execution like any other lazily wired provider, so the value is not stored. A `Literal` is stored only when it
-is created during configuration. `Literal.toString()` hides the value.
+is created during configuration. `Literal.toString()` hides the value, and creating a `Literal` by hand needs the
+`@StoredCredential` opt-in, so Kotlin code (build scripts included) that does so gets a compiler warning unless it opts
+in.
 
 Gradle credentials (`providers.credentials(PasswordCredentials::class, "name")`) are the exception: Gradle reads them
 during configuration however they are wired, so a changed password invalidates the configuration cache entry. Read
@@ -59,5 +61,7 @@ These behaviours are covered by `clients-base`'s `LazyCredentialReferenceSpec`.
 - Every value source's KDoc carries the same "Configuration cache and sensitive values" paragraph, linking here.
 - A new credential parameter on build service parameters is a `Property<CredentialReference>` named with a `Ref`
   suffix, resolved in `createClient()`.
+- Tests that create a `CredentialReference.Literal` opt in with `@file:OptIn(StoredCredential::class)`; production
+  code bridges providers with `asCredentialReference()` instead.
 - A `WorkAction` that fetches a secret keeps it inside its own execution: not in a task input or output, a file, or a
   static field.
