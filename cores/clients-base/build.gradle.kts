@@ -6,6 +6,7 @@ plugins {
     id("com.kelvsyc.internal.kotlin-gradle-library")
     id("com.kelvsyc.internal.gradle-tools.core")
     id("com.kelvsyc.internal.gradle-tools.detekt")
+    id("com.kelvsyc.internal.gradle-tools.gradle-integration-test")
     id("com.kelvsyc.internal.github-publishing")
 }
 

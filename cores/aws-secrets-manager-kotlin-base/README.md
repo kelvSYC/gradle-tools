@@ -79,7 +79,7 @@ Stores a new value in an existing Secrets Manager secret:
 tasks.register("updateSecret", PutSecretValue::class) {
     service.set(sm)
     secretId.set("my/secret/name")
-    secretString.set("{\"username\":\"admin\",\"password\":\"newPassword\"}")
+    secretString.set(providers.environmentVariable("NEW_SECRET_VALUE"))
 }
 ```
 
@@ -87,7 +87,11 @@ tasks.register("updateSecret", PutSecretValue::class) {
 |---|---|---|
 | `service` | `Property<SecretsManagerClientBuildService>` | Build service supplying the Secrets Manager client |
 | `secretId` | `Property<String>` | Name or ARN of the secret to update |
-| `secretString` | `Property<String>` | New secret value (string) |
+| `secretString` | `Property<String>` | New secret value (string). `@Internal`, not a task input |
+
+`secretString` is not a task input, so the value stays out of Gradle's execution history and build cache keys. Wire
+it lazily, as above, so that it stays out of the configuration cache too (see
+[Sensitive values](../../docs/sensitive-values.md)).
 
 Only string secrets are supported. The secret must already exist — use `CreateSecret` via the AWS CLI or console
 to create new secrets.

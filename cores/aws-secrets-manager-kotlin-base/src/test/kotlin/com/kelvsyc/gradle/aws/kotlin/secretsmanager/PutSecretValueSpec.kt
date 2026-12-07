@@ -8,10 +8,18 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.slot
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.Internal
 import org.gradle.kotlin.dsl.registerIfAbsent
 import org.gradle.testfixtures.ProjectBuilder
 
 class PutSecretValueSpec : FunSpec({
+    test("secretString is internal, not a task input") {
+        val getter = PutSecretValue::class.java.getMethod("getSecretString")
+        getter.isAnnotationPresent(Internal::class.java) shouldBe true
+        getter.isAnnotationPresent(Input::class.java) shouldBe false
+    }
+
     test("execute sends correct secretId and secretString to Secrets Manager") {
         val project = ProjectBuilder.builder().build()
         val client = mockk<SecretsManagerClient>()
