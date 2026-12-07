@@ -35,7 +35,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check release notes
-        uses: kelvSYC/gradle-build-conventions/.github/actions/release-notes-check@220e8fb1ee69000059b2bd5e6e0c9b687232b8c3 # v0.12.2
+        uses: kelvSYC/gradle-build-conventions/.github/actions/release-notes-check@e8688872cf11f82b43b9d5d94b1bde5e1b95c4e2 # v0.13.2
         with:
           base-sha: ${{ github.event.pull_request.base.sha }}
           head-sha: ${{ github.event.pull_request.head.sha }}
