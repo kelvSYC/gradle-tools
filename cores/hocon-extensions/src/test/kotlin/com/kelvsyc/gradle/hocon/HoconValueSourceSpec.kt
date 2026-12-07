@@ -1,5 +1,6 @@
 package com.kelvsyc.gradle.hocon
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
@@ -51,9 +52,28 @@ class HoconValueSourceSpec : FunSpec() {
             hocon.values["items"] shouldBe listOf("a", "b")
         }
 
-        test("keeps key order") {
+        test("sorts keys by name") {
             val project = ProjectBuilder.builder().build()
-            project.hoconOf("z = 1\na = 2\nm = 3").get().values.keys.toList() shouldContainExactly listOf("z", "a", "m")
+            project.hoconOf("z = 1\na = 2, m = 3\nb = \${z}\nx { k = 1, c = 2 }").get().values.also {
+                it.keys.toList() shouldContainExactly listOf("a", "b", "m", "x", "z")
+                it["x"].shouldBeInstanceOf<Map<String, Any?>>().keys.toList() shouldContainExactly listOf("c", "k")
+            }
+        }
+
+        test("sorts included keys with the including file's keys") {
+            val project = ProjectBuilder.builder().build()
+            val dir = tempdir()
+            dir.resolve("inc.conf").writeText("q = 1\nc = 2")
+            val file = dir.resolve("app.conf").apply { writeText("z = 1\ninclude \"inc.conf\"\ny = 2") }
+            project.hoconOf(file).get().values.keys.toList() shouldContainExactly listOf("c", "q", "y", "z")
+        }
+
+        test("values are read-only") {
+            val project = ProjectBuilder.builder().build()
+            val values = project.hoconOf("o { a = 1 }\nl = [1]").get().values
+            shouldThrow<UnsupportedOperationException> { (values as MutableMap<String, Any?>)["b"] = 2 }
+            shouldThrow<UnsupportedOperationException> { (values["o"] as MutableMap<String, Any?>)["b"] = 2 }
+            shouldThrow<UnsupportedOperationException> { (values["l"] as MutableList<Any?>).add(2) }
         }
 
         test("resolves substitutions") {

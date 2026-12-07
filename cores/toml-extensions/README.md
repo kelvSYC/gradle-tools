@@ -48,7 +48,7 @@ val items: Provider<List<Any?>> = config.arrayAt("items")
 
 `TomlTable.values` holds the whole table as plain Kotlin types: `Map<String, Any?>` for tables, `List<Any?>` for arrays,
 and `String`, `Long`, `Double`, `Boolean`, `OffsetDateTime`, `LocalDateTime`, `LocalDate` or `LocalTime` for scalars.
-Keys keep their document order.
+Keys keep their document order. The maps and lists are read-only.
 
 ## Missing and malformed input
 

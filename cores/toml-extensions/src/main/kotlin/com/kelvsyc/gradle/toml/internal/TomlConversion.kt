@@ -5,6 +5,7 @@ import org.gradle.api.InvalidUserDataException
 import org.tomlj.TomlArray
 import org.tomlj.TomlParseResult
 import org.tomlj.TomlPosition
+import java.util.Collections
 import org.tomlj.TomlTable as TomljTable
 
 /**
@@ -22,11 +23,14 @@ internal fun TomlParseResult.toTomlTableOrThrow(source: String): TomlTable {
 private val documentOrder = compareBy<TomlPosition>({ it.line() }, { it.column() })
 
 // tomlj tables are hash-ordered; the input position restores document order.
-private fun TomljTable.toPlainMap(): Map<String, Any?> = keySet()
-    .sortedWith(compareBy(nullsLast(documentOrder)) { key: String -> inputPositionOf(listOf(key)) })
-    .associateWithTo(LinkedHashMap()) { toPlain(get(listOf(it))) }
+private fun TomljTable.toPlainMap(): Map<String, Any?> = Collections.unmodifiableMap(
+    keySet()
+        .sortedWith(compareBy(nullsLast(documentOrder)) { key: String -> inputPositionOf(listOf(key)) })
+        .associateWithTo(LinkedHashMap()) { toPlain(get(listOf(it))) },
+)
 
-private fun TomlArray.toPlainList(): List<Any?> = (0 until size()).map { toPlain(get(it)) }
+private fun TomlArray.toPlainList(): List<Any?> =
+    Collections.unmodifiableList((0 until size()).map { toPlain(get(it)) })
 
 private fun toPlain(value: Any?): Any? = when (value) {
     is TomljTable -> value.toPlainMap()

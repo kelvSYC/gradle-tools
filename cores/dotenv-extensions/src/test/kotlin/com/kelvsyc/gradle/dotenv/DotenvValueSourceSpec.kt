@@ -1,6 +1,7 @@
 package com.kelvsyc.gradle.dotenv
 
 import com.kelvsyc.gradle.providers.getting
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
@@ -47,6 +48,13 @@ class DotenvValueSourceSpec : FunSpec() {
             val keys = project.dotenvOf("A=1").get().keys
             keys shouldBe setOf("A")
             keys shouldNotContain "PATH"
+        }
+
+        test("keeps file order and is read-only") {
+            val project = ProjectBuilder.builder().build()
+            val env = project.dotenvOf("Z=1\nA=2\nM=3").get()
+            env.keys.toList() shouldBe listOf("Z", "A", "M")
+            shouldThrow<UnsupportedOperationException> { (env as MutableMap<String, String>)["B"] = "2" }
         }
 
         test("empty file gives empty map") {
