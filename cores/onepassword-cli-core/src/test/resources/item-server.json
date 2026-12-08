@@ -1,0 +1,123 @@
+{
+  "id": "vai3wyl5rusorlzugda7b6nhl4",
+  "title": "spike-server",
+  "version": 1,
+  "vault": {
+    "id": "bfb5l4uoittlsscevoma3hxclq",
+    "name": "gradle-op-spike"
+  },
+  "category": "SERVER",
+  "last_edited_by": "redacted",
+  "created_at": "redacted",
+  "updated_at": "redacted",
+  "additional_information": "foo-server",
+  "sections": [
+    {
+      "id": "admin_console",
+      "label": "Admin Console"
+    },
+    {
+      "id": "hosting_provider_details",
+      "label": "Hosting Provider"
+    }
+  ],
+  "fields": [
+    {
+      "id": "notesPlain",
+      "type": "STRING",
+      "purpose": "NOTES",
+      "label": "notesPlain",
+      "reference": "op://gradle-op-spike/spike-server/notesPlain"
+    },
+    {
+      "id": "url",
+      "type": "STRING",
+      "label": "URL",
+      "reference": "op://gradle-op-spike/spike-server/URL"
+    },
+    {
+      "id": "username",
+      "type": "STRING",
+      "label": "username",
+      "value": "fake-username",
+      "reference": "op://gradle-op-spike/spike-server/username"
+    },
+    {
+      "id": "password",
+      "type": "CONCEALED",
+      "label": "password",
+      "value": "fake-password",
+      "reference": "op://gradle-op-spike/spike-server/password"
+    },
+    {
+      "id": "admin_console_url",
+      "section": {
+        "id": "admin_console",
+        "label": "Admin Console"
+      },
+      "type": "STRING",
+      "label": "admin console URL",
+      "reference": "op://gradle-op-spike/spike-server/Admin Console/admin console URL"
+    },
+    {
+      "id": "admin_console_username",
+      "section": {
+        "id": "admin_console",
+        "label": "Admin Console"
+      },
+      "type": "STRING",
+      "label": "admin console username",
+      "reference": "op://gradle-op-spike/spike-server/Admin Console/admin console username"
+    },
+    {
+      "id": "admin_console_password",
+      "section": {
+        "id": "admin_console",
+        "label": "Admin Console"
+      },
+      "type": "CONCEALED",
+      "label": "console password",
+      "reference": "op://gradle-op-spike/spike-server/Admin Console/console password"
+    },
+    {
+      "id": "name",
+      "section": {
+        "id": "hosting_provider_details",
+        "label": "Hosting Provider"
+      },
+      "type": "STRING",
+      "label": "name",
+      "reference": "op://gradle-op-spike/spike-server/Hosting Provider/name"
+    },
+    {
+      "id": "website",
+      "section": {
+        "id": "hosting_provider_details",
+        "label": "Hosting Provider"
+      },
+      "type": "STRING",
+      "label": "website",
+      "reference": "op://gradle-op-spike/spike-server/Hosting Provider/website"
+    },
+    {
+      "id": "support_contact_url",
+      "section": {
+        "id": "hosting_provider_details",
+        "label": "Hosting Provider"
+      },
+      "type": "STRING",
+      "label": "support URL",
+      "reference": "op://gradle-op-spike/spike-server/Hosting Provider/support URL"
+    },
+    {
+      "id": "support_contact_phone",
+      "section": {
+        "id": "hosting_provider_details",
+        "label": "Hosting Provider"
+      },
+      "type": "STRING",
+      "label": "support phone",
+      "reference": "op://gradle-op-spike/spike-server/Hosting Provider/support phone"
+    }
+  ]
+}
