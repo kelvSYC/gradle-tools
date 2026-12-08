@@ -27,24 +27,34 @@ abstract class OnePasswordExtension @Inject constructor(
     private val providers: ProviderFactory,
     private val gradle: Gradle,
 ) {
-    /** The `op` executable; unset finds `op` on the `PATH`. */
+    /**
+     * The `op` executable; unset finds `op` on the `PATH`. An explicitly set provider is computed during
+     * configuration, because the service identity is derived from it.
+     */
     abstract val opCommand: Property<String>
 
-    /** The 1Password account to address with `op --account`; unset uses `op`'s default account. */
+    /**
+     * The 1Password account to address with `op --account`; unset uses `op`'s default account. An explicitly set
+     * provider is computed during configuration, because the service identity is derived from it.
+     */
     abstract val account: Property<String>
 
     /**
      * The service account token, given to `op` as `OP_SERVICE_ACCOUNT_TOKEN`; unset lets `op` inherit the build's
      * environment. Must be a [CredentialReference.EnvironmentVariable] or [CredentialReference.SystemProperty]: it is
-     * read during configuration to choose the service, so a [CredentialReference.Literal] fails.
+     * computed during configuration to choose the service, so a [CredentialReference.Literal], including a
+     * provider-backed value such as `asCredentialReference()`, is rejected (after being computed).
      */
     abstract val tokenRef: Property<CredentialReference>
 
     private val registration: Registration by lazy { registerService() }
 
     /**
-     * Returns a provider of a secret's value, exactly as 1Password stores it, and registers the reference so that it
-     * is resolved in the service's first, batched `op inject` call. Nothing runs until the provider is read.
+     * Returns a provider of a secret's value, exactly as 1Password stores it, and registers the reference with the
+     * service. A reference registered before the service first runs `op` is resolved in its batched `op inject` call;
+     * one registered later (for example after a provider was read during configuration) is not seen by the running
+     * service and is fetched with `op item get`, which still costs one call per item. Nothing runs until the provider
+     * is read.
      *
      * @param reference a field reference, `op://vault/item/[section/]field[?attribute=otp|type]`
      * @return a provider of the value
@@ -97,7 +107,8 @@ abstract class OnePasswordExtension @Inject constructor(
             accountName?.let { parameters.account.set(it) }
             token?.let { parameters.tokenRef.set(it) }
         }
-        // The registration of an existing service, whose parameters stay mutable until it is first used.
+        // Parameters of the registration stay mutable until the service is first instantiated; Gradle then isolates a
+        // copy for the instance, so references added later are not seen by it and are fetched per item.
         val params = gradle.sharedServices.registrations.getByName(name).parameters as OnePasswordService.Params
         return Registration(service, params)
     }
