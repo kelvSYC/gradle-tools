@@ -1,0 +1,202 @@
+package com.kelvsyc.gradle.onepassword
+
+import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.injecting
+import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.itemJson
+import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.items
+import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.result
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
+import io.kotest.matchers.types.shouldBeSameInstanceAs
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import org.gradle.process.ExecOperations
+import org.gradle.process.internal.ExecException
+import org.gradle.testfixtures.ProjectBuilder
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+
+class OnePasswordServiceSpec : FunSpec() {
+    private val registered = mapOf(
+        "op://v/a/user" to "alice",
+        "op://v/a/password" to "multi\nline",
+        "op://v/b/token" to "",
+    )
+
+    private fun service(runner: OpRunner, references: Collection<String> = registered.keys) =
+        TestOnePasswordService(TestOnePasswordService.TestParams().apply { this.references.set(references) }, runner)
+
+    init {
+        context("batch") {
+            test("resolves every registered reference with one op inject") {
+                val op = FakeOpRunner().on("inject", injecting(registered))
+                val service = service(op)
+
+                registered.forEach { (reference, value) -> service.secret(reference) shouldBe value }
+
+                op.calls shouldContainExactly listOf(listOf("inject"))
+            }
+
+            test("answers repeated requests from the cache") {
+                val op = FakeOpRunner().on("inject", injecting(registered))
+                val service = service(op)
+                service.secret("op://v/a/user")
+
+                service.secret("op://v/a/user") shouldBe "alice"
+                service.secret("op://v/b/token") shouldBe ""
+
+                op.calls shouldHaveSize 1
+            }
+
+            test("runs no inject without registered references") {
+                val op = FakeOpRunner().on("item", items(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice")))))
+
+                service(op, emptySet()).secret("op://v/a/user") shouldBe "alice"
+
+                op.callsOf("inject").shouldBeEmpty()
+            }
+
+            test("8 concurrent requests run one inject") {
+                val op = FakeOpRunner().on("inject") { args, stdin ->
+                    Thread.sleep(50)
+                    injecting(registered)(args, stdin)
+                }
+                val service = service(op)
+                val start = CountDownLatch(1)
+                val pool = Executors.newFixedThreadPool(8)
+                val results = (1..8).map { pool.submit<String> { start.await(); service.secret("op://v/a/user") } }
+                start.countDown()
+
+                results.map { it.get(10, TimeUnit.SECONDS) } shouldBe List(8) { "alice" }
+                pool.shutdown()
+                op.callsOf("inject") shouldHaveSize 1
+            }
+        }
+
+        context("late reference after batch") {
+            test("resolves through one op item get per item") {
+                val op = FakeOpRunner()
+                    .on("inject", injecting(registered))
+                    .on("item", items(mapOf("c" to itemJson("c", "v", mapOf("f" to "one", "g" to "two")))))
+                val service = service(op)
+                service.secret("op://v/a/user")
+
+                service.secret("op://v/c/f") shouldBe "one"
+                service.secret("op://v/c/g") shouldBe "two"
+
+                op.callsOf("item") shouldContainExactly listOf(
+                    listOf("item", "get", "c", "--vault", "v", "--format", "json"),
+                )
+            }
+
+            test("item() reuses the item cached by a late lookup") {
+                val op = FakeOpRunner()
+                    .on("inject", injecting(registered))
+                    .on("item", items(mapOf("i" to itemJson("i", "v", mapOf("f" to "value")))))
+                val service = service(op)
+                service.secret("op://v/i/f")
+                val calls = op.calls.size
+
+                service.item("op://v/i").title shouldBe "i"
+
+                op.calls shouldHaveSize calls
+            }
+        }
+
+        context("batch failure") {
+            test("a failing whoami fails every request with the batch stderr, without running op again") {
+                val op = FakeOpRunner()
+                    .on("inject", result(1, "[ERROR] could not resolve item UUID for item b"))
+                    .on("whoami", result(9, "[ERROR] failed to DecodeSACredentials"))
+                val service = service(op)
+
+                val first = shouldThrow<OnePasswordException> { service.secret("op://v/a/user") }
+                first.message shouldContain "could not resolve item UUID for item b"
+                val calls = op.calls.toList()
+                val second = shouldThrow<OnePasswordException> { service.secret("op://v/b/token") }
+                val third = shouldThrow<OnePasswordException> { service.item("op://v/a") }
+
+                second shouldBeSameInstanceAs first
+                third shouldBeSameInstanceAs first
+                calls shouldContainExactly listOf(listOf("inject"), listOf("whoami"))
+                op.calls shouldContainExactly calls
+            }
+
+            test("a passing whoami resolves each reference through its item and caches item failures") {
+                val op = FakeOpRunner()
+                    .on("inject", result(1, "[ERROR] could not resolve item UUID for item b"))
+                    .on("whoami", result(0))
+                    .on("item", items(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice")))))
+                val service = service(op)
+
+                service.secret("op://v/a/user") shouldBe "alice"
+                val failure = shouldThrow<OnePasswordException> { service.secret("op://v/b/token") }
+                failure.message shouldContain "op://v/b/token"
+                failure.message shouldContain "could not find item b"
+                val calls = op.calls.size
+                val again = shouldThrow<OnePasswordException> { service.secret("op://v/b/token") }
+
+                again shouldBeSameInstanceAs failure
+                op.calls shouldHaveSize calls
+                op.callsOf("whoami") shouldHaveSize 1
+            }
+
+            test("messages never contain values") {
+                val op = FakeOpRunner()
+                    .on("inject", result(1, "[ERROR] boom"))
+                    .on("whoami", result(0))
+                    .on("item", items(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice")))))
+                val service = service(op)
+
+                val failure = shouldThrow<OnePasswordException> { service.secret("op://v/a/missing") }
+
+                failure.message shouldContain "op://v/a/missing"
+                failure.message shouldNotContain "alice"
+            }
+        }
+
+        context("op command") {
+            test("an unresolvable op command fails with a hint to set onePassword.opCommand") {
+                val providers = ProjectBuilder.builder().build().providers
+                val params = TestOnePasswordService.TestParams().apply {
+                    opCommand.set(
+                        providers.exec {
+                            executable("which")
+                            args(listOf("no-such-op-command-for-onepassword-tests"))
+                        }.standardOutput.asText,
+                    )
+                    references.set(registered.keys)
+                }
+
+                val failure = shouldThrow<OnePasswordException> { TestOnePasswordService(params).secret("op://v/a/user") }
+
+                failure.message shouldContain "1Password CLI (op) not found"
+                failure.message shouldContain "onePassword.opCommand"
+            }
+
+            test("an op command that cannot start fails with the same hint, once") {
+                val execOperations = mockk<ExecOperations> {
+                    every { exec(any()) } throws ExecException("A problem occurred starting process 'command 'op''")
+                }
+                val params = TestOnePasswordService.TestParams().apply {
+                    opCommand.set("op")
+                    references.set(registered.keys)
+                }
+                val service = TestOnePasswordService(params, execOperations = execOperations)
+
+                val failure = shouldThrow<OnePasswordException> { service.secret("op://v/a/user") }
+                failure.message shouldContain "onePassword.opCommand"
+                shouldThrow<OnePasswordException> { service.item("op://v/a") } shouldBeSameInstanceAs failure
+
+                verify(exactly = 1) { execOperations.exec(any()) }
+            }
+        }
+    }
+}
