@@ -88,7 +88,7 @@ jobs:
         # gradle-build-conventions' shared release-notes action: the notes assembled from the released pull requests'
         # Release notes sections, also written to the run summary (so a dry run shows them).
         id: notes
-        uses: kelvSYC/gradle-build-conventions/.github/actions/release-notes@220e8fb1ee69000059b2bd5e6e0c9b687232b8c3 # v0.12.2
+        uses: kelvSYC/gradle-build-conventions/.github/actions/release-notes@e8688872cf11f82b43b9d5d94b1bde5e1b95c4e2 # v0.13.2
         with:
           sha: ${{ steps.commit.outputs.sha }}
           version: ${{ steps.plan.outputs.version }}
