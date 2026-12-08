@@ -12,16 +12,33 @@ package com.kelvsyc.gradle.onepassword
  * @property value the field value, exactly as stored (`""` for an empty field)
  * @property totp the current one-time password of an OTP field, or `null`
  */
-class OnePasswordField(
+class OnePasswordField @Suppress("LongParameterList") internal constructor(
     val id: String,
     val label: String,
     val section: String?,
     val type: String,
     val value: String,
     val totp: String?,
+    internal val sectionId: String?,
 ) {
-    /** The ID of the field's section, which [section] holds when the section has no label. */
-    internal var sectionId: String? = section
+    /**
+     * Creates a field.
+     *
+     * @param id the field ID
+     * @param label the field label
+     * @param section the section name, or `null`
+     * @param type the field type
+     * @param value the field value
+     * @param totp the one-time password, or `null`
+     */
+    constructor(
+        id: String,
+        label: String,
+        section: String?,
+        type: String,
+        value: String,
+        totp: String?,
+    ) : this(id, label, section, type, value, totp, section)
 
     override fun toString(): String = "OnePasswordField(id=$id, label=$label, section=$section, type=$type)"
 }
@@ -35,15 +52,18 @@ class OnePasswordField(
  * @property title the item title
  * @property vault the vault name
  * @property category the item category, for example `LOGIN`
- * @property fields the item's fields
+ * @param fields the item's fields (copied)
  */
 class OnePasswordItem(
     val id: String,
     val title: String,
     val vault: String,
     val category: String,
-    val fields: List<OnePasswordField>,
+    fields: List<OnePasswordField>,
 ) {
+    /** The item's fields. */
+    val fields: List<OnePasswordField> = fields.toList()
+
     /**
      * Finds a field by ID or label.
      *

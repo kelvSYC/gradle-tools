@@ -71,14 +71,13 @@ private fun Map<*, *>.toField(): OnePasswordField? {
     val id = string("id") ?: return null
     val section = this["section"] as? Map<*, *>
     val sectionId = section?.string("id")
-    val field = OnePasswordField(
+    return OnePasswordField(
         id = id,
         label = string("label") ?: id,
         section = section?.string("label") ?: sectionId,
         type = string("type") ?: "",
         value = string("value") ?: "",
         totp = string("totp"),
+        sectionId = sectionId,
     )
-    field.sectionId = sectionId
-    return field
 }
