@@ -90,11 +90,17 @@ sealed class CredentialReference : java.io.Serializable {
      *   stored in the configuration cache in plaintext. Any process with read access to `.gradle/configuration-cache/`
      *   can extract it.
      *
-     * [toString] does not show the value. Creating one by hand requires opting in to [StoredCredential].
+     * [toString] does not show the value. Creating one by hand requires opting in to [StoredCredential]; the
+     * constructor is the only way to create one (it is not a data class, so there is no `copy` to bypass the
+     * opt-in). Two literals with the same value are equal.
      *
      * @param value The credential value.
      */
-    data class Literal @StoredCredential constructor(val value: String) : CredentialReference() {
+    class Literal @StoredCredential constructor(val value: String) : CredentialReference() {
+        override fun equals(other: Any?): Boolean = other is Literal && other.value == value
+
+        override fun hashCode(): Int = value.hashCode()
+
         override fun toString(): String = "Literal(value=****)"
     }
 
