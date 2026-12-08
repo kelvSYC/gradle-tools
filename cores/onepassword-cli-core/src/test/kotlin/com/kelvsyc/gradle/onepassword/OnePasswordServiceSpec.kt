@@ -4,6 +4,7 @@ import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.injecting
 import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.itemJson
 import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.items
 import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.result
+import com.kelvsyc.gradle.clients.CredentialReference
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -179,6 +180,23 @@ class OnePasswordServiceSpec : FunSpec() {
 
                 failure.message shouldContain "1Password CLI (op) not found"
                 failure.message shouldContain "onePassword.opCommand"
+            }
+
+            test("an unset token reference fails once, naming the reference") {
+                val execOperations = mockk<ExecOperations>(relaxed = true)
+                val params = TestOnePasswordService.TestParams().apply {
+                    opCommand.set("op")
+                    tokenRef.set(CredentialReference.EnvironmentVariable("ONEPASSWORD_TEST_TOKEN_CERTAINLY_UNSET_7F3A"))
+                    references.set(registered.keys)
+                }
+                val service = TestOnePasswordService(params, execOperations = execOperations)
+
+                val failure = shouldThrow<OnePasswordException> { service.secret("op://v/a/user") }
+                failure.message shouldContain "token reference"
+                failure.message shouldContain "ONEPASSWORD_TEST_TOKEN_CERTAINLY_UNSET_7F3A"
+                shouldThrow<OnePasswordException> { service.secret("op://v/a/user") } shouldBeSameInstanceAs failure
+
+                verify(exactly = 0) { execOperations.exec(any()) }
             }
 
             test("an op command that cannot start fails with the same hint, once") {

@@ -85,10 +85,15 @@ abstract class OnePasswordService @Inject constructor(
      * Creates the [OpRunner] the service runs `op` through; tests override it.
      *
      * @return a runner that starts [Params.opCommand] with [Params.account] and [Params.tokenRef]
-     * @throws OnePasswordException if [Params.opCommand] cannot be resolved
+     * @throws OnePasswordException if [Params.opCommand] cannot be resolved or [Params.tokenRef] is set but resolves
+     *   to nothing
      */
     internal open fun createRunner(): OpRunner =
-        ExecOpRunner(execOperations, opCommand(), parameters.account.orNull, parameters.tokenRef.orNull?.resolve())
+        ExecOpRunner(execOperations, opCommand(), parameters.account.orNull, token())
+
+    private fun token(): String? = parameters.tokenRef.orNull?.let {
+        it.resolveOrNull() ?: throw OnePasswordException("1Password token reference $it is not set")
+    }
 
     private fun opCommand(): String = try {
         parameters.opCommand.get()
