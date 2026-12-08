@@ -23,9 +23,6 @@ public final class com/kelvsyc/gradle/clients/CredentialReference$EnvironmentVar
 
 public final class com/kelvsyc/gradle/clients/CredentialReference$Literal : com/kelvsyc/gradle/clients/CredentialReference {
 	public fun <init> (Ljava/lang/String;)V
-	public final fun component1 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;)Lcom/kelvsyc/gradle/clients/CredentialReference$Literal;
-	public static synthetic fun copy$default (Lcom/kelvsyc/gradle/clients/CredentialReference$Literal;Ljava/lang/String;ILjava/lang/Object;)Lcom/kelvsyc/gradle/clients/CredentialReference$Literal;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()Ljava/lang/String;
 	public fun hashCode ()I
