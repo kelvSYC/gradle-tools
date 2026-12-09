@@ -83,10 +83,14 @@ class ItemJsonSpec : FunSpec() {
             parseItemJson(json).read("op://v/spike-server/password") shouldBe "line1\n  line2\r\n\ttail "
         }
 
-        test("attribute type returns the field type in lowercase, as op inject does") {
-            server.read("op://v/spike-server/password?attribute=type") shouldBe "concealed"
-            server.read("op://v/spike-server/username?attribute=type") shouldBe "string"
+        test("the field type is kept as op reports it") {
             server.field("password")?.type shouldBe "CONCEALED"
+            server.field("username")?.type shouldBe "STRING"
+        }
+
+        test("a reference with an attribute is not resolved from the item") {
+            shouldThrow<IllegalArgumentException> { server.read("op://v/spike-server/password?attribute=type") }
+            shouldThrow<IllegalArgumentException> { server.read("op://v/spike-server/password?attribute=otp") }
         }
 
         test("a present but non-string value throws naming the field, not the value") {
@@ -106,16 +110,13 @@ class ItemJsonSpec : FunSpec() {
             e.message shouldNotContain "918273"
         }
 
-        test("attribute otp returns the totp value") {
+        test("a string totp is parsed") {
             val json = serverJson.replace(
                 "\"value\": \"fake-password\",",
                 "\"value\": \"fake-password\", \"totp\": \"123456\",",
             )
-            parseItemJson(json).read("op://v/spike-server/password?attribute=otp") shouldBe "123456"
-        }
-
-        test("attribute otp on a field without totp throws") {
-            shouldThrow<OnePasswordException> { server.read("op://v/spike-server/password?attribute=otp") }
+            parseItemJson(json).field("password")?.totp shouldBe "123456"
+            server.field("password")?.totp shouldBe null
         }
 
         test("an item reference cannot be resolved as a field") {

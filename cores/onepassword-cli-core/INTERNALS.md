@@ -6,8 +6,9 @@ Maintainer notes for `onepassword-cli-core`: the plumbing and the reasons behind
 ## Components
 
 - `OnePasswordExtension` registers the build service and hands out value sources.
-- `OnePasswordService` is the build service. Every `op` call goes through its `@Synchronized` methods, so one `op`
-  process runs at a time and the batch never runs twice. Results live in memory only.
+- `OnePasswordService` is the build service. Its `@Synchronized` methods keep the batch from running twice and
+  guard its caches; results live in memory only. Every `op` process of every service runs under one JVM-wide lock
+  (see Global `op` lock).
 - `OpRunner` (`ExecOpRunner`) starts `op` through `ExecOperations`; tests substitute it (`createRunner()`).
 - `InjectBatch` builds the `op inject` template and parses its output. `ItemJson` parses `op item get` output.
 
@@ -24,12 +25,13 @@ cannot be described without resolving (or hashing) the token during configuratio
 
 ## Batch and fallback flow
 
-1. The first `secret()` request runs `op inject` with every reference of `Params.references`, template on stdin.
+1. The first `secret()` request runs `op inject` with every reference of `Params.references` but one-time
+   passwords, template on stdin.
 2. Values land in the service's map; later requests are answered from it.
 3. A reference not in the map is resolved with `op item get <item> --vault <vault> --format json`; the whole item is
-   cached by item reference, so later references to the item cost nothing. `item()` shares that cache.
-   `?attribute=type` returns the JSON `type` lowercased, to match `op inject` (see spike finding 6). A field whose
-   `value` or `totp` is present but not a string fails the item (naming the field ID), rather than reading as `""`.
+   cached by item reference, so later references to the item cost nothing. `item()` shares that cache. A field
+   whose `value` or `totp` is present but not a string fails the item (naming the field ID), rather than reading as
+   `""`. Two kinds of reference never take this path (see Attribute references).
 4. If `op inject` or an `op item get` exits non-zero, `op whoami` runs (0 reads; exit 0 with a valid token, 9 with an
    invalid one) unless it already passed for this service, so it runs at most once while the connection is good. A
    failing `whoami` is a connection failure: the failure that triggered it (the batch's or the item's) is kept,
@@ -39,6 +41,34 @@ cannot be described without resolving (or hashing) the token during configuratio
    reference falls back to its item, so errors attach to the failing reference. A failing item is cached as a
    failure.
 5. Failing to create the runner or start `op` (not installed, token variable unset) is also a connection failure.
+
+### Attribute references
+
+- `?attribute=otp` is never put in the batch and never cached: every request runs `op read <reference>`. The code
+  rotates every 30 s, so a value batched at the first request would have expired for a task that reads it later in a
+  long build. A failing read checks the connection like any other call; a failure that is not a connection failure
+  is not cached either, so the next request runs `op read` again.
+- `?attribute=type` outside the batch (a late reference, or after a failed batch) runs `op read <reference>`, cached
+  like a value (a failure is cached too). The item JSON cannot answer it: `op` maps the JSON `type` to the attribute
+  value in a way that is not a plain lowercase (see spike finding 7), and only a few types have been observed.
+- `op read` appends one newline to the value; exactly one trailing `\n` is removed.
+
+### Global `op` lock
+
+Every `op` process, whatever the service, runs while holding one lock shared by the JVM (`opLock` in
+`OnePasswordService.kt`). Several services (connections) calling `op` at once on a fresh daemon made the desktop app
+raise one approval prompt per concurrent call; behind the lock the later calls queue until the first is answered,
+then reuse the approval. When the first call times out (60 s, `authorization timeout`), the queued ones meet the same
+failure quickly (an `op whoami` right after fails in about 0.1 s). Caches stay per service.
+
+A thread takes its service's monitor (`@Synchronized`) before the global lock, and the global lock is held only
+around `OpRunner.run`, which never calls back into a service, so the two locks are always taken in the same order and
+cannot deadlock.
+
+### Failure messages
+
+A message that names references (`op` failures, a malformed `op inject` output) lists at most the first five, then
+`… and N more` (`describeReferences`), so a failed batch of many references stays readable.
 
 ### Late references
 
@@ -74,6 +104,10 @@ round trip exactly. Never pass `--strict`, and never treat stderr as failure: on
    optional `label`; a section with no label is named by its `id`) and `reference`. Top level: `id`, `title`,
    `category`, `vault` (`id`, `name`), `sections`.
 5. `op whoami` costs no reads.
-6. `?attribute=type` through `op inject` returns the type in lowercase (`concealed`, `string`), while the item JSON's
-   `type` is uppercase (`CONCEALED`, `STRING`). References with spaces inside `{{ }}` (`op://v/i/Admin Console/f`)
-   resolve through `op inject`.
+6. References with spaces inside `{{ }}` (`op://v/i/Admin Console/f`) resolve through `op inject`.
+7. `?attribute=type` through `op` maps the item JSON's `type` as follows: `CONCEALED` to `concealed`, `STRING` to
+   `string`, `MENU` to `menu`, `DATE` to `date`, but `OTP` to `OTP`. Other types are unmeasured.
+8. `?attribute=otp` returns the current 6-digit TOTP code, which rotates every 30 s.
+9. With the desktop app, two services calling `op` concurrently on a fresh daemon each raised their own approval
+   prompt. With 1Password locked and the prompt unanswered, `op` fails after 60 s with `authorization timeout`, and an
+   `op whoami` immediately after fails in about 0.1 s.

@@ -35,7 +35,11 @@ val user: Provider<String> = login.map { it["username"] }
 ```
 
 - `secret(reference)` returns a `Provider<String>` with the value exactly as 1Password stores it (no trimming; an
-  empty field is `""`). `?attribute=type` gives the field type in lowercase (`concealed`, `string`), as `op` does.
+  empty field is `""`). `?attribute=type` gives the field type as `op` reports it (`concealed`, `string`, `menu`,
+  `date`, but `OTP`).
+- `?attribute=otp` gives the current one-time password. It is resolved afresh with `op read` every time its provider
+  is read, never batched or kept, because a code is valid for about 30 seconds: read the provider in the task that
+  uses the code, right before using it. Each read costs one `op` call.
 - `item(reference)` returns a `Provider<OnePasswordItem>` (`op://vault/item`). `item["label"]` finds a field by ID,
   else by label (case-insensitive); `item.field("label", section = "section")` narrows to a section and returns
   `null` when absent. An ambiguous name fails. The item's `toString()` never shows values.
@@ -82,9 +86,10 @@ services, so one project's references are never fetched with another's token. Co
   Business tokens also allow 1,000 writes per hour; this plugin only reads.
 
 - **Desktop app (laptops).** `op` signs in through the 1Password app. It works from the Gradle daemon, with one
-  approval per daemon process (reused by later builds on that daemon). If the prompt is not answered, `op` fails after
-  60 s with `authorization timeout`; the build's error then says to approve the prompt or use a service account token
-  in non-interactive builds.
+  approval per daemon process (reused by later builds on that daemon), even when several connections are configured:
+  `op` runs one process at a time across the whole build, so the first call's prompt is answered before another
+  connection calls `op`. If the prompt is not answered, `op` fails after 60 s with `authorization timeout`; the
+  build's error then says to approve the prompt or use a service account token in non-interactive builds.
 - **1Password Connect.** `op` supports it through `OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`, so it is expected to work.
   It is untested.
 
@@ -93,14 +98,16 @@ The plugin does not install `op` or sign in.
 ## Cost Model
 
 Each `op` process takes about 0.6 s warm, 1 to 1.5 s cold, and spends rate-limit reads (about 1 per `op inject`, 2
-for a cold `op read`, 1 to 2 per `op item get`). The service therefore runs at most one `op` process at a time and
-keeps every result in memory for the build.
+for a cold `op read`, 1 to 2 per `op item get`). The plugin therefore runs at most one `op` process at a time (across
+every connection) and keeps every result but one-time passwords in memory for the build.
 
 - **References registered with `secret()` before the first read** are resolved together in one `op inject` call, about
   one read per build, however many secrets and projects there are.
 - **Other references** cost one `op item get` per item (shared by every later reference to the same item), because
   they are not part of the batch: references registered after the service was first used (for example when a
-  provider is read during configuration without the configuration cache), and `item()` calls.
+  provider is read during configuration without the configuration cache), and `item()` calls. Such a reference with
+  `?attribute=type` costs one `op read` instead.
+- **One-time passwords** (`?attribute=otp`) cost one `op read` per provider read.
 - If the batch or an item lookup fails, `op whoami` (at most once per service while it passes) tells a connection
   failure from one bad reference. A connection failure (an unanswered desktop prompt, an invalid token, a lockout)
   fails the build without more `op` calls. Otherwise a failed batch resolves each reference through its item, so the

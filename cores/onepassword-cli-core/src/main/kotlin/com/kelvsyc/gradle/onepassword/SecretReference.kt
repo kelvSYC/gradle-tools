@@ -23,13 +23,17 @@ internal data class SecretReference(
     /** The reference of the item that holds this secret, `op://vault/item`. */
     val itemReference: String get() = "$SCHEME$vault/$item"
 
+    /** Whether this reference names a one-time password (`?attribute=otp`), whose value changes every 30 seconds. */
+    val isOneTimePassword: Boolean get() = attribute == OTP
+
     companion object {
         private const val SCHEME = "op://"
         private const val ATTRIBUTE_PREFIX = "attribute="
         private const val ITEM_SEGMENTS = 2
         private const val FIELD_SEGMENTS = 3
         private const val SECTION_FIELD_SEGMENTS = 4
-        private val ATTRIBUTES = setOf("otp", "type")
+        private const val OTP = "otp"
+        private val ATTRIBUTES = setOf(OTP, "type")
 
         /**
          * Parses a field reference.

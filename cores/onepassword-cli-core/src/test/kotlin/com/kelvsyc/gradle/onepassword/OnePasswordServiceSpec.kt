@@ -23,6 +23,7 @@ import org.gradle.testfixtures.ProjectBuilder
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 class OnePasswordServiceSpec : FunSpec() {
     private val registered = mapOf(
@@ -200,6 +201,110 @@ class OnePasswordServiceSpec : FunSpec() {
 
                 op.callsOf("whoami") shouldHaveSize 1
                 op.callsOf("item") shouldHaveSize 3
+            }
+        }
+
+        context("one-time passwords") {
+            val otp = "op://v/a/code?attribute=otp"
+
+            test("an otp reference is left out of the batch and read fresh on every request") {
+                var template: String? = null
+                val codes = ArrayDeque(listOf("111111\n", "222222\n"))
+                val op = FakeOpRunner()
+                    .on("inject") { args, stdin -> template = stdin; injecting(registered)(args, stdin) }
+                    .on("read") { _, _ -> OpResult(0, codes.removeFirst(), "") }
+                val service = service(op, registered.keys + otp)
+
+                service.secret("op://v/a/user") shouldBe "alice"
+                service.secret(otp) shouldBe "111111"
+                service.secret(otp) shouldBe "222222"
+
+                template!! shouldNotContain otp
+                op.callsOf("read") shouldContainExactly listOf(listOf("read", otp), listOf("read", otp))
+                op.callsOf("item").shouldBeEmpty()
+            }
+
+            test("a failing otp read with a passing whoami fails that request only, and runs again next time") {
+                val op = FakeOpRunner()
+                    .on("read", result(1, "[ERROR] no one-time password"))
+                    .on("whoami", result(0))
+                val service = service(op, emptySet())
+
+                shouldThrow<OnePasswordException> { service.secret(otp) }.message shouldContain otp
+                shouldThrow<OnePasswordException> { service.secret(otp) }
+
+                op.callsOf("read") shouldHaveSize 2
+                op.callsOf("whoami") shouldHaveSize 1
+            }
+
+            test("a failing otp read with a failing whoami is a connection failure") {
+                val op = FakeOpRunner()
+                    .on("read", result(1, "[ERROR] authorization timeout"))
+                    .on("whoami", result(1, "[ERROR] authorization timeout"))
+                val service = service(op, emptySet())
+
+                val first = shouldThrow<OnePasswordException> { service.secret(otp) }
+                val calls = op.calls.size
+
+                shouldThrow<OnePasswordException> { service.secret(otp) } shouldBeSameInstanceAs first
+                op.calls shouldHaveSize calls
+            }
+        }
+
+        context("field types") {
+            val type = "op://v/a/code?attribute=type"
+
+            test("a type reference outside the batch is read with op read, once") {
+                val op = FakeOpRunner().on("read") { _, _ -> OpResult(0, "OTP\n", "") }
+                val service = service(op, emptySet())
+
+                service.secret(type) shouldBe "OTP"
+                service.secret(type) shouldBe "OTP"
+
+                op.callsOf("read") shouldContainExactly listOf(listOf("read", type))
+                op.callsOf("item").shouldBeEmpty()
+            }
+
+            test("after a failed batch a type reference is read with op read") {
+                val op = FakeOpRunner()
+                    .on("inject", result(1, "[ERROR] boom"))
+                    .on("whoami", result(0))
+                    .on("read") { _, _ -> OpResult(0, "concealed\n", "") }
+                val service = service(op, registered.keys + type)
+
+                service.secret(type) shouldBe "concealed"
+
+                op.callsOf("read") shouldContainExactly listOf(listOf("read", type))
+                op.callsOf("item").shouldBeEmpty()
+            }
+
+            test("op read output loses exactly one trailing newline") {
+                val op = FakeOpRunner().on("read") { _, _ -> OpResult(0, "line\n\n", "") }
+
+                service(op, emptySet()).secret(type) shouldBe "line\n"
+            }
+        }
+
+        context("several services") {
+            test("two services never run op at the same time") {
+                val running = AtomicInteger()
+                val maxRunning = AtomicInteger()
+                val op = FakeOpRunner().on("inject") { args, stdin ->
+                    maxRunning.accumulateAndGet(running.incrementAndGet(), ::maxOf)
+                    Thread.sleep(200)
+                    running.decrementAndGet()
+                    injecting(registered)(args, stdin)
+                }
+                val services = listOf(service(op), service(op))
+                val start = CountDownLatch(1)
+                val pool = Executors.newFixedThreadPool(2)
+                val results = services.map { pool.submit<String> { start.await(); it.secret("op://v/a/user") } }
+                start.countDown()
+
+                results.map { it.get(10, TimeUnit.SECONDS) } shouldBe listOf("alice", "alice")
+                pool.shutdown()
+                op.callsOf("inject") shouldHaveSize 2
+                maxRunning.get() shouldBe 1
             }
         }
 

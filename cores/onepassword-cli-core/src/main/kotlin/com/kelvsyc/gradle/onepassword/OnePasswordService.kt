@@ -14,12 +14,16 @@ import javax.inject.Inject
  *
  * The first [secret] request resolves every registered reference ([Params.references]) with one `op inject` call.
  * A reference outside that batch is resolved by fetching its whole item with `op item get`, which then answers every
- * later request for the same item; [item] shares that item cache. If the batch or an item lookup fails, `op whoami`
- * (run at most once per service while it passes) tells a connection failure from a failing reference: a connection
- * failure fails every request without running `op` again; otherwise a failed batch resolves every reference through
- * its item. A failing item fails every later request for it without running `op` again.
+ * later request for the same item; [item] shares that item cache. Two kinds of reference are exceptions: a one-time
+ * password (`?attribute=otp`) is never batched nor cached, and every request for it runs `op read`, since the code
+ * changes every 30 seconds; a field type (`?attribute=type`) outside the batch is resolved with `op read` and cached,
+ * since `op` reports types in a form the item JSON does not give. If the batch or a lookup fails, `op whoami` (run at
+ * most once per service while it passes) tells a connection failure from a failing reference: a connection failure
+ * fails every request without running `op` again; otherwise a failed batch resolves every reference through its item.
+ * A failing item or type lookup fails every later request for it without running `op` again.
  *
- * At most one `op` process runs at a time per service, and concurrent requests never run the batch twice. Failures
+ * At most one `op` process runs at a time in the JVM, across every service, so that several connections ask for
+ * desktop approval one after the other rather than at once; concurrent requests never run the batch twice. Failures
  * name secret references and `op`'s standard error, never secret values.
  *
  * Abstract only so that Gradle can generate [getParameters]; not designed to be extended.
@@ -49,10 +53,14 @@ abstract class OnePasswordService @Inject constructor(
 
     private val values = HashMap<String, String>()
     private val items = HashMap<String, Result<OnePasswordItem>>()
+    private val types = HashMap<String, Result<String>>()
     private var batchDone = false
     private var connectionVerified = false
     private var connectionFailure: OnePasswordException? = null
     private var runner: OpRunner? = null
+
+    /** Whether a failure may be cached: the connection failure is not, since every request meets it first. */
+    private val cacheable: (OnePasswordException) -> Boolean = { it !== connectionFailure }
 
     /**
      * Returns the value of a secret reference, exactly as 1Password stores it.
@@ -65,7 +73,13 @@ abstract class OnePasswordService @Inject constructor(
     fun secret(reference: String): String {
         val parsed = SecretReference.parse(reference)
         runBatch()
-        return values[reference] ?: fetchItem(parsed.itemReference, parsed).resolve(parsed)
+        return when {
+            parsed.isOneTimePassword -> read(reference)
+            parsed.attribute != null -> values[reference] ?: types.cached(reference, cacheable) {
+                read(reference)
+            }
+            else -> values[reference] ?: fetchItem(parsed.itemReference, parsed).resolve(parsed)
+        }
     }
 
     /**
@@ -90,25 +104,18 @@ abstract class OnePasswordService @Inject constructor(
      *   to nothing
      */
     internal open fun createRunner(): OpRunner =
-        ExecOpRunner(execOperations, opCommand(), parameters.account.orNull, token())
-
-    private fun token(): String? = parameters.tokenRef.orNull?.let {
-        it.resolveOrNull() ?: throw OnePasswordException("1Password token reference $it is not set")
-    }
-
-    private fun opCommand(): String = try {
-        parameters.opCommand.get()
-    } catch (e: GradleException) {
-        throw notFound(e)
-    } catch (e: IllegalStateException) {
-        throw notFound(e)
-    }
+        ExecOpRunner(
+            execOperations,
+            parameters.opCommand.command(),
+            parameters.account.orNull,
+            parameters.tokenRef.token(),
+        )
 
     private fun runBatch() {
         connectionFailure?.let { throw it }
         if (batchDone) return
         batchDone = true
-        val references = parameters.references.get().toList()
+        val references = parameters.references.get().filterNot { SecretReference.parse(it).isOneTimePassword }
         if (references.isEmpty()) return
         val batch = InjectBatch(references)
         val failure = try {
@@ -138,21 +145,28 @@ abstract class OnePasswordService @Inject constructor(
     }
 
     private fun fetchItem(itemReference: String, reference: SecretReference): OnePasswordItem =
-        items.getOrPut(itemReference) {
+        items.cached(itemReference, cacheable) {
             val args = listOf("item", "get", reference.item, "--vault", reference.vault, "--format", "json")
-            try {
-                val result = op(args, null)
-                result.failure(listOf(reference.raw))?.let { checkConnection(it); throw it }
-                Result.success(parseItemJson(result.stdout))
-            } catch (e: OnePasswordException) {
-                if (e === connectionFailure) throw e
-                Result.failure(e)
-            }
-        }.getOrThrow()
+            parseItemJson(output(args, reference.raw))
+        }
+
+    /** Resolves [reference] with `op read`, less the one newline `op read` appends to the value. */
+    private fun read(reference: String): String = output(listOf("read", reference), reference).removeSuffix("\n")
+
+    /** Runs `op` for [reference] and returns its standard output; a failure checks the connection, then is thrown. */
+    private fun output(args: List<String>, reference: String): String {
+        val result = op(args, null)
+        result.failure(listOf(reference))?.let { checkConnection(it); throw it }
+        return result.stdout
+    }
 
     private fun op(args: List<String>, stdin: String?): OpResult {
         connectionFailure?.let { throw it }
-        return failingConnection { (runner ?: createRunner().also { runner = it }).run(args, stdin) }
+        return failingConnection {
+            val opRunner = runner ?: createRunner().also { runner = it }
+            // Taken while holding this service's monitor, and never the other way round, so services cannot deadlock.
+            synchronized(opLock) { opRunner.run(args, stdin) }
+        }
     }
 
     /** Runs [block], keeping a failure to create the runner or start `op` as the connection failure. */
@@ -167,6 +181,40 @@ abstract class OnePasswordService @Inject constructor(
         }
     }
 }
+
+/**
+ * Returns the cached outcome of [lookup] for [key], running it the first time. A failure is cached too when
+ * [cacheable], else thrown.
+ */
+private inline fun <T> HashMap<String, Result<T>>.cached(
+    key: String,
+    cacheable: (OnePasswordException) -> Boolean,
+    lookup: () -> T,
+): T = getOrPut(key) {
+    try {
+        Result.success(lookup())
+    } catch (e: OnePasswordException) {
+        if (!cacheable(e)) throw e
+        Result.failure(e)
+    }
+}.getOrThrow()
+
+/** Resolves the `op` executable, failing with a hint when it cannot be found. */
+private fun Property<String>.command(): String = try {
+    get()
+} catch (e: GradleException) {
+    throw notFound(e)
+} catch (e: IllegalStateException) {
+    throw notFound(e)
+}
+
+/** Resolves the service account token, or `null` when no token reference is set. */
+private fun Property<CredentialReference>.token(): String? = orNull?.let {
+    it.resolveOrNull() ?: throw OnePasswordException("1Password token reference $it is not set")
+}
+
+/** Held around every `op` process of every service, so one runs at a time in the JVM. */
+private val opLock = Any()
 
 private fun notFound(cause: Throwable) =
     OnePasswordException("1Password CLI (op) not found; install it or set onePassword.opCommand", cause)
