@@ -137,6 +137,17 @@ configuration cache on, reading a `secret()` or `item()` provider during configu
 service is used at configuration time), so no cache entry is stored. Without it, the read works, but the value is
 computed during configuration and later references may miss the batch.
 
+### Rotation
+
+Values are read once per build and kept in memory until it ends; a secret rotated in 1Password during a build is
+seen by the next build (nothing is kept between builds, and a configuration cache hit fetches values again).
+References resolved in the same `op inject` are read at the same moment; references read separately (`item()`,
+references registered late, the per-item fallback after a failed batch) may straddle a rotation, so fields that must
+match, such as a username and password, are safest registered before the first read or taken from one `item()`. A
+service account token revoked during a build fails the remaining `op` calls as a connection failure. The caching is
+deliberate, to keep `op` calls and rate-limit reads down; a value that must be read at the moment of use is a job for
+a task that runs `op read` itself.
+
 ## Sensitive Values
 
 Secrets stay lazy: wire them into an `@Internal` task property, a worker parameter or a build service parameter, read
