@@ -50,6 +50,13 @@ class InjectBatchSpec : FunSpec() {
             ex.message!! shouldNotContain "s3cret"
         }
 
+        test("a malformed output lists at most the first 5 references") {
+            val references = (1..8).map { "op://v/i/f$it" }
+            val ex = shouldThrow<OnePasswordException> { InjectBatch(references, marker).parse("") }
+            ex.message!! shouldContain "op://v/i/f5 … and 3 more"
+            ex.message!! shouldNotContain "op://v/i/f6"
+        }
+
         test("a missing begin delimiter throws") {
             shouldThrow<OnePasswordException> { InjectBatch(listOf(refA), marker).parse("") }
         }

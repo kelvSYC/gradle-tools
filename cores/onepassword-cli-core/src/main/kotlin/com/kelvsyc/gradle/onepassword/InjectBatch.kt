@@ -44,6 +44,6 @@ internal class InjectBatch(val references: List<String>, private val marker: Str
     private fun end(index: Int) = "$marker:$index:END"
 
     private fun malformed() = OnePasswordException(
-        "op inject output for ${references.joinToString(", ")} is missing an expected delimiter",
+        "op inject output for ${describeReferences(references)} is missing an expected delimiter",
     )
 }

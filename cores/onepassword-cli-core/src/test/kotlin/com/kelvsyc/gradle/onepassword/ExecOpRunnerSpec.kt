@@ -127,6 +127,23 @@ class ExecOpRunnerSpec : FunSpec() {
                 e.message!! shouldContain "OP_SERVICE_ACCOUNT_TOKEN"
                 e.message shouldNotBe null
             }
+
+            test("lists at most the first 5 references") {
+                val references = (1..8).map { "op://v/i/f$it" }
+                val e = shouldThrow<OnePasswordException> { OpResult(1, "", "boom").orThrow(references) }
+                e.message!! shouldContain "op://v/i/f1, op://v/i/f2, op://v/i/f3, op://v/i/f4, op://v/i/f5 … and 3 more"
+                e.message!! shouldNotContain "op://v/i/f6"
+            }
+        }
+
+        context("describeReferences") {
+            test("lists up to 5 references in full") {
+                describeReferences((1..5).map { "r$it" }) shouldBe "r1, r2, r3, r4, r5"
+            }
+
+            test("lists the first 5 of more, then the remaining count") {
+                describeReferences((1..8).map { "r$it" }) shouldBe "r1, r2, r3, r4, r5 … and 3 more"
+            }
         }
     }
 }

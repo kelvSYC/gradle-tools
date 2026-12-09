@@ -88,6 +88,6 @@ internal fun OpResult.failure(references: Collection<String>): OnePasswordExcept
         ""
     }
     return OnePasswordException(
-        "op failed (exit code $exitCode) for ${references.joinToString(", ")}: ${stderr.trim()}$hint"
+        "op failed (exit code $exitCode) for ${describeReferences(references)}: ${stderr.trim()}$hint"
     )
 }
