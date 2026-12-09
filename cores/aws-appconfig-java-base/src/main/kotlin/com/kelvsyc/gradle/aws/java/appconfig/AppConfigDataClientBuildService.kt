@@ -16,7 +16,9 @@ import java.util.concurrent.ConcurrentHashMap
  * Wraps the AppConfig Data API's two-step session protocol. Call [fetchConfiguration] to retrieve
  * the current deployed configuration for a given application, environment, and configuration profile.
  * Session tokens are cached per (application, environment, profile) triple for the build lifetime,
- * so repeated calls within the same build reuse the existing session.
+ * so repeated calls within the same build reuse the existing session. AppConfig answers a poll with empty
+ * content when the configuration has not changed since the previous poll of the session, so the last content
+ * received is kept per triple as well and returned for such a poll.
  */
 abstract class AppConfigDataClientBuildService :
     AbstractAwsJavaClientBuildService<AppConfigDataClient, AwsBuildServiceParams>() {
@@ -32,6 +34,7 @@ abstract class AppConfigDataClientBuildService :
     )
 
     private val sessionTokens = ConcurrentHashMap<SessionKey, String>()
+    private val lastContent = ConcurrentHashMap<SessionKey, ByteArray>()
 
     override fun createClient(): AppConfigDataClient =
         configureBuilder(AppConfigDataClient.builder()).build()
@@ -41,7 +44,8 @@ abstract class AppConfigDataClientBuildService :
      *
      * Manages the AppConfig Data session-token protocol internally. Starts a new session on the first
      * call for a given [applicationIdentifier]/[environmentIdentifier]/[configurationProfileIdentifier]
-     * combination, then reuses the cached token on subsequent calls within the same build.
+     * combination, then reuses the cached token on subsequent calls within the same build. When AppConfig reports
+     * no change since the previous call (empty content), returns the content that call received.
      *
      * @return the configuration content as a [ByteArray], or `null` if the request fails.
      */
@@ -65,7 +69,8 @@ abstract class AppConfigDataClientBuildService :
                 .build()
             val response = getClient().getLatestConfiguration(configRequest)
             sessionTokens[key] = response.nextPollConfigurationToken()
-            response.configuration().asByteArray()
+            val content = response.configuration().asByteArray()
+            if (content.isEmpty()) lastContent[key] ?: content else content.also { lastContent[key] = it }
         } catch (e: AppConfigDataException) {
             logger.warn(e) { "Unable to fetch AppConfig configuration for $applicationIdentifier/$environmentIdentifier/$configurationProfileIdentifier" }
             null

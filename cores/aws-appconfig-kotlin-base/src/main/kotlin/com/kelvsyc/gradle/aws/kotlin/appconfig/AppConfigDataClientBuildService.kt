@@ -17,7 +17,9 @@ import java.util.concurrent.ConcurrentHashMap
  * Wraps the AppConfig Data API's two-step session protocol. Call [fetchConfiguration] to retrieve
  * the current deployed configuration for a given application, environment, and configuration
  * profile. Session tokens are cached per (application, environment, profile) triple for the build
- * lifetime, so repeated calls within the same build reuse the existing session.
+ * lifetime, so repeated calls within the same build reuse the existing session. The last content
+ * received is kept per triple as well, because AppConfig answers a poll with no content when the
+ * configuration has not changed since the previous poll of the session.
  */
 abstract class AppConfigDataClientBuildService :
     AbstractAwsKotlinClientBuildService<AppConfigDataClient, AwsBuildServiceParams>() {
@@ -33,6 +35,7 @@ abstract class AppConfigDataClientBuildService :
     )
 
     private val sessionTokens = ConcurrentHashMap<SessionKey, String>()
+    private val lastContent = ConcurrentHashMap<SessionKey, ByteArray>()
     private val sessionMutex = Mutex()
 
     override fun createClient(): AppConfigDataClient = AppConfigDataClient {
@@ -67,6 +70,9 @@ abstract class AppConfigDataClientBuildService :
      * calls within the same build. Session creation is serialized via a mutex to prevent duplicate
      * sessions under concurrent access.
      *
+     * AppConfig answers a poll with no content when the configuration has not changed since the
+     * session's previous poll; the content that poll received is then returned.
+     *
      * @return the configuration content as a [ByteArray], or `null` if the request fails.
      */
     open suspend fun fetchConfiguration(
@@ -83,7 +89,8 @@ abstract class AppConfigDataClientBuildService :
                 }
             )
             sessionTokens[key] = response.nextPollConfigurationToken ?: token
-            response.configuration
+            val content = response.configuration
+            if (content == null || content.isEmpty()) lastContent[key] ?: content else content.also { lastContent[key] = it }
         } catch (e: AppConfigDataException) {
             logger.warn("Unable to fetch AppConfig configuration for $applicationIdentifier/$environmentIdentifier/$configurationProfileIdentifier", e)
             null
