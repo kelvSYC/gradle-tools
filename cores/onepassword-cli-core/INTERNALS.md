@@ -28,11 +28,16 @@ cannot be described without resolving (or hashing) the token during configuratio
 2. Values land in the service's map; later requests are answered from it.
 3. A reference not in the map is resolved with `op item get <item> --vault <vault> --format json`; the whole item is
    cached by item reference, so later references to the item cost nothing. `item()` shares that cache.
-4. If `op inject` exits non-zero, `op whoami` runs (0 reads; exit 0 with a valid token, 9 with an invalid one). A
-   failing `whoami` is a connection failure: it is kept, the batch failure carries it as suppressed, and every
-   request fails with it without running `op` again. Otherwise one reference is bad: the batch is marked done with
-   no values and each reference falls back to its item, so errors attach to the failing reference. A failing item is
-   cached as a failure.
+   `?attribute=type` returns the JSON `type` lowercased, to match `op inject` (see spike finding 6). A field whose
+   `value` or `totp` is present but not a string fails the item (naming the field ID), rather than reading as `""`.
+4. If `op inject` or an `op item get` exits non-zero, `op whoami` runs (0 reads; exit 0 with a valid token, 9 with an
+   invalid one) unless it already passed for this service, so it runs at most once while the connection is good. A
+   failing `whoami` is a connection failure: the failure that triggered it (the batch's or the item's) is kept,
+   carries the `whoami` error as suppressed, and every request fails with it without running `op` again. This keeps
+   an unanswered desktop prompt, an invalid token or a lockout from costing one `op` call (and one 60 s timeout) per
+   item. Otherwise one reference is bad: after a failed batch, the batch is marked done with no values and each
+   reference falls back to its item, so errors attach to the failing reference. A failing item is cached as a
+   failure.
 5. Failing to create the runner or start `op` (not installed, token variable unset) is also a connection failure.
 
 ### Late references
@@ -67,3 +72,6 @@ round trip exactly. Never pass `--strict`, and never treat stderr as failure: on
    optional `label`; a section with no label is named by its `id`) and `reference`. Top level: `id`, `title`,
    `category`, `vault` (`id`, `name`), `sections`.
 5. `op whoami` costs no reads.
+6. `?attribute=type` through `op inject` returns the type in lowercase (`concealed`, `string`), while the item JSON's
+   `type` is uppercase (`CONCEALED`, `STRING`). References with spaces inside `{{ }}` (`op://v/i/Admin Console/f`)
+   resolve through `op inject`.

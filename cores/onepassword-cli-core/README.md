@@ -35,7 +35,7 @@ val user: Provider<String> = login.map { it["username"] }
 ```
 
 - `secret(reference)` returns a `Provider<String>` with the value exactly as 1Password stores it (no trimming; an
-  empty field is `""`).
+  empty field is `""`). `?attribute=type` gives the field type in lowercase (`concealed`, `string`), as `op` does.
 - `item(reference)` returns a `Provider<OnePasswordItem>` (`op://vault/item`). `item["label"]` finds a field by ID,
   else by label (case-insensitive); `item.field("label", section = "section")` narrows to a section and returns
   `null` when absent. An ambiguous name fails. The item's `toString()` never shows values.
@@ -77,7 +77,9 @@ services, so one project's references are never fetched with another's token. Co
   |---|---|---|
   | Families | 1,000 | 1,000 |
   | Teams | 1,000 | 5,000 |
-  | Business | 1,000 | 50,000 |
+  | Business | 10,000 | 50,000 |
+
+  Business tokens also allow 1,000 writes per hour; this plugin only reads.
 
 - **Desktop app (laptops).** `op` signs in through the 1Password app. It works from the Gradle daemon, with one
   approval per daemon process (reused by later builds on that daemon). If the prompt is not answered, `op` fails after
@@ -97,10 +99,12 @@ keeps every result in memory for the build.
 - **References registered with `secret()` before the first read** are resolved together in one `op inject` call, about
   one read per build, however many secrets and projects there are.
 - **Other references** cost one `op item get` per item (shared by every later reference to the same item), because
-  they are not part of the batch: references registered after the service ran `op` (for example when a provider is
-  read during configuration), and `item()` calls.
-- If the batch fails, `op whoami` tells a connection failure (the build fails without more calls) from one bad
-  reference; then each reference is resolved through its item, so the error names the reference that failed.
+  they are not part of the batch: references registered after the service was first used (for example when a
+  provider is read during configuration), and `item()` calls.
+- If the batch or an item lookup fails, `op whoami` (at most once per service while it passes) tells a connection
+  failure from one bad reference. A connection failure (an unanswered desktop prompt, an invalid token, a lockout)
+  fails the build without more `op` calls. Otherwise a failed batch resolves each reference through its item, so the
+  error names the reference that failed.
 
 Register `secret()` calls during configuration and read their providers only during execution.
 
