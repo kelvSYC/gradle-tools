@@ -39,8 +39,9 @@ internal object IntegrationTestSupport {
 
     /**
      * Writes a fake `op` into [dir] and returns it. It appends its arguments as one line to `op-calls.log` beside
-     * it, and answers `inject` by replacing each `{{ op://... }}` of its standard input with `value-of:<reference>`,
-     * `item get` with a canned item holding the fields `f` and `g`, and `whoami` with exit code 0. A call that
+     * it, and answers `inject` by replacing each `{{ op://... }}` of its standard input with
+     * `value-of:<reference>#<n>`, where `n` counts the `inject` calls logged so far (this one included), so each batch
+     * returns new values; `item get` with a canned item holding the fields `f` and `g`, and `whoami` with exit code 0. A call that
      * involves a reference containing `missing` exits with 1 and `[ERROR] could not read secret`.
      */
     fun fakeOp(dir: File): File {
@@ -48,7 +49,8 @@ internal object IntegrationTestSupport {
         script.writeText(
             """
             |#!/bin/sh
-            |echo "${'$'}*" >> "${'$'}(dirname "${'$'}0")/op-calls.log"
+            |log="${'$'}(dirname "${'$'}0")/op-calls.log"
+            |echo "${'$'}*" >> "${'$'}log"
             |case "${'$'}1" in
             |  whoami) exit 0 ;;
             |  inject)
@@ -56,7 +58,8 @@ internal object IntegrationTestSupport {
             |    case "${'$'}input" in
             |      *missing*) echo "[ERROR] could not read secret" >&2; exit 1 ;;
             |    esac
-            |    printf '%s\n' "${'$'}input" | sed -E 's/\{\{ (op:\/\/[^ ]*) \}\}/value-of:\1/'
+            |    n=${'$'}(grep -c '^inject' "${'$'}log")
+            |    printf '%s\n' "${'$'}input" | sed -E "s/\{\{ (op:\/\/[^ ]*) \}\}/value-of:\1#${'$'}n/"
             |    ;;
             |  item)
             |    case "${'$'}*" in

@@ -11,6 +11,11 @@ import java.io.File
 
 /**
  * Runs the `onePassword { }` extension in real builds against a fake `op` (see [IntegrationTestSupport.fakeOp]).
+ *
+ * The fake `op` returns new values on every `inject` call. A value read during execution only is not part of the
+ * configuration cache entry, so the second build reuses the entry and sees the new value. The eager control reads a
+ * value during configuration instead: that uses the build service at configuration time, which the configuration
+ * cache cannot record, so Gradle reports a problem and discards the entry, and no build reuses it.
  */
 class OnePasswordBuildSpec : FunSpec({
     test("a multi-project build resolves every reference with one inject call, and reuses the configuration cache") {
@@ -18,22 +23,49 @@ class OnePasswordBuildSpec : FunSpec({
         val calls = File(projectDir, "op-calls.log")
 
         val first = run(projectDir)
-        first.output shouldContain "a:f=value-of:op://v/i/f"
-        first.output shouldContain "b:f=value-of:op://v/i/f"
-        first.output shouldContain "b:g=value-of:op://v/j/g"
-        first.output shouldContain "a:f:len=" + "value-of:op://v/i/f".length
+        first.output shouldContain "a:f=value-of:op://v/i/f#1"
+        first.output shouldContain "b:f=value-of:op://v/i/f#1"
+        first.output shouldContain "b:g=value-of:op://v/j/g#1"
+        first.output shouldContain "a:f:len=" + "value-of:op://v/i/f#1".length
         calls.readLines().filter { it.startsWith("inject") } shouldHaveSize 1
         calls.readLines().filter { it.startsWith("item") } shouldHaveSize 0
 
         val second = run(projectDir)
         second.output shouldContain "Configuration cache entry reused"
-        second.output shouldContain "a:f=value-of:op://v/i/f"
-        second.output shouldContain "b:g=value-of:op://v/j/g"
+        second.output shouldContain "a:f=value-of:op://v/i/f#2"
+        second.output shouldContain "b:g=value-of:op://v/j/g#2"
         calls.readLines().filter { it.startsWith("inject") } shouldHaveSize 2
+    }
 
-        val cached = File(projectDir, ".gradle/configuration-cache").walkTopDown().filter { it.isFile }.toList()
-        cached.isNotEmpty() shouldBe true
-        cached.filter { it.readBytes().toString(Charsets.ISO_8859_1).contains("value-of:") } shouldBe emptyList()
+    test("control: a secret read during configuration is a configuration cache problem, never a cached entry") {
+        val projectDir = IntegrationTestSupport.newProjectDir("onepassword-eager")
+        val op = IntegrationTestSupport.fakeOp(projectDir)
+        File(projectDir, "settings.gradle.kts").writeText("")
+        File(projectDir, "build.gradle.kts").writeText(
+            """
+            ${IntegrationTestSupport.buildscriptBlock()}
+
+            import com.kelvsyc.gradle.onepassword.OnePasswordExtension
+            import com.kelvsyc.gradle.onepassword.fixtures.PrintValuesTask
+            import com.kelvsyc.gradle.plugins.OnePasswordCliPlugin
+
+            apply<OnePasswordCliPlugin>()
+            the<OnePasswordExtension>().opCommand.set("${op.path}")
+            val f = the<OnePasswordExtension>().secret("op://v/i/f")
+            val eager = f.get()
+
+            tasks.register<PrintValuesTask>("show") { values.put("eager", eager) }
+            """.trimIndent()
+        )
+
+        val first = runner(projectDir).buildAndFail()
+        first.output shouldContain "eager=value-of:op://v/i/f#1"
+        first.output shouldContain "Build service used at configuration time"
+        first.output shouldContain "Configuration cache entry discarded"
+
+        val second = runner(projectDir).buildAndFail()
+        second.output shouldNotContain "Configuration cache entry reused"
+        second.output shouldContain "eager=value-of:op://v/i/f#2"
     }
 
     test("a failing reference fails the build naming it, and resolves the others through their items") {
@@ -76,11 +108,12 @@ class OnePasswordBuildSpec : FunSpec({
     }
 })
 
-private fun run(projectDir: File): BuildResult = GradleRunner.create()
+private fun runner(projectDir: File): GradleRunner = GradleRunner.create()
     .withProjectDir(projectDir)
     .withArguments("show", "--configuration-cache", "--stacktrace", "--warning-mode", "all")
     .forwardOutput()
-    .build()
+
+private fun run(projectDir: File): BuildResult = runner(projectDir).build()
 
 private fun writeBuild(name: String): File {
     val projectDir = IntegrationTestSupport.newProjectDir("onepassword-$name")
