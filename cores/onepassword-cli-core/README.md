@@ -119,13 +119,13 @@ for the build.
 - **Other references** cost one `op item get` per item (shared by every later reference to the same item), because
   they are not part of the batch: references registered after the service was first used (for example when a
   provider is read during configuration without the configuration cache), and `item()` calls. Such a reference with
-  `?attribute=type` costs one `op read` instead.
+  `?attribute=type` costs one `op read` instead, up to 2 rate-limit reads when cold.
 - **One-time passwords** (`?attribute=otp`) cost one `op read` per provider, up to 2 rate-limit reads each when
   cold.
 - If the batch or an item lookup fails, `op whoami` (at most once per service while it passes) tells a connection
   failure from one bad reference. A connection failure (an unanswered desktop prompt, an invalid token, a lockout)
-  fails the build without more `op` calls. Otherwise a failed batch resolves each reference through its item, so the
-  error names the reference that failed.
+  fails the build without more `op` calls. Otherwise a failed batch resolves each reference through its item (and each
+  `?attribute=type` reference through its own `op read`), so the error names the reference that failed.
 
 Register `secret()` calls during configuration and read their providers only during execution. With the
 configuration cache on, reading a `secret()` or `item()` provider during configuration fails the build (the build
