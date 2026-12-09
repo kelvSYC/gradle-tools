@@ -99,7 +99,8 @@ services, so one project's references are never fetched with another's token. Co
   }
   ```
 
-  and apply it in the subprojects that use it. Included builds each load their own copy and may each prompt. If the
+  and apply it in the subprojects that use it. Included builds that use the same plugin version share its classes
+  too (measured: six included builds, one prompt); a different version loads separately and may prompt. If the
   prompt is not answered, `op` fails after 60 s with `authorization timeout`; the build's error then says to approve
   the prompt or use a service account token in non-interactive builds.
 - **1Password Connect.** `op` supports it through `OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`, so it is expected to work.
@@ -115,7 +116,11 @@ the connections that share its classes, see Authentication) and keeps every resu
 for the build.
 
 - **References registered with `secret()` before the first read**, except one-time passwords, are resolved together
-  in one `op inject` call, about one read per build, however many secrets and projects there are.
+  in one `op inject` call, about one read per build, however many secrets and projects there are. "Build" means one
+  Gradle build: in a composite, each included build that reads secrets has its own service and runs its own
+  `op inject`, one after another (measured: six included builds, six calls, about 0.6 to 0.9 s each). Apply the
+  plugin only in the builds that need secrets; a composite of many builds that all read secrets pays one call per
+  build on every run.
 - **Other references** cost one `op item get` per item (shared by every later reference to the same item), because
   they are not part of the batch: references registered after the service was first used (for example when a
   provider is read during configuration without the configuration cache), and `item()` calls. Such a reference with

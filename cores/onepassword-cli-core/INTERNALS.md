@@ -76,9 +76,16 @@ after fails in about 0.1 s). Caches stay per service.
 
 The lock is a static of the plugin's classes, so it is shared only by the services whose classes one classloader
 loaded. Gradle gives a plugin applied in several projects one classloader when it is declared once in a common parent
-(the README recommends `apply false` in the root build script); a plugin resolved separately by sibling projects, and
-each included build, gets its own copy and its own lock. A lock outside the classloader (for example in system
+(the README recommends `apply false` in the root build script). Gradle also reuses a classloader for an identical
+plugin classpath, so included builds using the same plugin version share the lock: six included builds, from an
+`includeBuild` of the core and from a published version alike, loaded one classloader, ran their six `op inject`
+calls one after another and, with the desktop app on a fresh daemon, showed one prompt. A plugin resolved at
+different versions gets separate copies and separate locks. A lock outside the classloader (for example in system
 properties) was rejected; the README documents the scope instead.
+
+Services, unlike the lock, are per build: each build of a composite has its own `BuildServiceRegistry`, so each
+included build that reads secrets runs its own batch. A service shared across a composite would need process-wide
+state, the same trade-off rejected for the lock.
 
 The lock is taken with `lockInterruptibly()`, so a cancelled build does not wait out another service's 60 s prompt.
 An interrupted wait restores the thread's interrupt flag and throws `OnePasswordException` with the
