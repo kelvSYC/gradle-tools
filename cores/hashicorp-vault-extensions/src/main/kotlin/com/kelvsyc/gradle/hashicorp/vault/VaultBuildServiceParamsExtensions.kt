@@ -46,8 +46,10 @@ fun VaultBuildServiceParams.kubernetesAuth(
 }
 
 /**
- * Configures AWS IAM authentication. Vault will verify the caller's AWS identity
- * using the IAM credentials available in the environment.
+ * Selects AWS IAM authentication, which is **not supported**: Vault's AWS IAM login needs a signed AWS STS
+ * `GetCallerIdentity` request, which the client cannot produce. Creating the client fails with an
+ * [UnsupportedOperationException]. Log in outside Gradle instead (`vault login -method=aws`) and use [tokenAuth];
+ * see the README.
  */
 fun VaultBuildServiceParams.awsIamAuth() {
     credentialSource.set(VaultCredentialSource.AWS_IAM)
@@ -57,6 +59,8 @@ fun VaultBuildServiceParams.awsIamAuth() {
  * Configures Google Cloud service account authentication. Vault will verify the
  * caller's GCP identity using the credentials available in the environment.
  *
+ * Uses the Vault GCP auth role `gcp`; to name another role, use the overload taking a role.
+ *
  * @param jwt A reference to the GCP JWT. Defaults to the `GOOGLE_OAUTH2_TOKEN` environment variable.
  */
 fun VaultBuildServiceParams.gcpAuth(
@@ -64,6 +68,20 @@ fun VaultBuildServiceParams.gcpAuth(
 ) {
     credentialSource.set(VaultCredentialSource.GCP)
     jwtRef.set(jwt)
+}
+
+/**
+ * Configures Google Cloud authentication against the Vault GCP auth role [role].
+ *
+ * @param role The Vault GCP auth role (non-sensitive).
+ * @param jwt A reference to the GCP JWT. Defaults to the `GOOGLE_OAUTH2_TOKEN` environment variable.
+ */
+fun VaultBuildServiceParams.gcpAuth(
+    role: String,
+    jwt: CredentialReference = CredentialReference.EnvironmentVariable("GOOGLE_OAUTH2_TOKEN"),
+) {
+    gcpAuth(jwt)
+    gcpRole.set(role)
 }
 
 /**

@@ -65,6 +65,12 @@ interface VaultBuildServiceParams : BuildServiceParameters {
     val jwtRef: Property<CredentialReference>
 
     /**
+     * The GCP auth role name for [VaultCredentialSource.GCP] authentication; unset uses the role `gcp`.
+     * The role name is non-sensitive.
+     */
+    val gcpRole: Property<String>
+
+    /**
      * The Kubernetes auth role name for [VaultCredentialSource.KUBERNETES] authentication.
      * The role name is non-sensitive.
      */

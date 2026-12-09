@@ -93,6 +93,7 @@ public abstract interface class com/kelvsyc/gradle/hashicorp/vault/VaultBuildSer
 	public abstract fun getCaCertFile ()Lorg/gradle/api/file/RegularFileProperty;
 	public abstract fun getCredentialSource ()Lorg/gradle/api/provider/Property;
 	public abstract fun getEndpoint ()Lorg/gradle/api/provider/Property;
+	public abstract fun getGcpRole ()Lorg/gradle/api/provider/Property;
 	public abstract fun getJwtRef ()Lorg/gradle/api/provider/Property;
 	public abstract fun getKubernetesJwtPath ()Lorg/gradle/api/provider/Property;
 	public abstract fun getKubernetesRole ()Lorg/gradle/api/provider/Property;
@@ -109,7 +110,9 @@ public final class com/kelvsyc/gradle/hashicorp/vault/VaultBuildServiceParamsExt
 	public static final fun awsIamAuth (Lcom/kelvsyc/gradle/hashicorp/vault/VaultBuildServiceParams;)V
 	public static final fun azureMsiAuth (Lcom/kelvsyc/gradle/hashicorp/vault/VaultBuildServiceParams;)V
 	public static final fun gcpAuth (Lcom/kelvsyc/gradle/hashicorp/vault/VaultBuildServiceParams;Lcom/kelvsyc/gradle/clients/CredentialReference;)V
+	public static final fun gcpAuth (Lcom/kelvsyc/gradle/hashicorp/vault/VaultBuildServiceParams;Ljava/lang/String;Lcom/kelvsyc/gradle/clients/CredentialReference;)V
 	public static synthetic fun gcpAuth$default (Lcom/kelvsyc/gradle/hashicorp/vault/VaultBuildServiceParams;Lcom/kelvsyc/gradle/clients/CredentialReference;ILjava/lang/Object;)V
+	public static synthetic fun gcpAuth$default (Lcom/kelvsyc/gradle/hashicorp/vault/VaultBuildServiceParams;Ljava/lang/String;Lcom/kelvsyc/gradle/clients/CredentialReference;ILjava/lang/Object;)V
 	public static final fun kubernetesAuth (Lcom/kelvsyc/gradle/hashicorp/vault/VaultBuildServiceParams;Ljava/lang/String;Ljava/lang/String;)V
 	public static synthetic fun kubernetesAuth$default (Lcom/kelvsyc/gradle/hashicorp/vault/VaultBuildServiceParams;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
 	public static final fun tokenAuth (Lcom/kelvsyc/gradle/hashicorp/vault/VaultBuildServiceParams;Lcom/kelvsyc/gradle/clients/CredentialReference;)V

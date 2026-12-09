@@ -60,11 +60,24 @@ abstract class AbstractVaultClientBuildService<P : VaultBuildServiceParams> :
 
     companion object {
         private const val TOKEN_RENEWAL_THRESHOLD = 0.8
+        private const val DEFAULT_GCP_ROLE = "gcp"
     }
 
     override fun createClient(): Vault {
         clientInitialized = true
 
+        val token = when (parameters.credentialSource.get()) {
+            VaultCredentialSource.TOKEN -> parameters.tokenRef.get().resolve()
+            else -> login(Vault.create(baseConfig().build()))
+        }
+        val vault = Vault.create(baseConfig().token(token).build())
+        scheduleTokenRenewal(vault)
+
+        return vault
+    }
+
+    /** The connection settings shared by the login client and the authenticated client, without a token. */
+    private fun baseConfig(): VaultConfig {
         val configBuilder = VaultConfig()
             .address(parameters.endpoint.get())
 
@@ -83,27 +96,15 @@ abstract class AbstractVaultClientBuildService<P : VaultBuildServiceParams> :
                 )
             }
         }
-
-        // Apply token to config if using TOKEN authentication
-        if (parameters.credentialSource.get() == VaultCredentialSource.TOKEN) {
-            val token = parameters.tokenRef.get().resolve()
-            configBuilder.token(token)
-        }
-
-        val config = configBuilder.build()
-        val vault = Vault.create(config)
-
-        authenticate(vault)
-        scheduleTokenRenewal(vault)
-
-        return vault
+        return configBuilder
     }
 
-    private fun authenticate(vault: Vault) {
-        when (parameters.credentialSource.get()) {
-            VaultCredentialSource.TOKEN -> {
-                // Token is already set in VaultConfig during client creation
-            }
+    /**
+     * Logs in with the configured method and returns the client token Vault issued. The driver's login methods only
+     * return the token, so the caller builds the authenticated client with it.
+     */
+    private fun login(vault: Vault): String {
+        val response = when (parameters.credentialSource.get()) {
             VaultCredentialSource.APP_ROLE -> {
                 val roleId = parameters.roleId.get()
                 val secretId = parameters.secretIdRef.get().resolve()
@@ -115,19 +116,21 @@ abstract class AbstractVaultClientBuildService<P : VaultBuildServiceParams> :
                 val jwt = File(jwtPath).readText().trim()
                 vault.auth().loginByKubernetes(role, jwt)
             }
-            VaultCredentialSource.AWS_IAM -> {
-                vault.auth().loginByAwsIam("aws", null, null, null, null)
-            }
             VaultCredentialSource.GCP -> {
                 val jwt = parameters.jwtRef.get().resolve()
-                vault.auth().loginByGCP("gcp", jwt)
+                vault.auth().loginByGCP(parameters.gcpRole.getOrElse(DEFAULT_GCP_ROLE), jwt)
             }
-            VaultCredentialSource.AZURE_MSI -> {
-                throw UnsupportedOperationException(
-                    "Azure Managed Identity authentication is not supported by vault-java-driver 6.2.1"
-                )
-            }
+            VaultCredentialSource.AWS_IAM -> throw UnsupportedOperationException(
+                "Vault AWS IAM authentication is not supported: it needs a signed AWS STS GetCallerIdentity " +
+                    "request. Log in outside Gradle (vault login -method=aws) and use tokenAuth() with the " +
+                    "resulting token; see the hashicorp-vault-extensions README."
+            )
+            VaultCredentialSource.AZURE_MSI -> throw UnsupportedOperationException(
+                "Azure Managed Identity authentication is not supported by vault-java-driver"
+            )
+            VaultCredentialSource.TOKEN -> error("A pre-issued token needs no login")
         }
+        return response.authClientToken
     }
 
     private fun scheduleTokenRenewal(vault: Vault) {
