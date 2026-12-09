@@ -163,6 +163,46 @@ class OnePasswordServiceSpec : FunSpec() {
             }
         }
 
+        context("item failure") {
+            test("a failing item get and a failing whoami fail every later request without running op") {
+                val op = FakeOpRunner()
+                    .on("item", result(1, "[ERROR] authorization timeout"))
+                    .on("whoami", result(1, "[ERROR] authorization timeout"))
+                val service = service(op, emptySet())
+
+                val first = shouldThrow<OnePasswordException> { service.item("op://v/a") }
+                first.message shouldContain "authorization timeout"
+                first.suppressed.single().message shouldContain "op whoami failed"
+                val calls = op.calls.toList()
+                val second = shouldThrow<OnePasswordException> { service.item("op://v/b") }
+                val third = shouldThrow<OnePasswordException> { service.secret("op://v/c/f") }
+
+                second shouldBeSameInstanceAs first
+                third shouldBeSameInstanceAs first
+                calls shouldContainExactly listOf(
+                    listOf("item", "get", "a", "--vault", "v", "--format", "json"),
+                    listOf("whoami"),
+                )
+                op.calls shouldContainExactly calls
+            }
+
+            test("a failing item get with a passing whoami fails that item only, checking the connection once") {
+                val op = FakeOpRunner()
+                    .on("item", items(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice")))))
+                    .on("whoami", result(0))
+                val service = service(op, emptySet())
+
+                val failure = shouldThrow<OnePasswordException> { service.item("op://v/b") }
+                failure.message shouldContain "could not find item b"
+                service.item("op://v/a").title shouldBe "a"
+                shouldThrow<OnePasswordException> { service.item("op://v/b") } shouldBeSameInstanceAs failure
+                shouldThrow<OnePasswordException> { service.secret("op://v/c/f") }.message shouldContain "item c"
+
+                op.callsOf("whoami") shouldHaveSize 1
+                op.callsOf("item") shouldHaveSize 3
+            }
+        }
+
         context("op command") {
             test("an unresolvable op command fails with a hint to set onePassword.opCommand") {
                 val providers = ProjectBuilder.builder().build().providers

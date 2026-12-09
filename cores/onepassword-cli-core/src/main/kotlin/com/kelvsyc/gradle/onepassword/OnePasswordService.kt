@@ -14,10 +14,10 @@ import javax.inject.Inject
  *
  * The first [secret] request resolves every registered reference ([Params.references]) with one `op inject` call.
  * A reference outside that batch is resolved by fetching its whole item with `op item get`, which then answers every
- * later request for the same item; [item] shares that item cache. If the batch fails, `op whoami` tells a connection
- * failure from a failing reference: a connection failure fails every request without running `op` again; otherwise
- * every reference is resolved through its item. A failing item fails every later request for it without running `op`
- * again.
+ * later request for the same item; [item] shares that item cache. If the batch or an item lookup fails, `op whoami`
+ * (run at most once per service while it passes) tells a connection failure from a failing reference: a connection
+ * failure fails every request without running `op` again; otherwise a failed batch resolves every reference through
+ * its item. A failing item fails every later request for it without running `op` again.
  *
  * At most one `op` process runs at a time per service, and concurrent requests never run the batch twice. Failures
  * name secret references and `op`'s standard error, never secret values.
@@ -50,6 +50,7 @@ abstract class OnePasswordService @Inject constructor(
     private val values = HashMap<String, String>()
     private val items = HashMap<String, Result<OnePasswordItem>>()
     private var batchDone = false
+    private var connectionVerified = false
     private var connectionFailure: OnePasswordException? = null
     private var runner: OpRunner? = null
 
@@ -119,22 +120,30 @@ abstract class OnePasswordService @Inject constructor(
         if (failure != null) checkConnection(failure)
     }
 
-    private fun checkConnection(batchFailure: OnePasswordException) {
+    /**
+     * Runs `op whoami` unless it already passed. If it fails, [failure] (carrying the `whoami` error as suppressed)
+     * becomes the connection failure and is thrown.
+     */
+    private fun checkConnection(failure: OnePasswordException) {
+        if (connectionVerified) return
         val whoami = op(listOf("whoami"), null)
         if (whoami.exitCode != 0) {
-            batchFailure.addSuppressed(
+            failure.addSuppressed(
                 OnePasswordException("op whoami failed (exit code ${whoami.exitCode}): ${whoami.stderr.trim()}"),
             )
-            connectionFailure = batchFailure
-            throw batchFailure
+            connectionFailure = failure
+            throw failure
         }
+        connectionVerified = true
     }
 
     private fun fetchItem(itemReference: String, reference: SecretReference): OnePasswordItem =
         items.getOrPut(itemReference) {
             val args = listOf("item", "get", reference.item, "--vault", reference.vault, "--format", "json")
             try {
-                Result.success(parseItemJson(op(args, null).orThrow(listOf(reference.raw))))
+                val result = op(args, null)
+                result.failure(listOf(reference.raw))?.let { checkConnection(it); throw it }
+                Result.success(parseItemJson(result.stdout))
             } catch (e: OnePasswordException) {
                 if (e === connectionFailure) throw e
                 Result.failure(e)

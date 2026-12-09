@@ -71,15 +71,23 @@ internal class ExecOpRunner(
  * @return the standard output
  * @throws OnePasswordException when the exit code is not 0
  */
-internal fun OpResult.orThrow(references: Collection<String>): String {
-    if (exitCode == 0) return stdout
+internal fun OpResult.orThrow(references: Collection<String>): String = failure(references)?.let { throw it } ?: stdout
+
+/**
+ * Returns the failure of a call that exited with a non-zero code, or `null` when `op` exited with 0, whatever it wrote
+ * to stderr.
+ *
+ * @param references the secret references the call was for, named in the failure
+ * @return the failure, naming the references and carrying `op`'s standard error, or `null`
+ */
+internal fun OpResult.failure(references: Collection<String>): OnePasswordException? {
+    if (exitCode == 0) return null
     val hint = if (stderr.contains(AUTHORIZATION_TIMEOUT)) {
         "; approve the 1Password prompt, or use a service account token ($TOKEN_ENVIRONMENT_VARIABLE) in non-interactive builds"
     } else {
         ""
     }
-    throw OnePasswordException(
+    return OnePasswordException(
         "op failed (exit code $exitCode) for ${references.joinToString(", ")}: ${stderr.trim()}$hint"
     )
 }
-
