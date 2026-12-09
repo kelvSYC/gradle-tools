@@ -56,6 +56,24 @@ the underlying Gradle properties (`nameUsername`, `namePassword`) with `provider
 
 These behaviours are covered by `clients-base`'s `LazyCredentialReferenceSpec`.
 
+## Rotation during a build
+
+Values are read during execution and are not carried between builds: every cache that holds a secret or a client
+lives in a build service and ends with the build, and a configuration cache hit reads the values again. Within a
+build, though, a value is not refreshed:
+
+- Gradle computes a value source once per build, so every read of the same provider returns the first value.
+- A build service resolves its `CredentialReference`s once, when it creates its client: a static credential (AWS
+  `STATIC` keys and session token, an Azure client secret, a GCP access token, a Vault token) rotated or expired
+  mid-build is seen by the next build, or fails the calls made after it expires. Credential sources the SDK manages
+  itself (the AWS default chain and profiles, Azure default credentials, GCP application default credentials and
+  workload identity, a Vault login) refresh as the SDK does.
+- Cores that cache values say so in their README: AWS Secrets Manager's `SecretCacheBuildService` (a TTL, one hour by
+  default) and 1Password (for the build).
+
+A secret rotated in its store during a build is therefore seen by the next build. Code that needs a value read at the
+moment of use calls the client itself, in a task or a work action, rather than reading a provider.
+
 ## For contributors
 
 - Every value source's KDoc carries the same "Configuration cache and sensitive values" paragraph, linking here.
