@@ -23,6 +23,18 @@ The identity is derived at configuration, so its inputs must be known then. A `t
 `env:NAME` or `sys:NAME`, which never reads the token. A `CredentialReference.Literal` holds the token itself, so it
 cannot be described without resolving (or hashing) the token during configuration; it is rejected.
 
+### Several accounts
+
+Several accounts work passively but are neither documented nor tested. Unlike cloud credentials, where several per
+build are normal, 1Password's model is one account holding every secret, so the plugin offers one connection per
+project and the README does not advertise more. A connection with a different `account` or `tokenRef` is simply
+another service, with its own batch, caches and token; a project needing a second one can create another
+`OnePasswordExtension` (`extensions.create(name, OnePasswordExtension::class.java, gradle.sharedServices)`). Known
+gaps: a connection without `tokenRef` inherits any `OP_SERVICE_ACCOUNT_TOKEN` in the build's environment, which `op`
+is expected to use in preference to the desktop-app account named by `account`, so mixing the two needs `tokenRef`;
+whether each desktop-app account needs its own approval prompt is unknown; the shared `op` lock serializes calls
+across accounts.
+
 ## Batch and fallback flow
 
 1. The first `secret()` request runs `op inject` with every reference of `Params.references` but one-time
