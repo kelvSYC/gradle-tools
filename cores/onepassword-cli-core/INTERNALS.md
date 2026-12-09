@@ -45,7 +45,9 @@ cannot be described without resolving (or hashing) the token during configuratio
 `registerService()` adds references to the registered service's parameters. Gradle isolates a copy of the build
 service parameters when it first instantiates the service, so a reference added after that point is not seen by the
 running service and takes the item path of step 3. A provider read during configuration instantiates the service
-early and causes this; it is correct, only slower.
+early and causes this. With the configuration cache on, such a read fails the build instead (Gradle cannot store a
+build service used at configuration time), so no entry is stored; without it, the value is computed at configuration
+and later references are only slower.
 
 ## Inject template
 

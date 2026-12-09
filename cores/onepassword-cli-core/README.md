@@ -100,18 +100,22 @@ keeps every result in memory for the build.
   one read per build, however many secrets and projects there are.
 - **Other references** cost one `op item get` per item (shared by every later reference to the same item), because
   they are not part of the batch: references registered after the service was first used (for example when a
-  provider is read during configuration), and `item()` calls.
+  provider is read during configuration without the configuration cache), and `item()` calls.
 - If the batch or an item lookup fails, `op whoami` (at most once per service while it passes) tells a connection
   failure from one bad reference. A connection failure (an unanswered desktop prompt, an invalid token, a lockout)
   fails the build without more `op` calls. Otherwise a failed batch resolves each reference through its item, so the
   error names the reference that failed.
 
-Register `secret()` calls during configuration and read their providers only during execution.
+Register `secret()` calls during configuration and read their providers only during execution. With the
+configuration cache on, reading a `secret()` or `item()` provider during configuration fails the build (the build
+service is used at configuration time), so no cache entry is stored. Without it, the read works, but the value is
+computed during configuration and later references may miss the batch.
 
 ## Sensitive Values
 
 Secrets stay lazy: wire them into an `@Internal` task property, a worker parameter or a build service parameter, read
-them only during execution, never during configuration, never as a task `@Input`. See
+them only during execution, never during configuration (with the configuration cache on, that fails the build; see
+Cost Model), never as a task `@Input`. See
 [docs/sensitive-values.md](../../docs/sensitive-values.md). Values never appear on a command line, in a file, in the
 configuration cache or in an exception message.
 
