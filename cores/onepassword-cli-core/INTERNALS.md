@@ -7,8 +7,8 @@ Maintainer notes for `onepassword-cli-core`: the plumbing and the reasons behind
 
 - `OnePasswordExtension` registers the build service and hands out value sources.
 - `OnePasswordService` is the build service. Its `@Synchronized` methods keep the batch from running twice and
-  guard its caches; results live in memory only. Every `op` process of every service runs under one JVM-wide lock
-  (see Global `op` lock).
+  guard its caches; results live in memory only. Every `op` process of every service loaded by the same classloader
+  runs under one shared lock (see Shared `op` lock).
 - `OpRunner` (`ExecOpRunner`) starts `op` through `ExecOperations`; tests substitute it (`createRunner()`).
 - `InjectBatch` builds the `op inject` template and parses its output. `ItemJson` parses `op item get` output.
 
@@ -46,22 +46,34 @@ cannot be described without resolving (or hashing) the token during configuratio
 
 - `?attribute=otp` is never put in the batch and never cached: every request runs `op read <reference>`. The code
   rotates every 30 s, so a value batched at the first request would have expired for a task that reads it later in a
-  long build. A failing read checks the connection like any other call; a failure that is not a connection failure
+  long build. Gradle computes a value-source provider once, so a reused provider still returns its first code; the
+  README tells users to create one provider per use. A failing read checks the connection like any other call; a failure that is not a connection failure
   is not cached either, so the next request runs `op read` again.
 - `?attribute=type` outside the batch (a late reference, or after a failed batch) runs `op read <reference>`, cached
   like a value (a failure is cached too). The item JSON cannot answer it: `op` maps the JSON `type` to the attribute
   value in a way that is not a plain lowercase (see spike finding 7), and only a few types have been observed.
 - `op read` appends one newline to the value; exactly one trailing `\n` is removed.
 
-### Global `op` lock
+### Shared `op` lock
 
-Every `op` process, whatever the service, runs while holding one lock shared by the JVM (`opLock` in
-`OnePasswordService.kt`). Several services (connections) calling `op` at once on a fresh daemon made the desktop app
-raise one approval prompt per concurrent call; behind the lock the later calls queue until the first is answered,
-then reuse the approval. When the first call times out (60 s, `authorization timeout`), the queued ones meet the same
-failure quickly (an `op whoami` right after fails in about 0.1 s). Caches stay per service.
+Every `op` process runs while holding `opLock`, a `ReentrantLock` in `OnePasswordService.kt`. Several services
+(connections) calling `op` at once on a fresh daemon made the desktop app raise one approval prompt per concurrent
+call; behind the lock the later calls queue until the first is answered, then reuse the approval. When the first
+call times out (60 s, `authorization timeout`), the queued ones are expected to fail quickly (an `op whoami` right
+after fails in about 0.1 s). Caches stay per service.
 
-A thread takes its service's monitor (`@Synchronized`) before the global lock, and the global lock is held only
+The lock is a static of the plugin's classes, so it is shared only by the services whose classes one classloader
+loaded. Gradle gives a plugin applied in several projects one classloader when it is declared once in a common parent
+(the README recommends `apply false` in the root build script); a plugin resolved separately by sibling projects, and
+each included build, gets its own copy and its own lock. A lock outside the classloader (for example in system
+properties) was rejected; the README documents the scope instead.
+
+The lock is taken with `lockInterruptibly()`, so a cancelled build does not wait out another service's 60 s prompt.
+An interrupted wait restores the thread's interrupt flag and throws `OnePasswordException` with the
+`InterruptedException` as cause. It is not a connection failure and is never cached; an interrupted batch is left to
+run on the next request.
+
+A thread takes its service's monitor (`@Synchronized`) before the shared lock, and the shared lock is held only
 around `OpRunner.run`, which never calls back into a service, so the two locks are always taken in the same order and
 cannot deadlock.
 

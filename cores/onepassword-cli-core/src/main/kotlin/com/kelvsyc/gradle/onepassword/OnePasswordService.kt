@@ -7,6 +7,7 @@ import org.gradle.api.provider.SetProperty
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import org.gradle.process.ExecOperations
+import java.util.concurrent.locks.ReentrantLock
 import javax.inject.Inject
 
 /**
@@ -22,9 +23,10 @@ import javax.inject.Inject
  * fails every request without running `op` again; otherwise a failed batch resolves every reference through its item.
  * A failing item or type lookup fails every later request for it without running `op` again.
  *
- * At most one `op` process runs at a time in the JVM, across every service, so that several connections ask for
- * desktop approval one after the other rather than at once; concurrent requests never run the batch twice. Failures
- * name secret references and `op`'s standard error, never secret values.
+ * At most one `op` process runs at a time across every service loaded by the same classloader, so that several
+ * connections ask for desktop approval one after the other rather than at once; a request waiting for that turn stops
+ * when its thread is interrupted. Concurrent requests never run the batch twice. Failures name secret references and
+ * `op`'s standard error, never secret values.
  *
  * Abstract only so that Gradle can generate [getParameters]; not designed to be extended.
  *
@@ -59,8 +61,13 @@ abstract class OnePasswordService @Inject constructor(
     private var connectionFailure: OnePasswordException? = null
     private var runner: OpRunner? = null
 
-    /** Whether a failure may be cached: the connection failure is not, since every request meets it first. */
-    private val cacheable: (OnePasswordException) -> Boolean = { it !== connectionFailure }
+    /**
+     * Whether a failure may be cached: not the connection failure, which every request meets first, nor an interrupted
+     * wait, which says nothing about the reference.
+     */
+    private val cacheable: (OnePasswordException) -> Boolean = {
+        it !== connectionFailure && it.cause !is InterruptedException
+    }
 
     /**
      * Returns the value of a secret reference, exactly as 1Password stores it.
@@ -124,6 +131,10 @@ abstract class OnePasswordService @Inject constructor(
         } catch (e: OnePasswordException) {
             e
         }
+        if (failure?.cause is InterruptedException) {
+            batchDone = false
+            throw failure
+        }
         if (failure != null) checkConnection(failure)
     }
 
@@ -162,10 +173,14 @@ abstract class OnePasswordService @Inject constructor(
 
     private fun op(args: List<String>, stdin: String?): OpResult {
         connectionFailure?.let { throw it }
-        return failingConnection {
-            val opRunner = runner ?: createRunner().also { runner = it }
-            // Taken while holding this service's monitor, and never the other way round, so services cannot deadlock.
-            synchronized(opLock) { opRunner.run(args, stdin) }
+        val opRunner = failingConnection { runner ?: createRunner().also { runner = it } }
+        // Taken while holding this service's monitor, and never the other way round, so services cannot deadlock.
+        // An interrupted wait is thrown outside failingConnection: it is not a connection failure.
+        lockOp()
+        try {
+            return failingConnection { opRunner.run(args, stdin) }
+        } finally {
+            opLock.unlock()
         }
     }
 
@@ -213,8 +228,26 @@ private fun Property<CredentialReference>.token(): String? = orNull?.let {
     it.resolveOrNull() ?: throw OnePasswordException("1Password token reference $it is not set")
 }
 
-/** Held around every `op` process of every service, so one runs at a time in the JVM. */
-private val opLock = Any()
+/**
+ * Held around every `op` process of every service, so one runs at a time among the services whose classes this
+ * classloader loaded.
+ */
+private val opLock = ReentrantLock()
+
+/**
+ * Takes [opLock], giving up if the thread is interrupted while waiting (a cancelled build need not wait out another
+ * service's 60 s approval prompt).
+ *
+ * @throws OnePasswordException if interrupted; the thread's interrupt flag is restored
+ */
+private fun lockOp() {
+    try {
+        opLock.lockInterruptibly()
+    } catch (e: InterruptedException) {
+        Thread.currentThread().interrupt()
+        throw OnePasswordException("Interrupted while waiting to run op", e)
+    }
+}
 
 private fun notFound(cause: Throwable) =
     OnePasswordException("1Password CLI (op) not found; install it or set onePassword.opCommand", cause)

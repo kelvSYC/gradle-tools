@@ -10,7 +10,8 @@ package com.kelvsyc.gradle.onepassword
  * @property section the label of the field's section (its ID when the section has no label), or `null` outside any section
  * @property type the field type reported by `op`, for example `STRING` or `CONCEALED`
  * @property value the field value, exactly as stored (`""` for an empty field)
- * @property totp the current one-time password of an OTP field, or `null`
+ * @property totp the one-time password of an OTP field, or `null`. It comes from the item JSON, fetched once and
+ *   cached for the build, so it may have expired; for a live code use `secret()` with `?attribute=otp`.
  */
 class OnePasswordField @Suppress("LongParameterList") internal constructor(
     val id: String,

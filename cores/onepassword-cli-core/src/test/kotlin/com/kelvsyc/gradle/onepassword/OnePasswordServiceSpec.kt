@@ -13,6 +13,7 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.mockk.every
 import io.mockk.mockk
@@ -278,6 +279,16 @@ class OnePasswordServiceSpec : FunSpec() {
                 op.callsOf("item").shouldBeEmpty()
             }
 
+            test("a type reference answered by the batch runs no op read") {
+                val op = FakeOpRunner().on("inject", injecting(registered + (type to "concealed")))
+                val service = service(op, registered.keys + type)
+
+                service.secret(type) shouldBe "concealed"
+
+                op.callsOf("read").shouldBeEmpty()
+                op.calls shouldContainExactly listOf(listOf("inject"))
+            }
+
             test("op read output loses exactly one trailing newline") {
                 val op = FakeOpRunner().on("read") { _, _ -> OpResult(0, "line\n\n", "") }
 
@@ -305,6 +316,59 @@ class OnePasswordServiceSpec : FunSpec() {
                 pool.shutdown()
                 op.callsOf("inject") shouldHaveSize 2
                 maxRunning.get() shouldBe 1
+            }
+
+            test("a request waiting for another service's op call stops when interrupted, and is not kept as a failure") {
+                val release = CountDownLatch(1)
+                val entered = CountDownLatch(1)
+                val blocking = FakeOpRunner().on("inject") { args, stdin ->
+                    entered.countDown()
+                    release.await()
+                    injecting(registered)(args, stdin)
+                }
+                val waiting = FakeOpRunner().on("item", items(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice")))))
+                val first = service(blocking)
+                val second = service(waiting, emptySet())
+                val pool = Executors.newFixedThreadPool(2)
+                val holder = pool.submit<String> { first.secret("op://v/a/user") }
+                var failure: Throwable? = null
+                var interruptedAfter = false
+                val waiter = Thread {
+                    failure = runCatching { second.secret("op://v/a/user") }.exceptionOrNull()
+                    interruptedAfter = Thread.currentThread().isInterrupted
+                }
+                try {
+                    entered.await(10, TimeUnit.SECONDS) shouldBe true
+                    waiter.start()
+                    Thread.sleep(200)
+                    waiter.interrupt()
+                    waiter.join(2_000)
+                } finally {
+                    release.countDown()
+                }
+                holder.get(10, TimeUnit.SECONDS) shouldBe "alice"
+                waiter.join(10_000)
+                pool.shutdown()
+
+                failure.shouldBeInstanceOf<OnePasswordException>().cause.shouldBeInstanceOf<InterruptedException>()
+                interruptedAfter shouldBe true
+                waiting.calls.shouldBeEmpty()
+                second.secret("op://v/a/user") shouldBe "alice"
+            }
+
+            test("a batch interrupted while waiting runs on the next request") {
+                val op = FakeOpRunner().on("inject", injecting(registered))
+                val service = service(op)
+                Thread.currentThread().interrupt()
+                val failure = try {
+                    shouldThrow<OnePasswordException> { service.secret("op://v/a/user") }
+                } finally {
+                    Thread.interrupted()
+                }
+
+                failure.cause.shouldBeInstanceOf<InterruptedException>()
+                service.secret("op://v/a/user") shouldBe "alice"
+                op.calls shouldContainExactly listOf(listOf("inject"))
             }
         }
 
