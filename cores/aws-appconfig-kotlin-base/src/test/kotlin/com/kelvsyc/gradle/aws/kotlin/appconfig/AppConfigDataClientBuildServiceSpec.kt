@@ -92,4 +92,57 @@ class AppConfigDataClientBuildServiceSpec : FunSpec({
         result shouldBe null
         StubAppConfigDataClientBuildService.stubClient = null
     }
+
+    fun pollingService(name: String, vararg contents: ByteArray?): AppConfigDataClientBuildService {
+        val client = mockk<AppConfigDataClient>()
+        StubAppConfigDataClientBuildService.stubClient = client
+        coEvery { client.startConfigurationSession(any()) } returns StartConfigurationSessionResponse {
+            initialConfigurationToken = "token-1"
+        }
+        coEvery { client.getLatestConfiguration(any()) } returnsMany contents.mapIndexed { i, bytes ->
+            GetLatestConfigurationResponse {
+                configuration = bytes
+                nextPollConfigurationToken = "token-${i + 2}"
+            }
+        }
+        return buildService(name).get()
+    }
+
+    test("a repeat fetch of an unchanged configuration (empty content) returns the last content") {
+        val service = pollingService("svc-5", "config-data".toByteArray(), ByteArray(0))
+
+        val results = runBlocking { List(2) { service.fetchConfiguration("app", "env", "profile") } }
+
+        results.map { it?.toString(Charsets.UTF_8) } shouldBe listOf("config-data", "config-data")
+        StubAppConfigDataClientBuildService.stubClient = null
+    }
+
+    test("a repeat fetch of an unchanged configuration (no content) returns the last content") {
+        val service = pollingService("svc-6", "config-data".toByteArray(), null)
+
+        val results = runBlocking { List(2) { service.fetchConfiguration("app", "env", "profile") } }
+
+        results.map { it?.toString(Charsets.UTF_8) } shouldBe listOf("config-data", "config-data")
+        StubAppConfigDataClientBuildService.stubClient = null
+    }
+
+    test("a repeat fetch of a changed configuration returns the new content") {
+        val service = pollingService("svc-7", "v1".toByteArray(), "v2".toByteArray())
+
+        val results = runBlocking { List(2) { service.fetchConfiguration("app", "env", "profile") } }
+
+        results.map { it?.toString(Charsets.UTF_8) } shouldBe listOf("v1", "v2")
+        StubAppConfigDataClientBuildService.stubClient = null
+    }
+
+    test("the last content is kept per configuration") {
+        val service = pollingService("svc-8", "a-data".toByteArray(), "b-data".toByteArray(), ByteArray(0))
+
+        val results = runBlocking {
+            listOf("a", "b", "a").map { service.fetchConfiguration("app", "env", it)?.toString(Charsets.UTF_8) }
+        }
+
+        results shouldBe listOf("a-data", "b-data", "a-data")
+        StubAppConfigDataClientBuildService.stubClient = null
+    }
 })

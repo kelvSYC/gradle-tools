@@ -22,7 +22,7 @@ Offers two independent halves:
 | Service | Purpose |
 |---|---|
 | `AppConfigClientBuildService` | Wraps `AppConfigClient` for management operations |
-| `AppConfigDataClientBuildService` | Wraps `AppConfigDataClient`; manages session tokens; exposes `fetchConfiguration()` |
+| `AppConfigDataClientBuildService` | Wraps `AppConfigDataClient`; manages session tokens; exposes `fetchConfiguration()`, which returns the current configuration on every call, including a repeat call in the same build when it has not changed |
 
 Register both via `gradle.sharedServices.registerIfAbsent(...)`, configured with `AwsBuildServiceParams` (`region` + credentials):
 
