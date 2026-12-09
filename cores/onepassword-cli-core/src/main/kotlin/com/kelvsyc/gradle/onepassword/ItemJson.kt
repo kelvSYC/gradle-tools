@@ -18,7 +18,8 @@ private val itemAdapter by lazy {
  *
  * @param json the `op` output
  * @return the item
- * @throws OnePasswordException if the JSON is malformed or is not an item; the message never echoes the input
+ * @throws OnePasswordException if the JSON is malformed, is not an item, or has a field whose `value` or `totp` is not a
+ *   string; the message never echoes the input
  */
 internal fun parseItemJson(json: String): OnePasswordItem {
     val root = readRoot(json)
@@ -50,7 +51,8 @@ private fun fail(message: String): Nothing = throw OnePasswordException(message)
  * Returns the value a reference names in this item.
  *
  * @param reference a field reference (not an item reference)
- * @return the field value, its one-time password (`attribute=otp`) or its type (`attribute=type`)
+ * @return the field value, its one-time password (`attribute=otp`) or its type in lowercase (`attribute=type`), as
+ *   `op inject` returns it
  * @throws OnePasswordException if the field is absent or ambiguous, or has no one-time password
  */
 internal fun OnePasswordItem.resolve(reference: SecretReference): String {
@@ -60,12 +62,19 @@ internal fun OnePasswordItem.resolve(reference: SecretReference): String {
     val field = matches.firstOrNull() ?: fail("Secret reference '${reference.raw}' matches no field of item '$title'")
     return when (reference.attribute) {
         "otp" -> field.totp ?: fail("Secret reference '${reference.raw}' has no one-time password")
-        "type" -> field.type
+        "type" -> field.type.lowercase()
         else -> field.value
     }
 }
 
 private fun Map<*, *>.string(key: String): String? = this[key] as? String
+
+/** Returns the secret string under [key], `null` when absent; any other type fails naming the field, not the value. */
+private fun Map<*, *>.secretString(key: String, fieldId: String): String? = when (val value = this[key]) {
+    null -> null
+    is String -> value
+    else -> fail("Field '$fieldId' of the op item JSON has a $key that is not a string")
+}
 
 private fun Map<*, *>.toField(): OnePasswordField? {
     val id = string("id") ?: return null
@@ -76,8 +85,8 @@ private fun Map<*, *>.toField(): OnePasswordField? {
         label = string("label") ?: id,
         section = section?.string("label") ?: sectionId,
         type = string("type") ?: "",
-        value = string("value") ?: "",
-        totp = string("totp"),
+        value = secretString("value", id) ?: "",
+        totp = secretString("totp", id),
         sectionId = sectionId,
     )
 }
