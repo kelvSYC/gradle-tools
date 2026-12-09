@@ -21,11 +21,33 @@ dependencies {
 | Pre-issued Token | `tokenAuth()` | Token reference (env var: `VAULT_TOKEN`) |
 | AppRole | `appRoleAuth(roleId)` | Role ID, secret ID reference (env var: `VAULT_SECRET_ID`) |
 | Kubernetes | `kubernetesAuth(role)` | Role name, JWT path (default: `/var/run/secrets/kubernetes.io/serviceaccount/token`) |
-| AWS IAM | `awsIamAuth()` | None — uses ambient AWS credentials |
-| Google Cloud | `gcpAuth()` | GCP JWT reference |
+| AWS IAM | `awsIamAuth()` | **(not supported)** — log in outside Gradle and use `tokenAuth()`; see [AWS IAM](#aws-iam) |
+| Google Cloud | `gcpAuth()` or `gcpAuth(role)` | GCP JWT reference; Vault GCP auth role (default: `gcp`) |
 | Azure Managed Identity | `azureMsiAuth()` | **(not supported)** |
 
-Azure Managed Identity authentication (`AZURE_MSI`) is defined for future compatibility but is not currently supported by vault-java-driver 6.2.1. Attempting to use it will throw an `UnsupportedOperationException` at build execution time.
+Azure Managed Identity authentication (`AZURE_MSI`) is defined for future compatibility but is not supported by vault-java-driver. Attempting to use it will throw an `UnsupportedOperationException` at build execution time.
+
+For AppRole, Kubernetes and Google Cloud, the build service logs in when it creates its client and uses the token Vault issues for every later request, renewing it while the build runs.
+
+### AWS IAM
+
+Vault's AWS IAM login needs a signed AWS STS `GetCallerIdentity` request, which vault-java-driver cannot produce, so `awsIamAuth()` fails with an `UnsupportedOperationException` when the client is created. Log in with the Vault CLI before the build instead, and pass the token in:
+
+```bash
+export VAULT_TOKEN="$(vault login -method=aws -token-only role=my-role)"
+./gradlew publish
+```
+
+```kotlin
+parameters {
+    endpoint.set("https://vault.example.com:8200")
+    tokenAuth()  // VAULT_TOKEN
+}
+```
+
+The Vault CLI signs the request with the AWS default credential chain (environment variables, shared profile, instance or container role), the same sources the AWS cores' `DEFAULT_CHAIN` credential source uses, so it works wherever those cores can authenticate. The build service renews the token while the build runs if it is renewable; its lifetime is the Vault role's `token_ttl`.
+
+Logging in from inside the build is possible but untested: a `ValueSource` would sign the STS request with the AWS SDK (`AwsV4HttpSigner`), call `loginByAwsIam` on a token-less `Vault` client, and return the client token, wired in with `credentialSource.set(VaultCredentialSource.TOKEN)` and `tokenRef.set(provider.asCredentialReference())`.
 
 ## Build Service Registration
 

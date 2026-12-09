@@ -12,7 +12,7 @@ dependencies {
 
 ## Setup
 
-See [hashicorp-vault-extensions](../hashicorp-vault-extensions) for authentication setup and `VaultBuildServiceParams` configuration options (token, AppRole, Kubernetes, AWS IAM, GCP, and TLS).
+See [hashicorp-vault-extensions](../hashicorp-vault-extensions) for authentication setup and `VaultBuildServiceParams` configuration options (token, AppRole, Kubernetes, GCP, and TLS; AWS IAM through a token from the Vault CLI).
 
 ## VaultClientBuildService Registration
 
