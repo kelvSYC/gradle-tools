@@ -205,6 +205,28 @@ class OnePasswordServiceSpec : FunSpec() {
             }
         }
 
+        context("batch references") {
+            test("a failure to read the registered references does not skip the batch for later requests") {
+                val providers = ProjectBuilder.builder().build().providers
+                val attempts = AtomicInteger()
+                val params = TestOnePasswordService.TestParams().apply {
+                    references.set(
+                        providers.provider {
+                            check(attempts.getAndIncrement() > 0) { "references not ready" }
+                            registered.keys
+                        },
+                    )
+                }
+                val op = FakeOpRunner().on("inject", injecting(registered))
+                val service = TestOnePasswordService(params, op)
+
+                shouldThrow<IllegalStateException> { service.secret("op://v/a/user") }
+
+                service.secret("op://v/a/user") shouldBe "alice"
+                op.calls shouldContainExactly listOf(listOf("inject"))
+            }
+        }
+
         context("one-time passwords") {
             val otp = "op://v/a/code?attribute=otp"
 
@@ -423,6 +445,24 @@ class OnePasswordServiceSpec : FunSpec() {
                 shouldThrow<OnePasswordException> { service.item("op://v/a") } shouldBeSameInstanceAs failure
 
                 verify(exactly = 1) { execOperations.exec(any()) }
+            }
+
+            test("an op command that cannot start is not called missing, and keeps the cause") {
+                val cause = ExecException("A problem occurred starting process 'command '/usr/local/bin/op''")
+                val execOperations = mockk<ExecOperations> { every { exec(any()) } throws cause }
+                val params = TestOnePasswordService.TestParams().apply {
+                    opCommand.set("/usr/local/bin/op")
+                    references.set(registered.keys)
+                }
+                val service = TestOnePasswordService(params, execOperations = execOperations)
+
+                val failure = shouldThrow<OnePasswordException> { service.secret("op://v/a/user") }
+
+                failure.message shouldNotContain "not found"
+                failure.message shouldContain "could not be run; check it is installed and executable"
+                failure.message shouldContain "onePassword.opCommand"
+                failure.cause shouldBeSameInstanceAs cause
+                shouldThrow<OnePasswordException> { service.secret("op://v/b/token") } shouldBeSameInstanceAs failure
             }
         }
     }

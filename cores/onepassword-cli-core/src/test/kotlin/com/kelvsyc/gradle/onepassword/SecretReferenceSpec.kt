@@ -43,6 +43,7 @@ class SecretReferenceSpec : FunSpec() {
                 "op://v//f",
                 "op://v/i/s/f/extra",
                 "op://v/i/f?attribute=bogus",
+                "op://v/i/f?",
             ).forEach { input ->
                 test("rejects '$input'") {
                     val e = shouldThrow<OnePasswordException> { SecretReference.parse(input) }
@@ -61,6 +62,13 @@ class SecretReferenceSpec : FunSpec() {
 
             test("rejects a field reference") {
                 shouldThrow<OnePasswordException> { SecretReference.parseItem("op://v/i/f") }
+            }
+
+            listOf("op://v/i?attribute=type", "op://v/i?", "op://v/i?x").forEach { input ->
+                test("rejects a query in '$input'") {
+                    val e = shouldThrow<OnePasswordException> { SecretReference.parseItem(input) }
+                    e.message shouldContain "Invalid 1Password secret reference '$input'"
+                }
             }
         }
     }

@@ -60,9 +60,10 @@ internal data class SecretReference(
          *
          * @param raw the reference
          * @return the parsed reference, with no field
-         * @throws OnePasswordException if the syntax is invalid or the reference names a field
+         * @throws OnePasswordException if the syntax is invalid, the reference names a field or has a query
          */
         fun parseItem(raw: String): SecretReference {
+            if (raw.contains('?')) invalid(raw)
             val segments = segmentsOf(raw, raw)
             if (segments.size != ITEM_SEGMENTS) invalid(raw)
             return SecretReference(raw, segments[0], segments[1], null, null, null)

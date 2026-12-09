@@ -121,8 +121,8 @@ abstract class OnePasswordService @Inject constructor(
     private fun runBatch() {
         connectionFailure?.let { throw it }
         if (batchDone) return
-        batchDone = true
         val references = parameters.references.get().filterNot { SecretReference.parse(it).isOneTimePassword }
+        batchDone = true
         if (references.isEmpty()) return
         val batch = InjectBatch(references)
         val failure = try {
@@ -192,7 +192,7 @@ abstract class OnePasswordService @Inject constructor(
             connectionFailure = e
             throw e
         } catch (e: GradleException) {
-            throw notFound(e).also { connectionFailure = it }
+            throw cannotRun(e).also { connectionFailure = it }
         }
     }
 }
@@ -251,3 +251,12 @@ private fun lockOp() {
 
 private fun notFound(cause: Throwable) =
     OnePasswordException("1Password CLI (op) not found; install it or set onePassword.opCommand", cause)
+
+/**
+ * A failure to start `op`. Gradle reports a missing executable and one that cannot be executed alike, telling them
+ * apart only by launcher-specific error text, so the message covers both.
+ */
+private fun cannotRun(cause: Throwable) = OnePasswordException(
+    "1Password CLI (op) could not be run; check it is installed and executable, or set onePassword.opCommand",
+    cause,
+)
