@@ -9,6 +9,6 @@ import org.gradle.api.Project
  */
 class OnePasswordCliPlugin : Plugin<Project> {
     override fun apply(project: Project) {
-        project.extensions.create("onePassword", OnePasswordExtension::class.java)
+        project.extensions.create("onePassword", OnePasswordExtension::class.java, project.gradle.sharedServices)
     }
 }

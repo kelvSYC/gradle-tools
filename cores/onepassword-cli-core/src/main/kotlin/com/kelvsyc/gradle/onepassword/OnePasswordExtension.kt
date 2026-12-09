@@ -1,10 +1,10 @@
 package com.kelvsyc.gradle.onepassword
 
 import com.kelvsyc.gradle.clients.CredentialReference
-import org.gradle.api.invocation.Gradle
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
+import org.gradle.api.services.BuildServiceRegistry
 import java.security.MessageDigest
 import javax.inject.Inject
 
@@ -21,11 +21,12 @@ import javax.inject.Inject
  * Abstract only so that Gradle can generate its managed properties; not designed to be extended.
  *
  * @param providers creates the value sources and locates `op`
- * @param gradle registers the build service
+ * @param sharedServices registers the build service; passed by the plugin, since Gradle does not document it as
+ *   injectable
  */
 abstract class OnePasswordExtension @Inject constructor(
     private val providers: ProviderFactory,
-    private val gradle: Gradle,
+    private val sharedServices: BuildServiceRegistry,
 ) {
     /**
      * The `op` executable; unset finds `op` on the `PATH`. An explicitly set provider is computed during
@@ -103,7 +104,7 @@ abstract class OnePasswordExtension @Inject constructor(
         }
         val identity = listOf(command, accountName, token?.let(::describe)).joinToString("|") { part(it) }
         val name = serviceName(identity)
-        val service = gradle.sharedServices.registerIfAbsent(name, OnePasswordService::class.java) {
+        val service = sharedServices.registerIfAbsent(name, OnePasswordService::class.java) {
             parameters.opCommand.convention(providers.which(OP))
             command?.let { parameters.opCommand.set(it) }
             accountName?.let { parameters.account.set(it) }
@@ -111,7 +112,7 @@ abstract class OnePasswordExtension @Inject constructor(
         }
         // Parameters of the registration stay mutable until the service is first instantiated; Gradle then isolates a
         // copy for the instance, so references added later are not seen by it and are fetched per item.
-        val params = gradle.sharedServices.registrations.getByName(name).parameters as OnePasswordService.Params
+        val params = sharedServices.registrations.getByName(name).parameters as OnePasswordService.Params
         return Registration(service, params)
     }
 
