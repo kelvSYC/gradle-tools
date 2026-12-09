@@ -1,0 +1,94 @@
+{
+  "id": "fuyh5fxhhswyi54xjyzg4pbuly",
+  "title": "spike-tricky",
+  "version": 1,
+  "vault": {
+    "id": "bfb5l4uoittlsscevoma3hxclq",
+    "name": "gradle-op-spike"
+  },
+  "category": "LOGIN",
+  "last_edited_by": "redacted",
+  "created_at": "redacted",
+  "updated_at": "redacted",
+  "additional_information": "foo",
+  "sections": [
+    {
+      "id": "add more"
+    }
+  ],
+  "fields": [
+    {
+      "id": "username",
+      "type": "STRING",
+      "purpose": "USERNAME",
+      "label": "username",
+      "value": "fake-username",
+      "reference": "op://gradle-op-spike/spike-tricky/username"
+    },
+    {
+      "id": "password",
+      "type": "CONCEALED",
+      "purpose": "PASSWORD",
+      "label": "password",
+      "reference": "op://gradle-op-spike/spike-tricky/password",
+      "password_details": {}
+    },
+    {
+      "id": "notesPlain",
+      "type": "STRING",
+      "purpose": "NOTES",
+      "label": "notesPlain",
+      "value": "fake-notesPlain",
+      "reference": "op://gradle-op-spike/spike-tricky/notesPlain"
+    },
+    {
+      "id": "zpk2f3incqkvy2b2bifwj2m7sm",
+      "section": {
+        "id": "add more"
+      },
+      "type": "STRING",
+      "label": "braces",
+      "value": "fake-zpk2f3incqkvy2b2bifwj2m7sm",
+      "reference": "op://gradle-op-spike/spike-tricky/add more/braces"
+    },
+    {
+      "id": "4mhbpgicwdk3diwgd44odz4z3e",
+      "section": {
+        "id": "add more"
+      },
+      "type": "STRING",
+      "label": "marker",
+      "value": "fake-4mhbpgicwdk3diwgd44odz4z3e",
+      "reference": "op://gradle-op-spike/spike-tricky/add more/marker"
+    },
+    {
+      "id": "mlohe3bbwb5bcxxhz7ckjoo34q",
+      "section": {
+        "id": "add more"
+      },
+      "type": "STRING",
+      "label": "unicode",
+      "value": "fake-mlohe3bbwb5bcxxhz7ckjoo34q",
+      "reference": "op://gradle-op-spike/spike-tricky/add more/unicode"
+    },
+    {
+      "id": "25kwzoc6zhrcspbogbm4dscl3y",
+      "section": {
+        "id": "add more"
+      },
+      "type": "STRING",
+      "label": "multiline",
+      "value": "fake-25kwzoc6zhrcspbogbm4dscl3y",
+      "reference": "op://gradle-op-spike/spike-tricky/add more/multiline"
+    },
+    {
+      "id": "ymzrsmkrcrxal4vl6mtkpbyp6e",
+      "section": {
+        "id": "add more"
+      },
+      "type": "STRING",
+      "label": "empty",
+      "reference": "op://gradle-op-spike/spike-tricky/add more/empty"
+    }
+  ]
+}
