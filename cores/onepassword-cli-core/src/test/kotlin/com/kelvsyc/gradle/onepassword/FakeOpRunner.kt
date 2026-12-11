@@ -36,7 +36,16 @@ internal class FakeOpRunner : OpRunner {
         fun items(json: Map<String, String>): OpResponse = { args, _ ->
             val item = args[2]
             json[item]?.let { OpResult(0, it, "") }
-                ?: OpResult(1, "", "[ERROR] could not find item $item in vault")
+                ?: OpResult(1, "", "[ERROR] 2026/12/10 10:00:00 \"$item\" isn't an item in the \"${args[4]}\" vault. " +
+                    "Specify the item with its UUID, name, or domain.")
+        }
+
+        /**
+         * Answers `op item get <item> ...` with the JSON scripted for the item, or exit 1 with [stderr], a failure other
+         * than "not found", for any other item.
+         */
+        fun itemsOrFailing(json: Map<String, String>, stderr: String): OpResponse = { args, _ ->
+            json[args[2]]?.let { OpResult(0, it, "") } ?: OpResult(1, "", stderr)
         }
 
         fun result(exitCode: Int, stderr: String = ""): OpResponse = { _, _ -> OpResult(exitCode, "", stderr) }

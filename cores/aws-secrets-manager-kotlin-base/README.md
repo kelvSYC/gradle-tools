@@ -39,6 +39,11 @@ provider into an `@Internal` task property, a worker parameter or a build servic
 execution, and never make it a task `@Input`, which records it in plaintext in Gradle's execution history. See
 [Sensitive values](../../docs/sensitive-values.md).
 
+**Missing secrets and errors:** the value sources follow the [secret-store read contract](../../docs/secret-stores.md).
+A secret that does not exist (`ResourceNotFoundException`) is absent, so the provider has no value and `.orElse(...)`
+applies. Every other failure (access denied, a secret scheduled for deletion, throttling, network, missing
+credentials) fails the build with a `GradleException` naming the secret, as does a secret stored as binary.
+
 ### `SecretsManagerValueSource`
 
 Retrieves a single string secret from Secrets Manager:
@@ -52,7 +57,8 @@ val secret: Provider<String> = providers.of(SecretsManagerValueSource::class) {
 }
 ```
 
-Only string secrets are supported. The `secretString` field of the response is returned directly.
+Only string secrets are supported. The `secretString` field of the response is returned directly; absent when the
+secret does not exist.
 
 ### `SecretBatchValueSource`
 
@@ -67,7 +73,8 @@ val secrets: Provider<Map<String, String>> = providers.of(SecretBatchValueSource
 }
 ```
 
-Only string secrets are supported.
+Only string secrets are supported. A secret that does not exist is left out of the map, and nothing found gives an
+empty map. Any other per-secret error, or a binary secret, fails the build naming the secrets concerned.
 
 ## Tasks
 

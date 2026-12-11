@@ -53,17 +53,16 @@ private fun fail(message: String): Nothing = throw OnePasswordException(message)
  * A reference with an attribute is not resolved here: `op read` answers it (see [OnePasswordService]).
  *
  * @param reference a field reference (not an item reference) without an attribute
- * @return the field value
- * @throws OnePasswordException if the field is absent or ambiguous
+ * @return the field value, or `null` if no field matches
+ * @throws OnePasswordException if the reference is an item reference, or several fields match
  * @throws IllegalArgumentException if the reference has an attribute
  */
-internal fun OnePasswordItem.resolve(reference: SecretReference): String {
+internal fun OnePasswordItem.resolve(reference: SecretReference): String? {
     require(reference.attribute == null) { "'${reference.raw}' has an attribute; resolve it with op read" }
     val name = reference.field ?: fail("'${reference.raw}' is an item reference, not a field reference")
     val matches = matching(name, reference.section)
     if (matches.size > 1) fail("Secret reference '${reference.raw}' is ambiguous: several fields match")
-    val field = matches.firstOrNull() ?: fail("Secret reference '${reference.raw}' matches no field of item '$title'")
-    return field.value
+    return matches.firstOrNull()?.value
 }
 
 private fun Map<*, *>.string(key: String): String? = this[key] as? String

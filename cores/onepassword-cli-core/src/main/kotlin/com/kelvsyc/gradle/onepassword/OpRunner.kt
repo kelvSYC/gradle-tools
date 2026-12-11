@@ -9,6 +9,16 @@ internal const val TOKEN_ENVIRONMENT_VARIABLE = "OP_SERVICE_ACCOUNT_TOKEN"
 
 private const val AUTHORIZATION_TIMEOUT = "authorization timeout"
 
+/** What `op` 2.x writes when a vault does not exist (or the account may not see it): an error, never "not found". */
+private const val MISSING_VAULT = "isn't a vault"
+
+/**
+ * What `op` 2.x writes when an item, or a field of an existing item, does not exist: `item get` ("isn't an item"),
+ * secret references ("could not find item", also for a deleted or archived item; "could not find field or file") and
+ * field edits ("isn't a field in the").
+ */
+private val NOT_FOUND = listOf("isn't an item", "could not find item", "could not find field or file", "isn't a field in the")
+
 /**
  * The outcome of one `op` invocation.
  *
@@ -91,3 +101,10 @@ internal fun OpResult.failure(references: Collection<String>): OnePasswordExcept
         "op failed (exit code $exitCode) for ${describeReferences(references)}: ${stderr.trim()}$hint"
     )
 }
+
+/**
+ * Whether a failed call says that the item or field it asked for does not exist, as opposed to any other failure. A
+ * vault that does not exist is not "not found": a service account without access to a vault gets the same answer.
+ */
+internal fun OpResult.isNotFound(): Boolean =
+    exitCode != 0 && !stderr.contains(MISSING_VAULT) && NOT_FOUND.any { stderr.contains(it) }

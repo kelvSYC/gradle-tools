@@ -60,7 +60,10 @@ val secret: Provider<String> = providers.of(KeyVaultSecretValueSource::class) {
 }
 ```
 
-Returns `null` (and logs a warning) if the call throws `HttpResponseException`.
+Follows the [secret-store read contract](../../docs/secret-stores.md): a secret, or a requested version, that does not
+exist (`ResourceNotFoundException`) is absent, so the provider has no value and `.orElse(...)` applies. Key Vault
+answers a soft-deleted secret the same way, so it is absent too. Every other failure (access denied, a disabled
+secret, throttling, authentication) fails the build with a `GradleException` naming the secret.
 
 ## WorkAction: `SetSecretAction`
 

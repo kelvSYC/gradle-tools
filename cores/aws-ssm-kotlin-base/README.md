@@ -33,6 +33,11 @@ set of credential configuration functions.
 
 ## Value Sources
 
+**Missing parameters and errors:** the value sources follow the
+[secret-store read contract](../../docs/secret-stores.md). A parameter, or a requested version (`name:version`), that
+does not exist is absent, so the provider has no value and `.orElse(...)` applies. Every other failure (access denied,
+throttling, network, missing credentials) fails the build with a `GradleException` naming the parameter or path.
+
 ### `GetParameterValueSource`
 
 Retrieves a single parameter value from SSM Parameter Store:
@@ -47,7 +52,7 @@ val parameter: Provider<String> = providers.of(GetParameterValueSource::class) {
 }
 ```
 
-Returns `null` and logs a warning if the call throws `SsmException`.
+Absent when the parameter or version does not exist; every other failure fails the build.
 
 ### `GetParametersByPathValueSource`
 
@@ -71,6 +76,8 @@ val parameters: Provider<Map<String, String>> = providers.of(GetParametersByPath
 | `path` | `Property<String>` | Hierarchy path (e.g. `/my/app/`) |
 | `recursive` | `Property<Boolean>` | Whether to recurse into sub-paths (defaults to `false`) |
 | `withDecryption` | `Property<Boolean>` | Whether to decrypt `SecureString` values (defaults to `false`) |
+
+A path with no parameters gives an empty map; a failed request fails the build naming the path.
 
 ## Tasks
 

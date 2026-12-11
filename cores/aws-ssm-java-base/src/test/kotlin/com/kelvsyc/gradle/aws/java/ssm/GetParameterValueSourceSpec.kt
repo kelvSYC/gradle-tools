@@ -1,17 +1,26 @@
 package com.kelvsyc.gradle.aws.java.ssm
 
+import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import org.gradle.api.GradleException
+import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.registerIfAbsent
 import org.gradle.testfixtures.ProjectBuilder
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails
+import software.amazon.awssdk.core.exception.SdkClientException
 import software.amazon.awssdk.services.ssm.SsmClient
 import software.amazon.awssdk.services.ssm.model.GetParameterRequest
 import software.amazon.awssdk.services.ssm.model.GetParameterResponse
 import software.amazon.awssdk.services.ssm.model.Parameter
+import software.amazon.awssdk.services.ssm.model.ParameterNotFoundException
+import software.amazon.awssdk.services.ssm.model.ParameterVersionNotFoundException
 import software.amazon.awssdk.services.ssm.model.SsmException
 
 class GetParameterValueSourceSpec : FunSpec() {
@@ -40,22 +49,49 @@ class GetParameterValueSourceSpec : FunSpec() {
             slot.captured.withDecryption() shouldBe true
         }
 
-        test("obtain - returns null when SsmException is thrown") {
-            val project = ProjectBuilder.builder().build()
-            val client = mockk<SsmClient>()
-            MockSsmClientBuildService.mockClient = client
-            val service = project.gradle.sharedServices.registerIfAbsent("ssm", MockSsmClientBuildService::class)
-            every {
-                client.getParameter(any<GetParameterRequest>())
-            } throws SsmException.builder().message("not found").build()
+        test("not found is absent") {
+            providerFailingWith("/app/key", ParameterNotFoundException.builder().message("nope").build())
+                .orNull.shouldBeNull()
+        }
 
-            val provider = project.providers.of(GetParameterValueSource::class.java) {
-                parameters.service.set(service)
-                parameters.parameterName.set("/missing/parameter")
-            }
-            val result = provider.orNull
+        test("missing version absent") {
+            providerFailingWith("/app/key:7", ParameterVersionNotFoundException.builder().message("nope").build())
+                .orNull.shouldBeNull()
+        }
 
-            result.shouldBeNull()
+        test("access denied throws") {
+            val denied = SsmException.builder()
+                .message("denied")
+                .awsErrorDetails(AwsErrorDetails.builder().errorCode("AccessDeniedException").build())
+                .build()
+            val provider = providerFailingWith("/app/key", denied)
+
+            val error = shouldThrowAny { provider.get() }.gradleCause().shouldNotBeNull()
+            error.message shouldContain "AWS SSM Parameter Store"
+            error.message shouldContain "/app/key"
+        }
+
+        test("client error throws") {
+            val provider = providerFailingWith("/app/key", SdkClientException.create("no credentials"))
+
+            val error = shouldThrowAny { provider.get() }.gradleCause().shouldNotBeNull()
+            error.message shouldContain "AWS SSM Parameter Store"
+            error.message shouldContain "/app/key"
         }
     }
+
+    private fun providerFailingWith(name: String, exception: Exception): Provider<String> {
+        val project = ProjectBuilder.builder().build()
+        val client = mockk<SsmClient>()
+        MockSsmClientBuildService.mockClient = client
+        val service = project.gradle.sharedServices.registerIfAbsent("ssm", MockSsmClientBuildService::class)
+        every { client.getParameter(any<GetParameterRequest>()) } throws exception
+        return project.providers.of(GetParameterValueSource::class.java) {
+            parameters.service.set(service)
+            parameters.parameterName.set(name)
+        }
+    }
+
+    private fun Throwable.gradleCause(): GradleException? =
+        generateSequence(this) { it.cause }.filterIsInstance<GradleException>().firstOrNull()
 }
