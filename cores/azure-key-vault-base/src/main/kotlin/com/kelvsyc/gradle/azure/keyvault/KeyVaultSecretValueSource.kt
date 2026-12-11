@@ -1,6 +1,8 @@
 package com.kelvsyc.gradle.azure.keyvault
 
-import com.azure.core.exception.HttpResponseException
+import com.azure.core.exception.AzureException
+import com.azure.core.exception.ResourceNotFoundException
+import org.gradle.api.GradleException
 import org.gradle.api.logging.Logging
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.ValueSource
@@ -11,6 +13,11 @@ import org.gradle.api.tasks.Internal
  * [ValueSource] implementation backed by retrieving a secret from Azure Key Vault.
  *
  * The secret value is returned as a string.
+ *
+ * A secret (or a requested version) that does not exist is absent; Key Vault answers a soft-deleted secret the same
+ * way. Every other failure (access denied, a disabled secret, throttling, authentication) fails with a
+ * [GradleException] naming the secret. See
+ * [Secret stores](https://github.com/kelvSYC/gradle-tools/blob/main/docs/secret-stores.md).
  *
  * **Configuration cache and sensitive values:** the result is computed when it is first needed and is not stored in
  * the configuration cache, unless something reads it during configuration (`get()` in a build script or a plugin's
@@ -33,21 +40,24 @@ abstract class KeyVaultSecretValueSource : ValueSource<String, KeyVaultSecretVal
     }
 
     override fun obtain(): String? {
+        val name = parameters.secretName.get()
+        val version = parameters.version.orNull
         return try {
             val client = parameters.service.get().getClient()
-            val secret = if (parameters.version.isPresent) {
-                client.getSecret(parameters.secretName.get(), parameters.version.get())
-            } else {
-                client.getSecret(parameters.secretName.get())
-            }
+            val secret = if (version != null) client.getSecret(name, version) else client.getSecret(name)
             secret.value
-        } catch (e: HttpResponseException) {
-            logger.warn("Unable to retrieve secret '${parameters.secretName.get()}' from Azure Key Vault", e)
+        } catch (e: ResourceNotFoundException) {
+            logger.info("{} secret '{}' not found: {}", STORE, describe(name, version), e.message)
             null
+        } catch (e: AzureException) {
+            throw GradleException("$STORE secret '${describe(name, version)}' could not be read: ${e.message}", e)
         }
     }
 
     private companion object {
+        const val STORE = "Azure Key Vault"
         private val logger = Logging.getLogger(KeyVaultSecretValueSource::class.java)
+
+        fun describe(name: String, version: String?): String = if (version != null) "$name' version '$version" else name
     }
 }
