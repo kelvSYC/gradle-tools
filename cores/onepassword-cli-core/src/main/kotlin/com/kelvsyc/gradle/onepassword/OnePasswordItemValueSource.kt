@@ -10,6 +10,9 @@ import org.gradle.api.tasks.Internal
  *
  * Use [OnePasswordExtension.item] rather than creating it directly.
  *
+ * Absent when the item does not exist; every other failure (a vault that does not exist, authentication, `op` itself)
+ * fails the build. See [Secret stores](https://github.com/kelvSYC/gradle-tools/blob/main/docs/secret-stores.md).
+ *
  * **Configuration cache and sensitive values:** the result is computed when it is first needed and is not stored in
  * the configuration cache. Reading it during configuration (`get()` in a build script or a plugin's `apply`) uses the
  * build service at configuration time: with the configuration cache on, that fails the build and no entry is stored;
@@ -32,5 +35,5 @@ abstract class OnePasswordItemValueSource : ValueSource<OnePasswordItem, OnePass
         val reference: Property<String>
     }
 
-    override fun obtain(): OnePasswordItem = parameters.service.get().item(parameters.reference.get())
+    override fun obtain(): OnePasswordItem? = parameters.service.get().item(parameters.reference.get())
 }

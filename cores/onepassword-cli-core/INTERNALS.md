@@ -51,7 +51,10 @@ across accounts.
    an unanswered desktop prompt, an invalid token or a lockout from costing one `op` call (and one 60 s timeout) per
    item. Otherwise one reference is bad: after a failed batch, the batch is marked done with no values and each
    reference falls back to its item, so errors attach to the failing reference. A failing item is cached as a
-   failure.
+   failure. An `op` answer that the item or field does not exist (`OpResult.isNotFound`, matched on the phrases `op`
+   2.x writes: "isn't an item", "could not find item", "could not find field or file", "isn't a field in the"; never
+   when stderr says "isn't a vault") is not a failure: it skips the connection check and gives `null`, cached like an
+   item.
 5. Failing to create the runner or start `op` (not installed, token variable unset) is also a connection failure.
 
 ### Attribute references
