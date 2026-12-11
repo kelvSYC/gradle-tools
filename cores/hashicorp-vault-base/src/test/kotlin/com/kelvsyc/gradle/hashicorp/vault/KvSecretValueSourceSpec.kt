@@ -47,6 +47,7 @@ class KvSecretValueSourceSpec : FunSpec() {
         MockVaultClientBuildService.mockClient = vault
         val service = project.gradle.sharedServices.registerIfAbsent("vault", MockVaultClientBuildService::class)
         return project.providers.of(KvSecretValueSource::class.java) {
+            val parameters: KvSecretValueSource.Parameters = parameters
             parameters.service.set(service)
             parameters.path.set("secret/myapp")
             parameters.key.set("apiKey")

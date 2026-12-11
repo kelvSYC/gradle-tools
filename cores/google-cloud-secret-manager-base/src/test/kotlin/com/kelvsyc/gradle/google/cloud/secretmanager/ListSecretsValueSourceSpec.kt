@@ -17,6 +17,7 @@ import org.gradle.api.GradleException
 import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.registerIfAbsent
 import org.gradle.testfixtures.ProjectBuilder
+import java.io.IOException
 
 class ListSecretsValueSourceSpec : FunSpec() {
     init {
@@ -56,6 +57,19 @@ class ListSecretsValueSourceSpec : FunSpec() {
             }
 
             provider.get() shouldBe emptyList()
+        }
+
+        test("missing credentials throws") {
+            MockSecretManagerServiceClientBuildService.createFailure = IOException("Your default credentials were not found")
+            try {
+                val provider = listProvider { }
+
+                val error = shouldThrowAny { provider.get() }.gradleCause().shouldNotBeNull()
+                error.message shouldContain "Google Secret Manager"
+                error.message shouldContain "my-project"
+            } finally {
+                MockSecretManagerServiceClientBuildService.createFailure = null
+            }
         }
 
         test("request error throws") {

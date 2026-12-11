@@ -8,6 +8,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
 import org.gradle.api.tasks.Internal
+import java.io.UncheckedIOException
 
 /**
  * [ValueSource] implementation backed by retrieving a secret from Azure Key Vault.
@@ -15,7 +16,7 @@ import org.gradle.api.tasks.Internal
  * The secret value is returned as a string.
  *
  * A secret (or a requested version) that does not exist is absent; Key Vault answers a soft-deleted secret the same
- * way. Every other failure (access denied, a disabled secret, throttling, authentication) fails with a
+ * way. Every other failure (access denied, a disabled secret, throttling, authentication, network) fails with a
  * [GradleException] naming the secret. See
  * [Secret stores](https://github.com/kelvSYC/gradle-tools/blob/main/docs/secret-stores.md).
  *
@@ -50,13 +51,18 @@ abstract class KeyVaultSecretValueSource : ValueSource<String, KeyVaultSecretVal
             logger.info("{} secret '{}' not found: {}", STORE, describe(name, version), e.message)
             null
         } catch (e: AzureException) {
-            throw GradleException("$STORE secret '${describe(name, version)}' could not be read: ${e.message}", e)
+            throw readFailed(name, version, e)
+        } catch (e: UncheckedIOException) {
+            throw readFailed(name, version, e)
         }
     }
 
     private companion object {
         const val STORE = "Azure Key Vault"
         private val logger = Logging.getLogger(KeyVaultSecretValueSource::class.java)
+
+        fun readFailed(name: String, version: String?, e: Exception) =
+            GradleException("$STORE secret '${describe(name, version)}' could not be read: ${e.message}", e)
 
         fun describe(name: String, version: String?): String = if (version != null) "$name' version '$version" else name
     }

@@ -60,4 +60,6 @@ Batch reads, reads by path and listings:
   store, the secret, parameter or path, and the version when one was requested, with the original exception as the
   cause.
 - A message never contains a secret value.
-- Exceptions that are not the store SDK's own propagate unchanged.
+- Every failure to reach or read the store fails this way, including network errors and missing or invalid
+  credentials, whether the SDK reports them as its own exception type or as an I/O exception. Exceptions unrelated to
+  reading the store (programming errors such as an unset required parameter) propagate unchanged.

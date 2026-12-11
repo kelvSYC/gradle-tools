@@ -8,6 +8,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
 import org.gradle.api.tasks.Internal
+import java.io.IOException
 
 /**
  * [ValueSource] implementation providing a list of secret resource names within a GCP project.
@@ -41,10 +42,14 @@ abstract class ListSecretsValueSource : ValueSource<List<String>, ListSecretsVal
         return try {
             parameters.service.get().getClient().listSecrets(request).iterateAll().map { it.name }
         } catch (e: ApiException) {
-            throw GradleException(
-                "Google Secret Manager secrets of project '${parameters.projectId.get()}' could not be listed: ${e.message}",
-                e,
-            )
+            throw listingFailed(e)
+        } catch (e: IOException) {
+            throw listingFailed(e)
         }
     }
+
+    private fun listingFailed(e: Exception) = GradleException(
+        "Google Secret Manager secrets of project '${parameters.projectId.get()}' could not be listed: ${e.message}",
+        e,
+    )
 }

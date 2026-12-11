@@ -58,7 +58,7 @@ public abstract class com/kelvsyc/gradle/hashicorp/vault/KvSecretValueSource : o
 	public fun obtain ()Ljava/lang/String;
 }
 
-public abstract interface class com/kelvsyc/gradle/hashicorp/vault/KvSecretValueSource$Params : org/gradle/api/provider/ValueSourceParameters {
+public abstract interface class com/kelvsyc/gradle/hashicorp/vault/KvSecretValueSource$Parameters : org/gradle/api/provider/ValueSourceParameters {
 	public abstract fun getKey ()Lorg/gradle/api/provider/Property;
 	public abstract fun getPath ()Lorg/gradle/api/provider/Property;
 	public abstract fun getService ()Lorg/gradle/api/provider/Property;

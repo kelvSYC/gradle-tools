@@ -19,6 +19,8 @@ import org.gradle.api.GradleException
 import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.registerIfAbsent
 import org.gradle.testfixtures.ProjectBuilder
+import java.io.IOException
+import java.io.UncheckedIOException
 
 class KeyVaultSecretValueSourceSpec : FunSpec() {
     init {
@@ -75,6 +77,14 @@ class KeyVaultSecretValueSourceSpec : FunSpec() {
 
         test("access denied throws") {
             val provider = providerFailingWith(null, HttpResponseException("forbidden", response(403)))
+
+            val error = shouldThrowAny { provider.get() }.gradleCause().shouldNotBeNull()
+            error.message shouldContain "Azure Key Vault"
+            error.message shouldContain "my-secret"
+        }
+
+        test("network failure throws") {
+            val provider = providerFailingWith(null, UncheckedIOException(IOException("Connection refused")))
 
             val error = shouldThrowAny { provider.get() }.gradleCause().shouldNotBeNull()
             error.message shouldContain "Azure Key Vault"

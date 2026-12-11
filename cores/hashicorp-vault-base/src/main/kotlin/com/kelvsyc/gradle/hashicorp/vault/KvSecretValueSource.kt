@@ -22,9 +22,9 @@ import org.gradle.api.tasks.Internal
  *
  * Abstract only so that Gradle can generate [getParameters]; not designed to be extended.
  */
-abstract class KvSecretValueSource : ValueSource<String, KvSecretValueSource.Params> {
+abstract class KvSecretValueSource : ValueSource<String, KvSecretValueSource.Parameters> {
     /** Parameters of [KvSecretValueSource]. */
-    interface Params : ValueSourceParameters {
+    interface Parameters : ValueSourceParameters {
         /** The build service holding the Vault client; a provider registered with `gradle.sharedServices`. */
         @get:Internal
         val service: Property<VaultClientBuildService>

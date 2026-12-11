@@ -11,6 +11,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
 import org.gradle.api.tasks.Internal
+import java.io.IOException
 
 /**
  * [ValueSource] implementation backed by retrieving a secret version from Google Cloud Secret Manager.
@@ -68,6 +69,8 @@ abstract class SecretManagerValueSource : ValueSource<String, SecretManagerValue
             }
             logger.info("{} secret '{}' not found", STORE, secret)
             null
+        } catch (e: IOException) {
+            throw GradleException("$STORE secret '$secret' could not be read: ${e.message}", e)
         }
         return data?.let { decode(secret, it) }
     }
