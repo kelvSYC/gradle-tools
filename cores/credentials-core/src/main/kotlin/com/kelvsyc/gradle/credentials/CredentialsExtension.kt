@@ -9,7 +9,8 @@ import org.gradle.api.provider.ProviderFactory
 import javax.inject.Inject
 
 /**
- * The `credentials { }` extension: named [CredentialChain]s.
+ * The `credentials { }` extension: named [CredentialChain]s. `abstract` only so that Gradle can instantiate it, not to
+ * be extended.
  *
  * ```kotlin
  * val publishToken = credentials.register("publishToken") {
