@@ -2,6 +2,7 @@ package com.kelvsyc.gradle.onepassword
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
@@ -14,7 +15,7 @@ class ItemJsonSpec : FunSpec() {
     private val server = parseItemJson(serverJson)
     private val tricky = parseItemJson(resource("item-tricky.json"))
 
-    private fun OnePasswordItem.read(reference: String): String = resolve(SecretReference.parse(reference))
+    private fun OnePasswordItem.read(reference: String): String? = resolve(SecretReference.parse(reference))
 
     init {
         test("parses title, vault name, category and ids") {
@@ -54,13 +55,12 @@ class ItemJsonSpec : FunSpec() {
             server.field("password")?.section shouldBe null
         }
 
-        test("an unknown field throws naming the reference") {
-            val e = shouldThrow<OnePasswordException> { server.read("op://v/spike-server/nope") }
-            e.message shouldContain "op://v/spike-server/nope"
+        test("an unknown field is not found") {
+            server.read("op://v/spike-server/nope").shouldBeNull()
         }
 
         test("a field in the wrong section is not found") {
-            shouldThrow<OnePasswordException> { server.read("op://v/spike-server/Hosting Provider/password") }
+            server.read("op://v/spike-server/Hosting Provider/password").shouldBeNull()
         }
 
         test("an ambiguous label throws naming the reference") {

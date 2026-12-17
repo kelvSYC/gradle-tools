@@ -1,6 +1,7 @@
 package com.kelvsyc.gradle.onepassword
 
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.mockk.every
@@ -42,6 +43,30 @@ class ValueSourceSpec : FunSpec() {
             }
 
             source.obtain() shouldBeSameInstanceAs item
+        }
+
+        test("OnePasswordSecretValueSource is absent when the service finds nothing") {
+            val service = mockk<OnePasswordService> { every { secret("op://v/i/f") } returns null }
+            val params = object : OnePasswordSecretValueSource.Params {
+                override val service = serviceProperty(service)
+                override val reference = reference("op://v/i/f")
+            }
+
+            object : OnePasswordSecretValueSource() {
+                override fun getParameters() = params
+            }.obtain().shouldBeNull()
+        }
+
+        test("OnePasswordItemValueSource is absent when the service finds nothing") {
+            val service = mockk<OnePasswordService> { every { item("op://v/i") } returns null }
+            val params = object : OnePasswordItemValueSource.Params {
+                override val service = serviceProperty(service)
+                override val reference = reference("op://v/i")
+            }
+
+            object : OnePasswordItemValueSource() {
+                override fun getParameters() = params
+            }.obtain().shouldBeNull()
         }
     }
 }

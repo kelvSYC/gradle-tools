@@ -2,6 +2,7 @@ package com.kelvsyc.gradle.onepassword
 
 import com.kelvsyc.gradle.clients.CredentialReference
 import org.gradle.api.GradleException
+import org.gradle.api.logging.Logging
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.services.BuildService
@@ -21,7 +22,9 @@ import javax.inject.Inject
  * since `op` reports types in a form the item JSON does not give. If the batch or a lookup fails, `op whoami` (run at
  * most once per service while it passes) tells a connection failure from a failing reference: a connection failure
  * fails every request without running `op` again; otherwise a failed batch resolves every reference through its item.
- * A failing item or type lookup fails every later request for it without running `op` again.
+ * A failing item or type lookup fails every later request for it without running `op` again. An item, or a field of an
+ * existing item, that does not exist is not a failure: the request gives `null`, and so does every later request for it
+ * (see [Secret stores](https://github.com/kelvSYC/gradle-tools/blob/main/docs/secret-stores.md)).
  *
  * At most one `op` process runs at a time across every service loaded by the same classloader, so that several
  * connections ask for desktop approval one after the other rather than at once; a request waiting for that turn stops
@@ -54,8 +57,8 @@ abstract class OnePasswordService @Inject constructor(
     }
 
     private val values = HashMap<String, String>()
-    private val items = HashMap<String, Result<OnePasswordItem>>()
-    private val types = HashMap<String, Result<String>>()
+    private val items = HashMap<String, Result<OnePasswordItem?>>()
+    private val types = HashMap<String, Result<String?>>()
     private var batchDone = false
     private var connectionVerified = false
     private var connectionFailure: OnePasswordException? = null
@@ -73,11 +76,11 @@ abstract class OnePasswordService @Inject constructor(
      * Returns the value of a secret reference, exactly as 1Password stores it.
      *
      * @param reference a field reference, `op://vault/item/[section/]field[?attribute=otp|type]`
-     * @return the value
-     * @throws OnePasswordException if the reference is invalid, cannot be resolved, or `op` fails
+     * @return the value, or `null` if the item, or the field in an existing item, does not exist
+     * @throws OnePasswordException if the reference is invalid, the vault does not exist, or `op` fails
      */
     @Synchronized
-    fun secret(reference: String): String {
+    fun secret(reference: String): String? {
         val parsed = SecretReference.parse(reference)
         runBatch()
         return when {
@@ -85,7 +88,7 @@ abstract class OnePasswordService @Inject constructor(
             parsed.attribute != null -> values[reference] ?: types.cached(reference, cacheable) {
                 read(reference)
             }
-            else -> values[reference] ?: fetchItem(parsed.itemReference, parsed).resolve(parsed)
+            else -> values[reference] ?: fetchItem(parsed.itemReference, parsed)?.resolve(parsed)
         }
     }
 
@@ -93,11 +96,12 @@ abstract class OnePasswordService @Inject constructor(
      * Returns a 1Password item with all its fields.
      *
      * @param reference an item reference, `op://vault/item`
-     * @return the item
-     * @throws OnePasswordException if the reference is invalid, the item cannot be fetched, or `op` fails
+     * @return the item, or `null` if it does not exist
+     * @throws OnePasswordException if the reference is invalid, the vault does not exist, the item cannot be fetched,
+     *   or `op` fails
      */
     @Synchronized
-    fun item(reference: String): OnePasswordItem {
+    fun item(reference: String): OnePasswordItem? {
         val parsed = SecretReference.parseItem(reference)
         connectionFailure?.let { throw it }
         return fetchItem(parsed.itemReference, parsed)
@@ -155,18 +159,25 @@ abstract class OnePasswordService @Inject constructor(
         connectionVerified = true
     }
 
-    private fun fetchItem(itemReference: String, reference: SecretReference): OnePasswordItem =
+    private fun fetchItem(itemReference: String, reference: SecretReference): OnePasswordItem? =
         items.cached(itemReference, cacheable) {
             val args = listOf("item", "get", reference.item, "--vault", reference.vault, "--format", "json")
-            parseItemJson(output(args, reference.raw))
+            output(args, reference.raw)?.let(::parseItemJson)
         }
 
     /** Resolves [reference] with `op read`, less the one newline `op read` appends to the value. */
-    private fun read(reference: String): String = output(listOf("read", reference), reference).removeSuffix("\n")
+    private fun read(reference: String): String? = output(listOf("read", reference), reference)?.removeSuffix("\n")
 
-    /** Runs `op` for [reference] and returns its standard output; a failure checks the connection, then is thrown. */
-    private fun output(args: List<String>, reference: String): String {
+    /**
+     * Runs `op` for [reference] and returns its standard output, or `null` when `op` answers that the item or field does
+     * not exist; any other failure checks the connection, then is thrown.
+     */
+    private fun output(args: List<String>, reference: String): String? {
         val result = op(args, null)
+        if (result.isNotFound()) {
+            logger.info("1Password reference '{}' not found", reference)
+            return null
+        }
         result.failure(listOf(reference))?.let { checkConnection(it); throw it }
         return result.stdout
     }
@@ -232,6 +243,8 @@ private fun Property<CredentialReference>.token(): String? = orNull?.let {
  * Held around every `op` process of every service, so one runs at a time among the services whose classes this
  * classloader loaded.
  */
+private val logger = Logging.getLogger(OnePasswordService::class.java)
+
 private val opLock = ReentrantLock()
 
 /**

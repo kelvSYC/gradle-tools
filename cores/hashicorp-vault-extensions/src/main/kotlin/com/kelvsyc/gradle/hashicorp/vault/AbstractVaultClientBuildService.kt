@@ -2,8 +2,10 @@ package com.kelvsyc.gradle.hashicorp.vault
 
 import io.github.jopenlibs.vault.Vault
 import io.github.jopenlibs.vault.VaultConfig
+import io.github.jopenlibs.vault.VaultException
 import io.github.jopenlibs.vault.SslConfig
 import com.kelvsyc.gradle.clients.AbstractClientBuildService
+import org.gradle.api.GradleException
 import org.gradle.api.logging.Logging
 import java.io.File
 import java.time.Duration
@@ -61,6 +63,9 @@ abstract class AbstractVaultClientBuildService<P : VaultBuildServiceParams> :
     companion object {
         private const val TOKEN_RENEWAL_THRESHOLD = 0.8
         private const val DEFAULT_GCP_ROLE = "gcp"
+        private const val HTTP_OK = 200
+        private const val HTTP_NOT_FOUND = 404
+        private const val STORE = "HashiCorp Vault"
     }
 
     override fun createClient(): Vault {
@@ -185,14 +190,16 @@ abstract class AbstractVaultClientBuildService<P : VaultBuildServiceParams> :
      *
      * Must be called at task execution time. Configuration-time access is not supported.
      *
+     * Follows the [secret-store read contract](https://github.com/kelvSYC/gradle-tools/blob/main/docs/secret-stores.md):
+     * a path that does not exist (HTTP 404, which Vault also answers for a KV v2 soft-deleted or destroyed version) or a
+     * key not present at the path gives `null`; every other failure throws.
+     *
      * @param path The KV path, e.g. `secret/data/myapp` (KV v2) or `secret/myapp` (KV v1).
      * @param key The key within the secret.
-     * @return The secret value.
-     * @throws IllegalStateException if the key does not exist at the given path.
+     * @return The secret value, or `null` if the path or the key does not exist.
+     * @throws GradleException if Vault cannot be read, or answers with any other status than 200 or 404.
      */
-    fun getKvSecret(path: String, key: String): String =
-        getKvSecretMap(path)[key]
-            ?: error("Key '$key' not found at Vault path '$path'")
+    fun getKvSecret(path: String, key: String): String? = getKvSecretMap(path)?.get(key)
 
     /**
      * Retrieves all key-value pairs from a KV secrets engine path.
@@ -200,10 +207,24 @@ abstract class AbstractVaultClientBuildService<P : VaultBuildServiceParams> :
      * Must be called at task execution time. Configuration-time access is not supported.
      *
      * @param path The KV path.
-     * @return A map of all key-value pairs at the path.
+     * @return A map of all key-value pairs at the path, or `null` if the path does not exist (HTTP 404).
+     * @throws GradleException if Vault cannot be read, or answers with any other status than 200 or 404 (for example
+     *   403 when the token may not read the path).
      */
-    fun getKvSecretMap(path: String): Map<String, String> =
-        getClient().logical().read(path).data
+    fun getKvSecretMap(path: String): Map<String, String>? {
+        val response = try {
+            getClient().logical().read(path)
+        } catch (e: VaultException) {
+            throw GradleException("$STORE path '$path' could not be read: ${e.message}", e)
+        }
+        val status = response.restResponse.status
+        if (status == HTTP_NOT_FOUND) {
+            logger.info("{} path '{}' not found", STORE, path)
+        } else if (status != HTTP_OK) {
+            throw GradleException("$STORE path '$path' could not be read: HTTP $status")
+        }
+        return response.data.takeIf { status == HTTP_OK }
+    }
 
     /**
      * Issues dynamic database credentials from Vault's database secrets engine.

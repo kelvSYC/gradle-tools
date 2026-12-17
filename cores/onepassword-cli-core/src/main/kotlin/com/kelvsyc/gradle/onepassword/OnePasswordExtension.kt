@@ -55,7 +55,8 @@ abstract class OnePasswordExtension @Inject constructor(
      * service. A reference registered before the service first runs `op` is resolved in its batched `op inject` call;
      * one registered later (for example after a provider was read during configuration) is not seen by the running
      * service and is fetched with `op item get`, which still costs one call per item. Nothing runs until the provider
-     * is read. A one-time password (`?attribute=otp`) is never batched and runs its own `op read`, but Gradle computes
+     * is read. The provider is absent when the item, or the field in an existing item, does not exist; every other
+     * failure fails when it is read. A one-time password (`?attribute=otp`) is never batched and runs its own `op read`, but Gradle computes
      * a provider only once, so a reused provider returns the same, possibly expired, code (valid for about 30
      * seconds): create one provider per use and read it just before the code is used.
      *
@@ -74,7 +75,8 @@ abstract class OnePasswordExtension @Inject constructor(
     }
 
     /**
-     * Returns a provider of a 1Password item with all its fields. Nothing runs until the provider is read.
+     * Returns a provider of a 1Password item with all its fields, absent when the item does not exist. Nothing runs
+     * until the provider is read.
      *
      * @param reference an item reference, `op://vault/item`
      * @return a provider of the item

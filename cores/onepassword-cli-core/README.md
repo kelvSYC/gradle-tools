@@ -44,8 +44,11 @@ val user: Provider<String> = login.map { it["username"] }
 - `item(reference)` returns a `Provider<OnePasswordItem>` (`op://vault/item`). `item["label"]` finds a field by ID,
   else by label (case-insensitive); `item.field("label", section = "section")` narrows to a section and returns
   `null` when absent. An ambiguous name fails. The item's `toString()` never shows values.
-- Nothing runs until a provider is read, and a failure (a missing item, `op` not installed, a lockout) is raised
-  then, naming the reference and carrying `op`'s message.
+- Nothing runs until a provider is read. An item, or a field of an existing item, that does not exist makes the
+  provider absent (`secret()` and `item()` alike), so `.orElse(...)` applies; this follows the
+  [secret-store read contract](../../docs/secret-stores.md). Every other failure (a vault that does not exist, which is
+  also what an account without access to it sees, `op` not installed, a lockout, an ambiguous field) is raised when
+  the provider is read, naming the reference and carrying `op`'s message.
 
 ### Configuration
 
