@@ -40,10 +40,9 @@ abstract class FetchSecretAction : WorkAction<FetchSecretAction.Parameters> {
     }
 
     override fun execute() {
-        val secret = parameters.vaultService.get().getKvSecret(
-            parameters.secretPath.get(),
-            "apiKey"
-        )
+        val secret = checkNotNull(parameters.vaultService.get().getKvSecret(parameters.secretPath.get(), "apiKey")) {
+            "apiKey not found at ${parameters.secretPath.get()}"
+        }
         println("Secret: $secret")
     }
 }
@@ -57,6 +56,28 @@ workerExecutor.noIsolation().submit(FetchSecretAction::class) {
     secretPath.set("secret/data/myapp")
 }
 ```
+
+## Reading KV Secrets: `KvSecretValueSource`
+
+Reads one key of a KV secret as a lazy provider:
+
+```kotlin
+val apiKey: Provider<String> = providers.of(KvSecretValueSource::class.java) {
+    parameters.service.set(vault)
+    parameters.path.set("secret/data/myapp")
+    parameters.key.set("apiKey")
+}
+```
+
+Follows the [secret-store read contract](../../docs/secret-stores.md): a path that does not exist (HTTP 404, which
+Vault also answers for a KV v2 soft-deleted or destroyed version), or a key not present at the path, is absent, so the
+provider has no value and `.orElse(...)` applies. Every other failure (403 when the token may not read the path, a
+Vault that cannot be reached) fails the build with a `GradleException` naming the path. The service methods behave
+the same: `getKvSecret` and `getKvSecretMap` return `null` when the path or key does not exist.
+
+The value is read when the provider is first needed. Wire it into an `@Internal` task property, a worker parameter or a
+build service parameter, read it only during execution, and never make it a task `@Input`. See
+[Sensitive values](../../docs/sensitive-values.md).
 
 ## KV WorkActions
 

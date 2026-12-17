@@ -52,6 +52,18 @@ public abstract interface class com/kelvsyc/gradle/hashicorp/vault/DeleteKvSecre
 	public abstract fun getService ()Lorg/gradle/api/provider/Property;
 }
 
+public abstract class com/kelvsyc/gradle/hashicorp/vault/KvSecretValueSource : org/gradle/api/provider/ValueSource {
+	public fun <init> ()V
+	public synthetic fun obtain ()Ljava/lang/Object;
+	public fun obtain ()Ljava/lang/String;
+}
+
+public abstract interface class com/kelvsyc/gradle/hashicorp/vault/KvSecretValueSource$Parameters : org/gradle/api/provider/ValueSourceParameters {
+	public abstract fun getKey ()Lorg/gradle/api/provider/Property;
+	public abstract fun getPath ()Lorg/gradle/api/provider/Property;
+	public abstract fun getService ()Lorg/gradle/api/provider/Property;
+}
+
 public abstract class com/kelvsyc/gradle/hashicorp/vault/RevokeLeaseAction : org/gradle/workers/WorkAction {
 	public fun <init> ()V
 	public fun execute ()V

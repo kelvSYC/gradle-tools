@@ -141,6 +141,14 @@ tasks.register<FetchDbCreds>("fetchDbCreds") {
 }
 ```
 
+## Reading KV Secrets
+
+`getKvSecretMap(path)` returns every key-value pair at a KV path and `getKvSecret(path, key)` one value. Both follow
+the [secret-store read contract](../../docs/secret-stores.md): `null` when the path does not exist (HTTP 404, which
+Vault also answers for a KV v2 soft-deleted or destroyed version) or, for `getKvSecret`, when the key is not present;
+a `GradleException` naming the path for every other answer (for example 403 when the token may not read the path) and
+when Vault cannot be reached. `hashicorp-vault-base` wraps `getKvSecret` as a lazy provider, `KvSecretValueSource`.
+
 ## Scoped Credential Access
 
 For simpler cases, use the `with*Credential` helpers for ergonomic credential issuance with immediate revocation:

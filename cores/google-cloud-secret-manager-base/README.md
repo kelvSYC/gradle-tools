@@ -57,7 +57,10 @@ val secret: Provider<String> = providers.of(SecretManagerValueSource::class) {
 }
 ```
 
-Returns `null` (and logs a warning) if the call throws `ApiException`.
+Follows the [secret-store read contract](../../docs/secret-stores.md): a secret or version that does not exist
+(`NOT_FOUND`) is absent, so the provider has no value and `.orElse(...)` applies. Every other failure (access denied,
+a disabled or destroyed version, throttling, network, missing credentials) fails the build with a `GradleException`
+naming the secret, as does a payload that is not valid UTF-8.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -79,6 +82,8 @@ val secretNames: Provider<List<String>> = providers.of(ListSecretsValueSource::c
     }
 }
 ```
+
+A project with no secrets gives an empty list; a failed request fails the build naming the project.
 
 ## WorkAction: `AddSecretVersionAction`
 

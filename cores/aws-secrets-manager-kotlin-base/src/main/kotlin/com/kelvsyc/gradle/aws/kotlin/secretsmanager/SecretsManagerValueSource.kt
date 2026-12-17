@@ -1,9 +1,9 @@
 package com.kelvsyc.gradle.aws.kotlin.secretsmanager
 
 import aws.sdk.kotlin.services.secretsmanager.model.GetSecretValueRequest
-import aws.sdk.kotlin.services.secretsmanager.model.SecretsManagerException
+import aws.smithy.kotlin.runtime.SdkBaseException
 import kotlinx.coroutines.runBlocking
-import org.gradle.api.logging.Logging
+import org.gradle.api.GradleException
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
@@ -13,6 +13,10 @@ import org.gradle.api.tasks.Internal
  * [ValueSource] implementation backed by retrieving a secret from Secrets Manager.
  *
  * Only string secrets are supported.
+ *
+ * A secret that does not exist (`ResourceNotFoundException`) is absent. Every other failure (access denied, throttling,
+ * network, missing credentials) fails with a [GradleException] naming the secret, as does a secret stored as binary.
+ * See [Secret stores](https://github.com/kelvSYC/gradle-tools/blob/main/docs/secret-stores.md).
  *
  * **Configuration cache and sensitive values:** the result is computed when it is first needed and is not stored in
  * the configuration cache, unless something reads it during configuration (`get()` in a build script or a plugin's
@@ -39,17 +43,11 @@ abstract class SecretsManagerValueSource : ValueSource<String, SecretsManagerVal
             secretId = parameters.secretName.get()
         }
 
+        val name = parameters.secretName.get()
         return try {
-            runBlocking {
-                parameters.service.get().getClient().getSecretValue(request).secretString
-            }
-        } catch (e: SecretsManagerException) {
-            logger.warn("Unable to retrieve secret '${parameters.secretName.get()}' from AWS", e)
-            null
+            secretString(name, runBlocking { parameters.service.get().getClient().getSecretValue(request).secretString })
+        } catch (e: SdkBaseException) {
+            notFoundOrThrow(name, e)
         }
-    }
-
-    private companion object {
-        private val logger = Logging.getLogger(SecretsManagerValueSource::class.java)
     }
 }

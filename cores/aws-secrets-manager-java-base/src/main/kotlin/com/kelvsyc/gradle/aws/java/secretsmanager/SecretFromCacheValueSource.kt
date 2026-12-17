@@ -1,14 +1,20 @@
 package com.kelvsyc.gradle.aws.java.secretsmanager
 
+import org.gradle.api.GradleException
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
 import org.gradle.api.tasks.Internal
+import software.amazon.awssdk.core.exception.SdkException
 
 /**
  * [ValueSource] implementation backed by retrieving a secret from an in-memory Secrets Manager cache.
  *
  * Only string secrets are supported.
+ *
+ * A secret that does not exist (`ResourceNotFoundException`) is absent. Every other failure (access denied, throttling,
+ * network, missing credentials) fails with a [GradleException] naming the secret, as does a secret stored as binary.
+ * See [Secret stores](https://github.com/kelvSYC/gradle-tools/blob/main/docs/secret-stores.md).
  *
  * **Configuration cache and sensitive values:** the result is computed when it is first needed and is not stored in
  * the configuration cache, unless something reads it during configuration (`get()` in a build script or a plugin's
@@ -30,5 +36,12 @@ abstract class SecretFromCacheValueSource : ValueSource<String, SecretFromCacheV
         val secretName: Property<String>
     }
 
-    override fun obtain(): String? = parameters.service.get().getClient().getSecretString(parameters.secretName.get())
+    override fun obtain(): String? {
+        val name = parameters.secretName.get()
+        return try {
+            secretString(name, parameters.service.get().getClient().getSecretString(name))
+        } catch (e: SdkException) {
+            notFoundOrThrow(name, e)
+        }
+    }
 }

@@ -3,6 +3,7 @@ package com.kelvsyc.gradle.onepassword
 import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.injecting
 import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.itemJson
 import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.items
+import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.itemsOrFailing
 import com.kelvsyc.gradle.onepassword.FakeOpRunner.Companion.result
 import com.kelvsyc.gradle.clients.CredentialReference
 import io.kotest.assertions.throwables.shouldThrow
@@ -10,6 +11,8 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
@@ -32,6 +35,10 @@ class OnePasswordServiceSpec : FunSpec() {
         "op://v/a/password" to "multi\nline",
         "op://v/b/token" to "",
     )
+
+    private companion object {
+        const val BROKEN = "[ERROR] unexpected failure"
+    }
 
     private fun service(runner: OpRunner, references: Collection<String> = registered.keys) =
         TestOnePasswordService(TestOnePasswordService.TestParams().apply { this.references.set(references) }, runner)
@@ -107,7 +114,7 @@ class OnePasswordServiceSpec : FunSpec() {
                 service.secret("op://v/i/f")
                 val calls = op.calls.size
 
-                service.item("op://v/i").title shouldBe "i"
+                service.item("op://v/i").shouldNotBeNull().title shouldBe "i"
 
                 op.calls shouldHaveSize calls
             }
@@ -136,13 +143,13 @@ class OnePasswordServiceSpec : FunSpec() {
                 val op = FakeOpRunner()
                     .on("inject", result(1, "[ERROR] could not resolve item UUID for item b"))
                     .on("whoami", result(0))
-                    .on("item", items(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice")))))
+                    .on("item", itemsOrFailing(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice"))), BROKEN))
                 val service = service(op)
 
                 service.secret("op://v/a/user") shouldBe "alice"
                 val failure = shouldThrow<OnePasswordException> { service.secret("op://v/b/token") }
                 failure.message shouldContain "op://v/b/token"
-                failure.message shouldContain "could not find item b"
+                failure.message shouldContain BROKEN
                 val calls = op.calls.size
                 val again = shouldThrow<OnePasswordException> { service.secret("op://v/b/token") }
 
@@ -152,15 +159,18 @@ class OnePasswordServiceSpec : FunSpec() {
             }
 
             test("messages never contain values") {
+                val duplicated = """{"id":"id-a","title":"a","vault":{"id":"v1","name":"v"},"category":"LOGIN",""" +
+                    """"fields":[{"id":"f1","type":"CONCEALED","label":"user","value":"alice"},""" +
+                    """{"id":"f2","type":"CONCEALED","label":"user","value":"alice"}]}"""
                 val op = FakeOpRunner()
                     .on("inject", result(1, "[ERROR] boom"))
                     .on("whoami", result(0))
-                    .on("item", items(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice")))))
+                    .on("item", items(mapOf("a" to duplicated)))
                 val service = service(op)
 
-                val failure = shouldThrow<OnePasswordException> { service.secret("op://v/a/missing") }
+                val failure = shouldThrow<OnePasswordException> { service.secret("op://v/a/user") }
 
-                failure.message shouldContain "op://v/a/missing"
+                failure.message shouldContain "op://v/a/user"
                 failure.message shouldNotContain "alice"
             }
         }
@@ -190,18 +200,80 @@ class OnePasswordServiceSpec : FunSpec() {
 
             test("a failing item get with a passing whoami fails that item only, checking the connection once") {
                 val op = FakeOpRunner()
-                    .on("item", items(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice")))))
+                    .on("item", itemsOrFailing(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice"))), BROKEN))
                     .on("whoami", result(0))
                 val service = service(op, emptySet())
 
                 val failure = shouldThrow<OnePasswordException> { service.item("op://v/b") }
-                failure.message shouldContain "could not find item b"
-                service.item("op://v/a").title shouldBe "a"
+                failure.message shouldContain BROKEN
+                service.item("op://v/a").shouldNotBeNull().title shouldBe "a"
                 shouldThrow<OnePasswordException> { service.item("op://v/b") } shouldBeSameInstanceAs failure
-                shouldThrow<OnePasswordException> { service.secret("op://v/c/f") }.message shouldContain "item c"
+                shouldThrow<OnePasswordException> { service.secret("op://v/c/f") }.message shouldContain "op://v/c/f"
 
                 op.callsOf("whoami") shouldHaveSize 1
                 op.callsOf("item") shouldHaveSize 3
+            }
+        }
+
+        context("not found") {
+            val missingItem = "[ERROR] 2026/12/10 10:00:00 \"b\" isn't an item in the \"v\" vault. " +
+                "Specify the item with its UUID, name, or domain."
+
+            test("missing item is absent") {
+                val op = FakeOpRunner()
+                    .on("inject", result(1, "[ERROR] could not find item b in vault v"))
+                    .on("whoami", result(0))
+                    .on("item", items(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice")))))
+                val service = service(op)
+
+                service.secret("op://v/b/token").shouldBeNull()
+                service.item("op://v/b").shouldBeNull()
+            }
+
+            test("missing item does not fail other references in the batch") {
+                val op = FakeOpRunner()
+                    .on("inject", result(1, "[ERROR] could not find item b in vault v"))
+                    .on("whoami", result(0))
+                    .on("item", items(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice")))))
+                val service = service(op)
+
+                service.secret("op://v/b/token").shouldBeNull()
+                service.secret("op://v/a/user") shouldBe "alice"
+            }
+
+            test("missing field is absent") {
+                val op = FakeOpRunner().on("item", items(mapOf("a" to itemJson("a", "v", mapOf("user" to "alice")))))
+                val service = service(op, emptySet())
+
+                service.secret("op://v/a/missing").shouldBeNull()
+            }
+
+            test("missing field with attribute is absent") {
+                val op = FakeOpRunner()
+                    .on("read", result(1, "[ERROR] could not find field or file code on item a in vault v"))
+                val service = service(op, emptySet())
+
+                service.secret("op://v/a/code?attribute=type").shouldBeNull()
+            }
+
+            test("missing vault throws") {
+                val op = FakeOpRunner()
+                    .on("item", result(1, "[ERROR] \"w\" isn't a vault in this account. Specify the vault with its ID or name."))
+                    .on("whoami", result(0))
+                val service = service(op, emptySet())
+
+                shouldThrow<OnePasswordException> { service.secret("op://w/a/user") }.message shouldContain "op://w/a/user"
+            }
+
+            test("absence is cached") {
+                val op = FakeOpRunner().on("item", result(1, missingItem))
+                val service = service(op, emptySet())
+
+                service.secret("op://v/b/token").shouldBeNull()
+                service.secret("op://v/b/password").shouldBeNull()
+                service.item("op://v/b").shouldBeNull()
+
+                op.callsOf("item") shouldHaveSize 1
             }
         }
 

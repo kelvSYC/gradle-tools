@@ -79,7 +79,7 @@ jobs:
         # gradle-build-conventions' shared release-plan action: the version from the PR labels and the API diff since
         # the latest tag, written to the run summary; it fails when there is nothing to release or the tag exists.
         id: plan
-        uses: kelvSYC/gradle-build-conventions/.github/actions/release-plan@e8688872cf11f82b43b9d5d94b1bde5e1b95c4e2 # v0.13.2
+        uses: kelvSYC/gradle-build-conventions/.github/actions/release-plan@58f4b4b6ac66e563803ddf34d937f6538f9a8748 # v0.13.3
         with:
           sha: ${{ steps.commit.outputs.sha }}
           bump: ${{ inputs.bump }}
@@ -88,7 +88,7 @@ jobs:
         # gradle-build-conventions' shared release-notes action: the notes assembled from the released pull requests'
         # Release notes sections, also written to the run summary (so a dry run shows them).
         id: notes
-        uses: kelvSYC/gradle-build-conventions/.github/actions/release-notes@e8688872cf11f82b43b9d5d94b1bde5e1b95c4e2 # v0.13.2
+        uses: kelvSYC/gradle-build-conventions/.github/actions/release-notes@58f4b4b6ac66e563803ddf34d937f6538f9a8748 # v0.13.3
         with:
           sha: ${{ steps.commit.outputs.sha }}
           version: ${{ steps.plan.outputs.version }}
@@ -103,7 +103,7 @@ jobs:
           distribution: 'zulu'
       - name: Setup Gradle
         if: ${{ !inputs.dry-run }}
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           build-scan-publish: true
           build-scan-terms-of-use-url: "https://gradle.com/help/legal-terms-of-use"
