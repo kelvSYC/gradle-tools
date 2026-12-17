@@ -23,6 +23,7 @@ gradlePlugin {
 
 dependencies {
     api("com.kelvsyc.gradle:clients-base")
+    api("com.kelvsyc.gradle:credentials-core")
     implementation(libs.moshi)
 
     testImplementation(libs.mockk)

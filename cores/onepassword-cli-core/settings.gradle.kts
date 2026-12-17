@@ -18,3 +18,4 @@ plugins {
 }
 
 includeBuild("../clients-base")
+includeBuild("../credentials-core")
