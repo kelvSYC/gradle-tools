@@ -97,7 +97,8 @@ abstract class OnePasswordExtension @Inject constructor(
      * `1Password secret <reference>`. Its value is [secret]: absent when the item or field does not exist, so the chain
      * moves on, and read through the same service and batch. It does not apply, and the chain skips it without
      * running `op`, when the `op` command is not found, when [tokenRef] names a variable or property that is unset or
-     * empty, or when `op` would run in desktop-app mode (no token, no 1Password Connect environment) on CI, where no
+     * empty, or when `op` would run in desktop-app mode (no token, configured or inherited as `OP_SERVICE_ACCOUNT_TOKEN`,
+     * and no 1Password Connect environment) on CI, where no
      * one approves its prompt. See [OnePasswordGuardValueSource].
      *
      * @param reference a field reference, `op://vault/item/[section/]field[?attribute=otp|type]`

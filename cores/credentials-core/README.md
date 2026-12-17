@@ -39,9 +39,12 @@ tasks.named<PublishTask>("publish") {
 ```
 
 - `credentials.register(name) { … }` declares a chain; a chain exposes `value: Provider<String>` and
-  `reference: Provider<CredentialReference>`, for `*Ref` parameters of tasks and build services. A chain's `reference`
-  can also supply another store's credentials (a chain feeding a cloud store's access key).
-- `from(link)` adds a link; `from(link) { onlyIf(condition) }` adds it with conditions (repeatable; all must be true).
+  `reference: Provider<CredentialReference>`, for `*Ref` parameters of tasks and build services, including another
+  store's credential parameters that accept a provider-backed reference (a chain feeding a cloud store's access key).
+  `onePassword.tokenRef` does not: it is read during configuration and must name an environment variable or system
+  property.
+- `from(link)` adds a link; `from(link) { onlyIf(condition) }` adds it with conditions (repeatable; all must be true;
+  a condition with no value counts as false).
 - Links come from each source's own core (`onePassword.source(…)`), from this core (below), or from any provider:
   `from("description", provider)` wraps a provider that follows the
   [read contract](../../docs/secret-stores.md) (present when found, absent when not found, a failure otherwise).

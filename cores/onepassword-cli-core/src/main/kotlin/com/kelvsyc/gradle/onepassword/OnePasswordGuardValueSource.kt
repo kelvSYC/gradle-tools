@@ -16,7 +16,8 @@ private const val CONNECT_TOKEN = "OP_CONNECT_TOKEN"
  *
  * In this order: the `op` command must be found (an [Parameters.opCommand] containing a path separator is checked as
  * a file, otherwise each `PATH` entry is searched); with a [Parameters.tokenRef], the variable or property it names
- * must be set and non-empty; otherwise a 1Password Connect environment (`OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`) applies;
+ * must be set and non-empty; otherwise a token inherited from the environment (`OP_SERVICE_ACCOUNT_TOKEN`, set and
+ * non-empty) applies; otherwise a 1Password Connect environment (`OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`) applies;
  * otherwise `op` runs in desktop-app mode, which applies only when not on CI, since no one approves its prompt there.
  *
  * ## Configuration cache and sensitive values
@@ -54,6 +55,7 @@ internal fun guardReason(
 ): String? = when {
     !opFound(opCommand, env, executable) -> "op command '$opCommand' not found"
     tokenRef != null -> tokenReason(tokenRef, env, sysProp)
+    !env(TOKEN_ENVIRONMENT_VARIABLE).isNullOrEmpty() -> null
     !env(CONNECT_HOST).isNullOrEmpty() && !env(CONNECT_TOKEN).isNullOrEmpty() -> null
     isCi(env) -> "desktop app mode on CI"
     else -> null

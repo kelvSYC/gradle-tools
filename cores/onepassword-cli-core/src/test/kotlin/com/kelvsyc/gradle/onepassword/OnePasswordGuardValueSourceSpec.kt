@@ -45,6 +45,15 @@ class OnePasswordGuardValueSourceSpec : FunSpec({
             .shouldBeNull()
     }
 
+    test("a token inherited from the environment applies on CI") {
+        reason(env = mapOf("PATH" to "/usr/bin", "OP_SERVICE_ACCOUNT_TOKEN" to "t", "CI" to "true")).shouldBeNull()
+    }
+
+    test("an empty inherited token is desktop mode") {
+        reason(env = mapOf("PATH" to "/usr/bin", "OP_SERVICE_ACCOUNT_TOKEN" to "", "CI" to "true")) shouldBe
+            "desktop app mode on CI"
+    }
+
     test("Connect configured applies on CI") {
         reason(env = mapOf("PATH" to "/usr/bin", "OP_CONNECT_HOST" to "h", "OP_CONNECT_TOKEN" to "t", "CI" to "true"))
             .shouldBeNull()

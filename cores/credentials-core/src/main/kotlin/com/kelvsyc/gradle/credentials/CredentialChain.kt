@@ -40,7 +40,7 @@ abstract class CredentialChain @Inject constructor(
         val conditions = mutableListOf<Provider<Boolean>>()
 
         override fun onlyIf(condition: Provider<Boolean>) {
-            conditions += condition
+            conditions += condition.orElse(false)
         }
     }
 

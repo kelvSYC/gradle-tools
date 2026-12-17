@@ -65,6 +65,17 @@ class CredentialChainSpec : FunSpec() {
             message shouldContain "- C: not found"
         }
 
+        test("a condition with no value counts as false") {
+            val chain = chain {
+                from(link("A", "b.txt")) { onlyIf(project.objects.property(Boolean::class.java)) }
+                from(link("C", "missing.txt"))
+            }
+            val message = shouldThrowAny { chain.value.get() }.gradleCause().shouldNotBeNull().message
+            message shouldContain "chain 'token' has no value:"
+            message shouldContain "- A: condition false"
+            TestSecretValueSource.obtained["b.txt"].shouldBeNull()
+        }
+
         test("empty chain fails with the exhaustion message") {
             val chain = chain { }
             shouldThrowAny { chain.value.get() }.gradleCause().shouldNotBeNull().message shouldBe
