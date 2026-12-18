@@ -74,12 +74,22 @@ build, though, a value is not refreshed:
 A secret rotated in its store during a build is therefore seen by the next build. Code that needs a value read at the
 moment of use calls the client itself, in a task or a work action, rather than reading a provider.
 
+## Credential chains
+
+A credential chain (`credentials-core`) stays lazy: its guards, conditions and link values are read during execution,
+when its value is first read, never during configuration, and again on every build, including one that reuses the
+configuration cache, so a cached build decides the chain again. Wire a chain's `value` or `reference` like any other
+secret provider.
+
 ## For contributors
 
 - Every value source's KDoc carries the same "Configuration cache and sensitive values" paragraph, linking here.
 - A value source that reads a secret store follows the read contract in [Secret stores](secret-stores.md): only the
   store's own "does not exist" answer is absent, and every other failure fails the build without the value in the
   message.
+- A credential chain, its guards and its conditions use only `map`, `zip`, `filter`, `orElse` and value sources;
+  `flatMap` and `providers.provider { }` lambdas are evaluated when the configuration cache entry is stored (see
+  `cores/credentials-core/INTERNALS.md`).
 - A new credential parameter on build service parameters is a `Property<CredentialReference>` named with a `Ref`
   suffix, resolved in `createClient()`.
 - Tests that create a `CredentialReference.Literal` opt in with `@file:OptIn(StoredCredential::class)`; production

@@ -3,6 +3,7 @@ package com.kelvsyc.gradle
 import com.kelvsyc.gradle.internal.AwsCodeBuildProvidersDelegate
 import com.kelvsyc.gradle.internal.AzurePipelinesProvidersDelegate
 import com.kelvsyc.gradle.internal.CircleCIProvidersDelegate
+import com.kelvsyc.gradle.internal.ContinuousIntegrationProvidersDelegate
 import com.kelvsyc.gradle.internal.GitHubActionsProvidersDelegate
 import com.kelvsyc.gradle.internal.GitHubCodeBuildActionsProvidersDelegate
 import com.kelvsyc.gradle.internal.GitLabCIMergeRequestProvidersDelegate
@@ -25,6 +26,12 @@ val ObjectFactory.azurePipelines by AzurePipelinesProvidersDelegate
  * Retrieves an object used to create [Provider][org.gradle.api.provider.Provider]s relating to CircleCI.
  */
 val ObjectFactory.circleCI by CircleCIProvidersDelegate
+
+/**
+ * Retrieves an object used to create [Provider][org.gradle.api.provider.Provider]s about continuous integration in
+ * general, such as whether the build runs on any CI platform.
+ */
+val ObjectFactory.continuousIntegration by ContinuousIntegrationProvidersDelegate
 
 /**
  * Retrieves an object used to create [Provider][org.gradle.api.provider.Provider]s relating to GitHub Actions.

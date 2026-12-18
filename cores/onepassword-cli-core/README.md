@@ -76,6 +76,31 @@ Projects configured identically share one service and one `op` call; projects co
 services, so one project's references are never fetched with another's token. Configure every project the same way
 (for example in a convention plugin) to get one connection.
 
+## In a Credential Chain
+
+`onePassword.source(reference)` is a link for a credential chain of
+[credentials-core](../credentials-core/README.md):
+
+```kotlin
+val publishToken = credentialChains.register("publishToken") {
+    from(onePassword.source("op://Build/Publishing/token"))
+    from(credentialChains.environmentVariable("PUBLISH_TOKEN"))
+}
+```
+
+Its value is `secret(reference)`, read through the same service and batch, so a missing item or field is not found and
+the chain moves on. The link does not apply, and the chain skips it without running `op`, when:
+
+- the `op` command is not found (`opCommand`, or `op` on the `PATH`);
+- `tokenRef` is set and the variable or property it names is unset or empty;
+- neither a token (`tokenRef`, or `OP_SERVICE_ACCOUNT_TOKEN` inherited from the environment) nor a 1Password Connect
+  environment (`OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`) is configured, so `op` would run in desktop-app mode, and the
+  build runs on CI, where no one approves the app's prompt (credentials-core's `ci` predicate, which the
+  `credentialChains.ci` Gradle property overrides).
+
+Once the link applies, every other `op` failure (authorization, an invalid token, an unreachable account) fails the
+build. The guard is evaluated during execution, on every build.
+
 ## Authentication
 
 - **Service account (CI).** Set `OP_SERVICE_ACCOUNT_TOKEN` in the environment (or point `tokenRef` at it). Service

@@ -205,6 +205,7 @@ abstract class MyPlugin @Inject constructor(private val objects: ObjectFactory) 
         val combined = objects.githubCodeBuildActions  // GitHub Actions on CodeBuild runners
         val azure = objects.azurePipelines
         val circle = objects.circleCI
+        val anyCI = objects.continuousIntegration      // any CI platform
         val gcb = objects.googleCloudBuild
         val gitlab = objects.gitlabCI
         val gitlabMR = objects.gitlabMergeRequest       // GitLab merge request pipelines
@@ -212,6 +213,14 @@ abstract class MyPlugin @Inject constructor(private val objects: ObjectFactory) 
     }
 }
 ```
+
+### `ContinuousIntegrationProviders`
+
+Provides `detected`, `true` when the build runs on any CI platform: `CI` is set, non-empty and not `false` (unlike the
+platform objects' `ci`, which is `true` only for `CI=true`, since some platforms set `CI` to `1` or to their own name),
+or a platform marker is set and non-empty (`TF_BUILD`, `GITHUB_ACTIONS`, `GITLAB_CI`, `CIRCLECI`, `CODEBUILD_BUILD_ID`,
+`TEAMCITY_VERSION`, `BUILDKITE`, `TRAVIS`, `BITBUCKET_BUILD_NUMBER`), or Jenkins' `JENKINS_URL` and `BUILD_ID` are both
+set. Google Cloud Build sets none of these by default. It can also be constructed from a `ProviderFactory` directly.
 
 ### `GitHubActionsProviders`
 
