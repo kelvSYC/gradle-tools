@@ -16,8 +16,7 @@ import javax.inject.Inject
  * When [value] is read, the links are tried in the order they were added: a link is used when it applies
  * ([CredentialLink.notApplicable] absent), its conditions ([CredentialLinkSpec.onlyIf]) are all `true` and its value
  * is present. The first such link wins and later links are not read. A link whose guard or value fails fails the read.
- * When every link is skipped, the read fails with [ChainExhaustedValueSource]'s message, listing each link and why it
- * was skipped.
+ * When every link is skipped, the read fails with a message listing each link and why it was skipped.
  *
  * Created by [CredentialChainsExtension.register]; `abstract` only so that Gradle can instantiate it, not to be extended.
  *

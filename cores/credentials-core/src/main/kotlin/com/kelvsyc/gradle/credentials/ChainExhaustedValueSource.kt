@@ -17,7 +17,7 @@ import org.gradle.api.provider.ValueSourceParameters
  * execution, when the chain's value is read. See
  * [Sensitive values](https://github.com/kelvSYC/gradle-tools/blob/main/docs/sensitive-values.md).
  */
-abstract class ChainExhaustedValueSource : ValueSource<String, ChainExhaustedValueSource.Parameters> {
+internal abstract class ChainExhaustedValueSource : ValueSource<String, ChainExhaustedValueSource.Parameters> {
     /**
      * Parameters of [ChainExhaustedValueSource].
      */

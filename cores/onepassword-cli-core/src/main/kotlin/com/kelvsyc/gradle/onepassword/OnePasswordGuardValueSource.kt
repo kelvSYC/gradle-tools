@@ -25,7 +25,7 @@ private const val CONNECT_TOKEN = "OP_CONNECT_TOKEN"
  * This value source never returns a secret: it reads only whether the token is set, during execution, when the chain's
  * value is read. See [Sensitive values](https://github.com/kelvSYC/gradle-tools/blob/main/docs/sensitive-values.md).
  */
-abstract class OnePasswordGuardValueSource : ValueSource<String, OnePasswordGuardValueSource.Parameters> {
+internal abstract class OnePasswordGuardValueSource : ValueSource<String, OnePasswordGuardValueSource.Parameters> {
     /**
      * Parameters of [OnePasswordGuardValueSource].
      */

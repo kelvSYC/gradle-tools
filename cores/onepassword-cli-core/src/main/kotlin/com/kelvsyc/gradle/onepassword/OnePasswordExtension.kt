@@ -101,7 +101,7 @@ abstract class OnePasswordExtension @Inject constructor(
      * empty, or when `op` would run in desktop-app mode (no token, configured or inherited as `OP_SERVICE_ACCOUNT_TOKEN`,
      * and no 1Password Connect environment) on CI
      * (`credentialChains.environment.ci`, which the `credentialChains.ci` Gradle property overrides), where no one
-     * approves its prompt. See [OnePasswordGuardValueSource].
+     * approves its prompt.
      *
      * @param reference a field reference, `op://vault/item/[section/]field[?attribute=otp|type]`
      * @return the link
