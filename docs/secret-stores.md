@@ -66,9 +66,22 @@ Batch reads, reads by path and listings:
 
 ## Chain links
 
-A store core offers a link for credential chains (`credentials-core`) over its single-value reads: a `CredentialLink`
-whose `value` is the store's value source, and whose `notApplicable` guard says, without reading a secret, why the
-link cannot work on this machine (a required tool not installed, a credential variable unset). The guard is a value
-source evaluated during execution, reading the store's build service parameters through `service.get().parameters`;
-a link set up wrongly (no credentials configured) fails there. Reasons and descriptions never contain a secret value.
+A store core offers a link for credential chains (`credentials-core`) over its single-value read: a `CredentialLink`
+whose `value` is the store's value source, so the store's "does not exist" answer is "not found" and the chain moves
+on, and whose guard decides, without reading a secret, whether the link applies on this machine. The guard is a value
+source evaluated during execution that reads the build service's parameters (`service.get().parameters`) and answers
+from them with `GuardEnvironment`. A store with no credential mode configured fails the build there; a credential that
+is configured but not present on this machine (an unset variable, a missing file, an undefined AWS profile) skips the
+link. Reasons and descriptions never contain a secret value.
 
+| Core | Link | Guard |
+|---|---|---|
+| `aws-secrets-manager-java-base`, `aws-secrets-manager-kotlin-base` | `providers.secretsManagerLink(service, secretName)` | `awsCredentialGuard` (`aws-java-extensions`, `aws-kotlin-extensions`) |
+| `aws-ssm-java-base`, `aws-ssm-kotlin-base` | `providers.ssmParameterLink(service, parameterName)` | `awsCredentialGuard` |
+| `azure-key-vault-base` | `providers.keyVaultSecretLink(service, secretName)` | `azureCredentialGuard` (`azure-extensions`) |
+| `google-cloud-secret-manager-base` | `providers.secretManagerLink(service, projectId, secretId)` | `gcpCredentialGuard` (`google-cloud-extensions`) |
+| `hashicorp-vault-base` | `providers.kvSecretLink(service, path, key)` | `vaultCredentialGuard` (`hashicorp-vault-extensions`) |
+| `onepassword-cli-core` | `onePassword.source(reference)` | `op` found, token or Connect configured, or not on CI |
+
+Each guard's rules by credential mode are in its extensions core's README ("Credential Chain Guards"). A new store
+core adds its link the same way, with a guard in the core that owns its credential parameters.
