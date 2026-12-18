@@ -15,6 +15,7 @@ configure<DokkaExtension> {
 
 dependencies {
     api("com.kelvsyc.gradle:clients-base")
+    api("com.kelvsyc.gradle:credentials-core")
     api(libs.vault.java.driver)
     testImplementation(libs.mockk)
 }

@@ -49,6 +49,20 @@ The Vault CLI signs the request with the AWS default credential chain (environme
 
 Logging in from inside the build is possible but untested: a `ValueSource` would sign the STS request with the AWS SDK (`AwsV4HttpSigner`), call `loginByAwsIam` on a token-less `Vault` client, and return the client token, wired in with `credentialSource.set(VaultCredentialSource.TOKEN)` and `tokenRef.set(provider.asCredentialReference())`.
 
+## Credential Chain Guards
+
+`providers.vaultCredentialGuard(service)` is the guard of a [credentials-core](../credentials-core/README.md) chain link
+that reads through a Vault build service; `hashicorp-vault-base`'s link factory uses it. Evaluated during execution, on
+every build, it decides from the service's authentication method, without reading a secret or calling Vault, whether
+the link applies on this machine:
+
+| Authentication method | Guard |
+|---|---|
+| unset | fails the build: choose a method explicitly, never a silent default |
+| `tokenAuth(…)`, `appRoleAuth(…)`, `gcpAuth(…)` | applies when the token, secret ID or JWT reference is set and non-empty (a `Literal` always is); otherwise skipped, naming the missing variable or property |
+| `kubernetesAuth(…)` | applies when the service account token file exists; otherwise skipped |
+| `azureMsiAuth()`, `awsIamAuth()` | applies; a failure then fails the build (AWS IAM is not supported in the build, so it always fails) |
+
 ## Build Service Registration
 
 ### Token Authentication
