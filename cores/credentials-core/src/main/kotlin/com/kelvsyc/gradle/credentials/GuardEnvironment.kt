@@ -1,7 +1,12 @@
 package com.kelvsyc.gradle.credentials
 
 import com.kelvsyc.gradle.clients.CredentialReference
+import org.gradle.api.GradleException
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.NoSuchFileException
+import java.nio.file.attribute.BasicFileAttributes
 
 /**
  * What a store link's guard reads from the machine, to decide without reading a secret whether the link applies:
@@ -12,12 +17,12 @@ import java.io.File
  *
  * @param env reads an environment variable, `null` when unset
  * @param sysProp reads a system property, `null` when unset
- * @param isFile whether a path is an existing file
+ * @param exists whether a file exists; fails when it exists, or may exist, but cannot be read
  */
 class GuardEnvironment(
     val env: (String) -> String?,
     val sysProp: (String) -> String?,
-    val isFile: (File) -> Boolean,
+    val exists: (File) -> Boolean,
 ) {
     /**
      * Why [reference] is not set on this machine: an environment variable or system property that is unset or empty.
@@ -38,12 +43,35 @@ class GuardEnvironment(
     fun missingAll(references: List<CredentialReference>): String? =
         references.mapNotNull(::missing).takeIf { it.isNotEmpty() }?.joinToString("; ")
 
-    /** Why [file], described as [what], does not apply: it is not an existing file. */
-    fun missingFile(what: String, file: File): String? = "$what $file does not exist".takeIf { !isFile(file) }
+    /**
+     * Why [file], described as [what], does not apply: it does not exist. With [SYSTEM], a file that cannot be read
+     * fails instead.
+     */
+    fun missingFile(what: String, file: File): String? = "$what $file does not exist".takeIf { !exists(file) }
 
     companion object {
-        /** The running JVM's environment variables, system properties and file system. */
+        /**
+         * The running JVM's environment variables, system properties and file system. A file that exists but cannot be
+         * read, or whose directory cannot be, is a broken credential setup rather than one that is not set up here, so
+         * checking it throws a [GradleException] instead of letting the chain move on.
+         */
         @JvmField
-        val SYSTEM = GuardEnvironment(System::getenv, System::getProperty, File::isFile)
+        val SYSTEM = GuardEnvironment(System::getenv, System::getProperty, ::readableFileExists)
     }
+}
+
+private fun readableFileExists(file: File): Boolean {
+    val path = file.toPath()
+    val exists = try {
+        Files.readAttributes(path, BasicFileAttributes::class.java)
+        true
+    } catch (_: NoSuchFileException) {
+        false
+    } catch (e: IOException) {
+        throw GradleException("The credential file $file cannot be read", e)
+    }
+    if (exists && !Files.isReadable(path)) {
+        throw GradleException("The credential file $file cannot be read")
+    }
+    return exists
 }

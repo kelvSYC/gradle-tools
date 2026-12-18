@@ -60,7 +60,7 @@ the link applies on this machine:
 |---|---|
 | unset | fails the build: choose a method explicitly, never a silent default |
 | `tokenAuth(…)`, `appRoleAuth(…)`, `gcpAuth(…)` | applies when the token, secret ID or JWT reference is set and non-empty (a `Literal` always is); otherwise skipped, naming the missing variable or property |
-| `kubernetesAuth(…)` | applies when the service account token file exists; otherwise skipped |
+| `kubernetesAuth(…)` | applies when the service account token file exists; otherwise skipped. A file that cannot be read fails the build |
 | `azureMsiAuth()`, `awsIamAuth()` | applies, and then always fails the build: neither is supported in the build (log in outside Gradle and use `tokenAuth(…)`) |
 
 ## Build Service Registration

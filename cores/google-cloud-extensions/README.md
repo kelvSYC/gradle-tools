@@ -128,7 +128,7 @@ the link applies on this machine:
 |---|---|
 | unset | fails the build: choose a credential mode explicitly, never a silent default |
 | `noCredentials()`, `applicationDefault()` | applies; a failure then fails the build |
-| `serviceAccount(file)`, `externalAccount(file)` | applies when the file exists; otherwise skipped |
+| `serviceAccount(file)`, `externalAccount(file)` | applies when the file exists; otherwise skipped. A file that cannot be read fails the build |
 | `serviceAccount(json)`, `accessToken(…)`, `externalAccount(json)`, `workloadIdentity(…)` | applies when the reference is set and non-empty (a `Literal` always is); otherwise skipped, naming the missing variable or property |
 
 ## See Also

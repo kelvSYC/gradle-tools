@@ -96,5 +96,6 @@ A store core offers a link as a `CredentialLink(description, value, notApplicabl
 in [`docs/secret-stores.md`](../../docs/secret-stores.md), and `notApplicable` is a guard value source, obtained at
 execution, that returns the reason the link does not apply on this machine (or nothing when it does). The guard decides
 without reading a secret; `GuardEnvironment.SYSTEM` answers whether the variables and properties that credential
-references name are set and non-empty, and whether credential files exist. See [INTERNALS.md](INTERNALS.md) for the
+references name are set and non-empty, and whether credential files exist (one that
+exists but cannot be read fails the build). See [INTERNALS.md](INTERNALS.md) for the
 laziness rules a link must follow.

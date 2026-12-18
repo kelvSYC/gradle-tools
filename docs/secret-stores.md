@@ -72,7 +72,7 @@ on, and whose guard decides, without reading a secret, whether the link applies 
 source evaluated during execution that reads the build service's parameters (`service.get().parameters`) and answers
 from them with `GuardEnvironment`. A store with no credential mode configured fails the build there; a credential that
 is configured but not present on this machine (an unset variable, a missing file, an undefined AWS profile) skips the
-link. Reasons and descriptions never contain a secret value.
+link. A credential file that exists but cannot be read is broken, not missing, and fails the build. Reasons and descriptions never contain a secret value.
 
 | Core | Link | Guard |
 |---|---|---|
