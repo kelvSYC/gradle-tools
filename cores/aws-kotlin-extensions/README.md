@@ -129,7 +129,7 @@ on this machine:
 | unset | fails the build: choose a credential mode explicitly, never a silent default |
 | `anonymous()`, `defaultCredentials()` | applies; a failure then fails the build |
 | `staticCredentials(…)`, `sessionCredentials(…)` | applies when every reference is set and non-empty (a `Literal` always is); otherwise skipped, naming the missing variables or properties |
-| `profileCredentials(name)` | applies when the profile is defined in the config file (`[profile name]`, or `[default]`) or the credentials file (`[name]`), with the SDKs' file locations (the `aws.configFile` / `aws.sharedCredentialsFile` system properties, else `AWS_CONFIG_FILE` / `AWS_SHARED_CREDENTIALS_FILE`, else `~/.aws`); otherwise skipped |
+| `profileCredentials(name)` | applies when the profile is defined in the config file (`[profile name]`, or `[default]`) or the credentials file (`[name]`), with the SDKs' file locations (the `aws.configFile` / `aws.sharedCredentialsFile` system properties, else `AWS_CONFIG_FILE` / `AWS_SHARED_CREDENTIALS_FILE`, else `~/.aws`); otherwise skipped. A profile file that exists but cannot be read fails the build |
 
 ## See Also
 

@@ -1,9 +1,17 @@
 package com.kelvsyc.gradle.aws.kotlin
 
 import com.kelvsyc.gradle.credentials.GuardEnvironment
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.engine.spec.tempdir
+import io.kotest.engine.spec.tempfile
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeInstanceOf
+import org.gradle.api.GradleException
 import java.io.File
+import java.io.IOException
 
 class AwsProfilesSpec : FunSpec({
     val home = File("/home/u")
@@ -71,8 +79,33 @@ class AwsProfilesSpec : FunSpec({
         val home = { env: Map<String, String>, properties: Map<String, String> ->
             awsHome(GuardEnvironment(env::get, properties::get) { false })
         }
-        home(mapOf("HOME" to "/h"), mapOf("user.home" to "/u")) shouldBe java.io.File("/h")
-        home(emptyMap(), mapOf("user.home" to "/u")) shouldBe java.io.File("/u")
+        home(mapOf("HOME" to "/h"), mapOf("user.home" to "/u")) shouldBe File("/h")
+        home(emptyMap(), mapOf("user.home" to "/u")) shouldBe File("/u")
+    }
+
+    test("a profile file that does not exist reads as absent") {
+        readProfileFile(File(tempdir(), "config")).shouldBeNull()
+    }
+
+    test("an existing profile file is read") {
+        readProfileFile(tempfile().apply { writeText("[dev]") }) shouldBe "[dev]"
+    }
+
+    test("a profile file that exists but cannot be read fails, naming the file") {
+        // A directory cannot be read as a file whatever the user's permissions, root included.
+        val unreadable = tempdir()
+
+        val e = shouldThrow<GradleException> { readProfileFile(unreadable) }
+        e.message shouldContain unreadable.path
+        e.cause.shouldBeInstanceOf<IOException>()
+    }
+
+    test("an unreadable profile file is not treated as an undefined profile") {
+        val environment = GuardEnvironment({ null }, { null }) { false }
+
+        shouldThrow<GradleException> {
+            awsProfileDefined("dev", environment, home) { throw GradleException("unreadable") }
+        }
     }
 
     test("no files means not defined") {

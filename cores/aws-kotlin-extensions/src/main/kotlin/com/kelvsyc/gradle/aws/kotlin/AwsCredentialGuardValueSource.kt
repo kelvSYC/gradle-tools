@@ -32,7 +32,7 @@ internal abstract class AwsCredentialGuardValueSource :
         val environment = GuardEnvironment.SYSTEM
         val home = awsHome(environment)
         return awsGuardReason(parameters.service.get().parameters as AwsBuildServiceParams, environment) {
-            awsProfileDefined(it, environment, home) { file -> file.readText() }
+            awsProfileDefined(it, environment, home, ::readProfileFile)
         }
     }
 }
@@ -40,7 +40,7 @@ internal abstract class AwsCredentialGuardValueSource :
 /**
  * The rule of [AwsCredentialGuardValueSource]: an unset credential source fails, as does a mode whose required
  * reference is not configured; anonymous and the default chain apply; static credentials apply when every configured
- * reference is set; a profile applies when [profileDefined].
+ * reference is set; a profile applies when [profileDefined], which fails when a profile file exists but cannot be read.
  *
  * @throws GradleException when the credential mode is not configured
  */
