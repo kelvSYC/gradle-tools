@@ -36,8 +36,8 @@ internal abstract class VaultCredentialGuardValueSource :
 /**
  * The rule of [VaultCredentialGuardValueSource]: an unset authentication method fails, as does a method whose
  * reference is not configured; a token, AppRole secret ID or GCP JWT applies when its reference is set; Kubernetes
- * applies when its service account token file exists; Azure MSI and AWS IAM apply (AWS IAM then fails the build, as
- * it is not supported in the build).
+ * applies when its service account token file exists; Azure MSI and AWS IAM apply, and then always fail the build,
+ * as neither is supported in the build.
  *
  * @throws GradleException when the authentication method is not configured
  */

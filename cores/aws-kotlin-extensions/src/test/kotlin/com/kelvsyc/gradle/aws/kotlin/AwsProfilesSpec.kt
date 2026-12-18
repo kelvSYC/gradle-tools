@@ -12,7 +12,8 @@ class AwsProfilesSpec : FunSpec({
         name: String,
         files: Map<String, String>,
         env: Map<String, String> = emptyMap(),
-    ): Boolean = awsProfileDefined(name, GuardEnvironment(env::get, { null }) { it.path in files }, home) {
+        properties: Map<String, String> = emptyMap(),
+    ): Boolean = awsProfileDefined(name, GuardEnvironment(env::get, properties::get) { it.path in files }, home) {
         files[it.path]
     }
 
@@ -44,6 +45,34 @@ class AwsProfilesSpec : FunSpec({
     test("AWS_SHARED_CREDENTIALS_FILE overrides the credentials file location") {
         defined("dev", mapOf("/etc/creds" to "[dev]\n"), env = mapOf("AWS_SHARED_CREDENTIALS_FILE" to "/etc/creds")) shouldBe
             true
+    }
+
+    test("a trailing comment on a section line is ignored") {
+        defined("dev", mapOf("/home/u/.aws/config" to "[profile dev] # work account\n")) shouldBe true
+        defined("dev", mapOf("/home/u/.aws/credentials" to "[dev] ; ci\n")) shouldBe true
+    }
+
+    test("the aws.configFile system property overrides AWS_CONFIG_FILE") {
+        val files = mapOf("/etc/aws" to "[profile dev]\n")
+        defined("dev", files, env = mapOf("AWS_CONFIG_FILE" to "/x"), properties = mapOf("aws.configFile" to "/etc/aws")) shouldBe
+            true
+    }
+
+    test("the aws.sharedCredentialsFile system property sets the credentials file") {
+        defined("dev", mapOf("/etc/creds" to "[dev]\n"), properties = mapOf("aws.sharedCredentialsFile" to "/etc/creds")) shouldBe
+            true
+    }
+
+    test("a leading ~ in a file location is the home directory") {
+        defined("dev", mapOf("/home/u/cfg" to "[profile dev]\n"), env = mapOf("AWS_CONFIG_FILE" to "~/cfg")) shouldBe true
+    }
+
+    test("the home directory is HOME, else user.home") {
+        val home = { env: Map<String, String>, properties: Map<String, String> ->
+            awsHome(GuardEnvironment(env::get, properties::get) { false })
+        }
+        home(mapOf("HOME" to "/h"), mapOf("user.home" to "/u")) shouldBe java.io.File("/h")
+        home(emptyMap(), mapOf("user.home" to "/u")) shouldBe java.io.File("/u")
     }
 
     test("no files means not defined") {

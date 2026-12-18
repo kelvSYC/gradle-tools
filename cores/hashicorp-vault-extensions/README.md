@@ -61,7 +61,7 @@ the link applies on this machine:
 | unset | fails the build: choose a method explicitly, never a silent default |
 | `tokenAuth(…)`, `appRoleAuth(…)`, `gcpAuth(…)` | applies when the token, secret ID or JWT reference is set and non-empty (a `Literal` always is); otherwise skipped, naming the missing variable or property |
 | `kubernetesAuth(…)` | applies when the service account token file exists; otherwise skipped |
-| `azureMsiAuth()`, `awsIamAuth()` | applies; a failure then fails the build (AWS IAM is not supported in the build, so it always fails) |
+| `azureMsiAuth()`, `awsIamAuth()` | applies, and then always fails the build: neither is supported in the build (log in outside Gradle and use `tokenAuth(…)`) |
 
 ## Build Service Registration
 

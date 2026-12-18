@@ -6,7 +6,6 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
 import org.gradle.api.services.BuildService
-import java.io.File
 
 /**
  * The guard of a credential chain link that reads through an AWS build service: the reason the link does not apply on
@@ -31,7 +30,7 @@ internal abstract class AwsCredentialGuardValueSource :
 
     override fun obtain(): String? {
         val environment = GuardEnvironment.SYSTEM
-        val home = File(System.getProperty("user.home"))
+        val home = awsHome(environment)
         return awsGuardReason(parameters.service.get().parameters as AwsBuildServiceParams, environment) {
             awsProfileDefined(it, environment, home) { file -> file.readText() }
         }

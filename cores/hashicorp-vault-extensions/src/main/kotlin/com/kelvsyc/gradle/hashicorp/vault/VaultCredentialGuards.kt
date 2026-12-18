@@ -16,7 +16,7 @@ import org.gradle.api.services.BuildService
  * | unset | fails: choose a method explicitly |
  * | token, AppRole, GCP | applies when the token, secret ID or JWT reference is set and non-empty |
  * | Kubernetes | applies when the service account token file exists |
- * | Azure MSI, AWS IAM | applies |
+ * | Azure MSI, AWS IAM | applies, then always fails: neither is supported in the build |
  *
  * @param service the registered build service, from `gradle.sharedServices.registerIfAbsent`
  */
