@@ -42,3 +42,9 @@ public abstract class com/kelvsyc/gradle/aws/java/ssm/SsmClientBuildService : co
 	protected fun createClient ()Lsoftware/amazon/awssdk/services/ssm/SsmClient;
 }
 
+public final class com/kelvsyc/gradle/aws/java/ssm/SsmLinks {
+	public static final fun ssmParameterLink (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;Ljava/lang/String;)Lcom/kelvsyc/gradle/credentials/CredentialLink;
+	public static final fun ssmParameterLink (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;Ljava/lang/String;Z)Lcom/kelvsyc/gradle/credentials/CredentialLink;
+	public static synthetic fun ssmParameterLink$default (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;Ljava/lang/String;ZILjava/lang/Object;)Lcom/kelvsyc/gradle/credentials/CredentialLink;
+}
+

@@ -52,6 +52,10 @@ public abstract interface class com/kelvsyc/gradle/hashicorp/vault/DeleteKvSecre
 	public abstract fun getService ()Lorg/gradle/api/provider/Property;
 }
 
+public final class com/kelvsyc/gradle/hashicorp/vault/KvLinks {
+	public static final fun kvSecretLink (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;Ljava/lang/String;Ljava/lang/String;)Lcom/kelvsyc/gradle/credentials/CredentialLink;
+}
+
 public abstract class com/kelvsyc/gradle/hashicorp/vault/KvSecretValueSource : org/gradle/api/provider/ValueSource {
 	public fun <init> ()V
 	public synthetic fun obtain ()Ljava/lang/Object;

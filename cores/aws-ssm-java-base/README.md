@@ -74,6 +74,14 @@ val parameters: Provider<Map<String, String>> = providers.of(GetParametersByPath
 
 A path with no parameters gives an empty map; a failed request fails the build naming the path.
 
+## In a Credential Chain
+
+`providers.ssmParameterLink(service, parameterName, withDecryption = true)` is a link for a credential chain of
+[credentials-core](../credentials-core/README.md). Its value is `GetParameterValueSource`, so a parameter that does not
+exist is not found and the chain moves on. It is skipped when the service's credentials are not set up on this machine,
+as decided by [`awsCredentialGuard`](../aws-java-extensions/README.md#credential-chain-guards). From Groovy, call
+`SsmLinks.ssmParameterLink(providers, service, parameterName)`.
+
 ## WorkActions
 
 ### `PutParameterAction`

@@ -1,6 +1,7 @@
 package com.kelvsyc.gradle.onepassword
 
 import com.kelvsyc.gradle.clients.CredentialReference
+import com.kelvsyc.gradle.credentials.GuardEnvironment
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
@@ -44,28 +45,22 @@ internal abstract class OnePasswordGuardValueSource : ValueSource<String, OnePas
         parameters.opCommand.get(),
         parameters.tokenRef.orNull,
         parameters.ci.get(),
-        Machine(System::getenv, System::getProperty) { it.isFile && it.canExecute() },
-    )
+        GuardEnvironment.SYSTEM,
+    ) { it.isFile && it.canExecute() }
 }
 
-/** What [guardReason] reads from the machine: environment variables, system properties and executable files. */
-internal class Machine(
-    val env: (String) -> String?,
-    val sysProp: (String) -> String?,
-    val executable: (File) -> Boolean,
-)
-
-/** The rule of [OnePasswordGuardValueSource], over an injectable environment. */
+/** The rule of [OnePasswordGuardValueSource], over an injectable [environment] and [executable] check. */
 internal fun guardReason(
     opCommand: String,
     tokenRef: CredentialReference?,
     ci: Boolean,
-    machine: Machine,
+    environment: GuardEnvironment,
+    executable: (File) -> Boolean,
 ): String? = when {
-    !opFound(opCommand, machine.env, machine.executable) -> "op command '$opCommand' not found"
-    tokenRef != null -> tokenReason(tokenRef, machine.env, machine.sysProp)
-    !machine.env(TOKEN_ENVIRONMENT_VARIABLE).isNullOrEmpty() -> null
-    !machine.env(CONNECT_HOST).isNullOrEmpty() && !machine.env(CONNECT_TOKEN).isNullOrEmpty() -> null
+    !opFound(opCommand, environment.env, executable) -> "op command '$opCommand' not found"
+    tokenRef != null -> environment.missing(tokenRef)
+    !environment.env(TOKEN_ENVIRONMENT_VARIABLE).isNullOrEmpty() -> null
+    !environment.env(CONNECT_HOST).isNullOrEmpty() && !environment.env(CONNECT_TOKEN).isNullOrEmpty() -> null
     ci -> "desktop app mode on CI"
     else -> null
 }
@@ -78,15 +73,3 @@ private fun opFound(opCommand: String, env: (String) -> String?, executable: (Fi
             executable(File(dir, opCommand)) || executable(File(dir, "$opCommand.exe"))
         }
     }
-
-private fun tokenReason(
-    tokenRef: CredentialReference,
-    env: (String) -> String?,
-    sysProp: (String) -> String?,
-): String? = when (tokenRef) {
-    is CredentialReference.EnvironmentVariable ->
-        "environment variable ${tokenRef.name} is not set".takeIf { env(tokenRef.name).isNullOrEmpty() }
-    is CredentialReference.SystemProperty ->
-        "system property ${tokenRef.name} is not set".takeIf { sysProp(tokenRef.name).isNullOrEmpty() }
-    is CredentialReference.Literal -> null
-}

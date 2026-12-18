@@ -89,3 +89,13 @@ when the chain's value is first read, and again on every build, including one th
 cached build decides the chain again. Wire `value` or `reference` into an `@Internal` task property or a build service
 parameter. Reading it during configuration (`get()`, `orNull`) computes the secret then and stores it in the cache
 entry. See [Sensitive values](../../docs/sensitive-values.md).
+
+## Writing a store link
+
+A store core offers a link as a `CredentialLink(description, value, notApplicable)`: `value` follows the read contract
+in [`docs/secret-stores.md`](../../docs/secret-stores.md), and `notApplicable` is a guard value source, obtained at
+execution, that returns the reason the link does not apply on this machine (or nothing when it does). The guard decides
+without reading a secret; `GuardEnvironment.SYSTEM` answers whether the variables and properties that credential
+references name are set and non-empty, and whether credential files exist (one that
+exists but cannot be read fails the build). See [INTERNALS.md](INTERNALS.md) for the
+laziness rules a link must follow.

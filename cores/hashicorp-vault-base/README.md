@@ -79,6 +79,14 @@ The value is read when the provider is first needed. Wire it into an `@Internal`
 build service parameter, read it only during execution, and never make it a task `@Input`. See
 [Sensitive values](../../docs/sensitive-values.md).
 
+## In a Credential Chain
+
+`providers.kvSecretLink(service, path, key)` is a link for a credential chain of
+[credentials-core](../credentials-core/README.md). Its value is `KvSecretValueSource`, so a secret or field that does
+not exist is not found and the chain moves on. It is skipped when the service's credentials are not set up on this
+machine, as decided by [`vaultCredentialGuard`](../hashicorp-vault-extensions/README.md#credential-chain-guards). From
+Groovy, call `KvLinks.kvSecretLink(providers, service, path, key)`.
+
 ## KV WorkActions
 
 WorkActions for reading and writing Vault KV secrets:

@@ -27,6 +27,10 @@ public final class com/kelvsyc/gradle/azure/AzureBuildServiceParamsExtensionsKt 
 	public static synthetic fun sharedKey$default (Lcom/kelvsyc/gradle/azure/AzureBuildServiceParams;Ljava/lang/String;Lcom/kelvsyc/gradle/clients/CredentialReference;ILjava/lang/Object;)V
 }
 
+public final class com/kelvsyc/gradle/azure/AzureCredentialGuards {
+	public static final fun azureCredentialGuard (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Provider;
+}
+
 public final class com/kelvsyc/gradle/azure/AzureCredentialSource : java/lang/Enum {
 	public static final field CLIENT_SECRET Lcom/kelvsyc/gradle/azure/AzureCredentialSource;
 	public static final field DEFAULT Lcom/kelvsyc/gradle/azure/AzureCredentialSource;
