@@ -32,7 +32,10 @@ class GuardEnvironment(
     }
 
     /** Every reason of [missing] for [references], joined with `; `, or `null` when all are set. */
-    fun missingAll(vararg references: CredentialReference): String? =
+    fun missingAll(vararg references: CredentialReference): String? = missingAll(references.asList())
+
+    /** Every reason of [missing] for [references], joined with `; `, or `null` when all are set. */
+    fun missingAll(references: List<CredentialReference>): String? =
         references.mapNotNull(::missing).takeIf { it.isNotEmpty() }?.joinToString("; ")
 
     /** Why [file], described as [what], does not apply: it is not an existing file. */

@@ -44,6 +44,10 @@ class GuardEnvironmentSpec : FunSpec({
         environment().missingAll(a, b) shouldBe "environment variable A is not set; environment variable B is not set"
     }
 
+    test("missingAll accepts a list") {
+        environment(env = mapOf("A" to "x")).missingAll(listOf(a, b)) shouldBe "environment variable B is not set"
+    }
+
     test("missingAll is null when every reference is set") {
         environment(env = mapOf("A" to "x", "B" to "y")).missingAll(a, b).shouldBeNull()
     }

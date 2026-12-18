@@ -112,6 +112,20 @@ Adapts a `Provider<org.gradle.api.credentials.AwsCredentials>` to an `AwsCredent
 class GradleSessionCredentialsProvider(credentials: Provider<AwsCredentials>) : AwsCredentialsProvider
 ```
 
+## Credential Chain Guards
+
+`providers.awsCredentialGuard(service)` is the guard of a [credentials-core](../credentials-core/README.md) chain link
+that reads through an AWS build service; the store cores' link factories use it. Evaluated during execution, on every
+build, it decides from the service's credential mode, without reading a secret or calling AWS, whether the link applies
+on this machine:
+
+| Credential mode | Guard |
+|---|---|
+| unset | fails the build: choose a credential mode explicitly, never a silent default |
+| `anonymous()`, `defaultCredentials()` | applies; a failure then fails the build |
+| `staticCredentials(…)`, `sessionCredentials(…)` | applies when every reference is set and non-empty (a `Literal` always is); otherwise skipped, naming the missing variables or properties |
+| `profileCredentials(name)` | applies when the profile is defined in the config file (`[profile name]`, or `[default]`) or the credentials file (`[name]`), honouring `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE`; otherwise skipped |
+
 ## See Also
 
 - [AWS SDK for Java v2](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/)

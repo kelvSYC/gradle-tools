@@ -19,4 +19,5 @@ plugins {
 
 includeBuild("../clients-base")
 includeBuild("../gradle-extensions")
+includeBuild("../credentials-core")
 includeBuild("../aws-java-extensions")
