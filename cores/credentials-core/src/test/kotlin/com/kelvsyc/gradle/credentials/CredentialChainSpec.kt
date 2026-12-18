@@ -15,14 +15,14 @@ import org.gradle.testfixtures.ProjectBuilder
 
 class CredentialChainSpec : FunSpec() {
     private lateinit var project: Project
-    private lateinit var credentials: CredentialsExtension
+    private lateinit var credentials: CredentialChainsExtension
 
     init {
         beforeTest {
             TestSecretValueSource.obtained.clear()
             project = ProjectBuilder.builder().build()
             project.pluginManager.apply(CredentialsPlugin::class.java)
-            credentials = project.extensions.getByType(CredentialsExtension::class.java)
+            credentials = project.extensions.getByType(CredentialChainsExtension::class.java)
             project.file("b.txt").writeText("b")
             project.file("c.txt").writeText("c")
         }

@@ -82,9 +82,9 @@ services, so one project's references are never fetched with another's token. Co
 [credentials-core](../credentials-core/README.md):
 
 ```kotlin
-val publishToken = credentials.register("publishToken") {
+val publishToken = credentialChains.register("publishToken") {
     from(onePassword.source("op://Build/Publishing/token"))
-    from(credentials.environmentVariable("PUBLISH_TOKEN"))
+    from(credentialChains.environmentVariable("PUBLISH_TOKEN"))
 }
 ```
 

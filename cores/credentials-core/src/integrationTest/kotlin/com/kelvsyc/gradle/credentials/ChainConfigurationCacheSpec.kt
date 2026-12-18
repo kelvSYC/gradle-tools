@@ -9,7 +9,7 @@ class ChainConfigurationCacheSpec : FunSpec({
     test("value is computed at execution and recomputed on reuse") {
         val dir = kotlinProject(
             """
-            from(credentials.environmentVariable("CREDENTIALS_IT_UNSET"))
+            from(credentialChains.environmentVariable("CREDENTIALS_IT_UNSET"))
             from("file", secret("secret.txt"))
             """
         )
@@ -33,7 +33,7 @@ class ChainConfigurationCacheSpec : FunSpec({
     test("condition from an environment variable is decided at execution") {
         val dir = kotlinProject(
             """
-            from("ci file", secret("ci.txt")) { onlyIf(credentials.environment.ci) }
+            from("ci file", secret("ci.txt")) { onlyIf(credentialChains.environment.ci) }
             from("file", secret("secret.txt"))
             """
         )
@@ -59,8 +59,8 @@ class ChainConfigurationCacheSpec : FunSpec({
 
                 apply plugin: com.kelvsyc.gradle.plugins.CredentialsPlugin
 
-                def token = credentials.register('token') {
-                    from(credentials.environmentVariable('CREDENTIALS_IT_UNSET')) { onlyIf(credentials.environment.ci) }
+                def token = credentialChains.register('token') {
+                    from(credentialChains.environmentVariable('CREDENTIALS_IT_UNSET')) { onlyIf(credentialChains.environment.ci) }
                     from('file', providers.of(FileSecretValueSource) { parameters.file.set(file('secret.txt')) })
                 }
 
@@ -77,17 +77,17 @@ private fun kotlinProject(links: String): File {
     File(dir, "build.gradle.kts").writeText(
         IntegrationTestSupport.buildscriptBlock() + "\n\n" +
             """
-            import com.kelvsyc.gradle.credentials.CredentialsExtension
+            import com.kelvsyc.gradle.credentials.CredentialChainsExtension
             import com.kelvsyc.gradle.credentials.fixtures.FileSecretValueSource
             import com.kelvsyc.gradle.credentials.fixtures.PrintValueTask
             import com.kelvsyc.gradle.plugins.CredentialsPlugin
 
             apply<CredentialsPlugin>()
-            val credentials = the<CredentialsExtension>()
+            val credentialChains = the<CredentialChainsExtension>()
 
             fun secret(name: String) = providers.of(FileSecretValueSource::class) { parameters.file.set(file(name)) }
 
-            val token = credentials.register("token") {
+            val token = credentialChains.register("token") {
             ${links.trimIndent()}
             }
 

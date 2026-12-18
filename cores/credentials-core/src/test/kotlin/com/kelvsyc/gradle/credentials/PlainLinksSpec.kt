@@ -10,10 +10,10 @@ import org.gradle.testfixtures.ProjectBuilder
 class PlainLinksSpec : FunSpec({
     val property = "credentials.spec.token"
 
-    fun credentials(): CredentialsExtension {
+    fun credentials(): CredentialChainsExtension {
         val project = ProjectBuilder.builder().build()
         project.pluginManager.apply(CredentialsPlugin::class.java)
-        return project.extensions.getByType(CredentialsExtension::class.java)
+        return project.extensions.getByType(CredentialChainsExtension::class.java)
     }
 
     afterTest { System.clearProperty(property) }
@@ -51,7 +51,7 @@ class PlainLinksSpec : FunSpec({
         dir.resolve("gradle.properties").writeText("credentials.spec.gradle=from-gradle\n")
         val project = ProjectBuilder.builder().withProjectDir(dir).build()
         project.pluginManager.apply(CredentialsPlugin::class.java)
-        val credentials = project.extensions.getByType(CredentialsExtension::class.java)
+        val credentials = project.extensions.getByType(CredentialChainsExtension::class.java)
         credentials.register("token") { from(credentials.gradleProperty("credentials.spec.gradle")) }
             .get().value.get() shouldBe "from-gradle"
     }

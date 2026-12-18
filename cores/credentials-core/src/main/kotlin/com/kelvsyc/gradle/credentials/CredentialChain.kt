@@ -19,7 +19,7 @@ import javax.inject.Inject
  * When every link is skipped, the read fails with [ChainExhaustedValueSource]'s message, listing each link and why it
  * was skipped.
  *
- * Created by [CredentialsExtension.register]; `abstract` only so that Gradle can instantiate it, not to be extended.
+ * Created by [CredentialChainsExtension.register]; `abstract` only so that Gradle can instantiate it, not to be extended.
  *
  * ## Configuration cache and sensitive values
  *

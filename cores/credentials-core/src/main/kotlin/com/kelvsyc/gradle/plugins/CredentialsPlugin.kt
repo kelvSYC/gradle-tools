@@ -1,14 +1,14 @@
 package com.kelvsyc.gradle.plugins
 
-import com.kelvsyc.gradle.credentials.CredentialsExtension
+import com.kelvsyc.gradle.credentials.CredentialChainsExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 
 /**
- * Adds the `credentials { }` extension ([CredentialsExtension]), which declares credential chains.
+ * Adds the `credentialChains { }` extension ([CredentialChainsExtension]), which declares credential chains.
  */
 class CredentialsPlugin : Plugin<Project> {
     override fun apply(project: Project) {
-        project.extensions.create("credentials", CredentialsExtension::class.java)
+        project.extensions.create("credentialChains", CredentialChainsExtension::class.java)
     }
 }

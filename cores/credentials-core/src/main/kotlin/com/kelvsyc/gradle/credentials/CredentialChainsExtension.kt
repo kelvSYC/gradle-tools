@@ -9,17 +9,17 @@ import org.gradle.api.provider.ProviderFactory
 import javax.inject.Inject
 
 /**
- * The `credentials { }` extension: named [CredentialChain]s. `abstract` only so that Gradle can instantiate it, not to
+ * The `credentialChains { }` extension: named [CredentialChain]s. `abstract` only so that Gradle can instantiate it, not to
  * be extended.
  *
  * ```kotlin
- * val publishToken = credentials.register("publishToken") {
+ * val publishToken = credentialChains.register("publishToken") {
  *     from(onePassword.source("op://Build/Publishing/token"))
- *     from(credentials.environmentVariable("PUBLISH_TOKEN"))
+ *     from(credentialChains.environmentVariable("PUBLISH_TOKEN"))
  * }
  * ```
  */
-abstract class CredentialsExtension @Inject constructor(
+abstract class CredentialChainsExtension @Inject constructor(
     private val objects: ObjectFactory,
     private val providers: ProviderFactory,
 ) {

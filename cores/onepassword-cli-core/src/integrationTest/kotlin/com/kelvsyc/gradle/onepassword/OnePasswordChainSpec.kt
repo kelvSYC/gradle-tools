@@ -46,7 +46,7 @@ private fun writeChainBuild(): File {
         """
         ${IntegrationTestSupport.buildscriptBlock()}
 
-        import com.kelvsyc.gradle.credentials.CredentialsExtension
+        import com.kelvsyc.gradle.credentials.CredentialChainsExtension
         import com.kelvsyc.gradle.onepassword.OnePasswordExtension
         import com.kelvsyc.gradle.onepassword.fixtures.PrintValuesTask
         import com.kelvsyc.gradle.plugins.CredentialsPlugin
@@ -55,10 +55,10 @@ private fun writeChainBuild(): File {
         apply<OnePasswordCliPlugin>()
         apply<CredentialsPlugin>()
         val onePassword = the<OnePasswordExtension>()
-        val credentials = the<CredentialsExtension>()
+        val credentialChains = the<CredentialChainsExtension>()
         onePassword.opCommand.set("${op.path}")
 
-        val token = credentials.register("token") {
+        val token = credentialChains.register("token") {
             from(onePassword.source("op://v/i/f"))
             from("file", providers.fileContents(layout.projectDirectory.file("fallback.txt")).asText)
         }

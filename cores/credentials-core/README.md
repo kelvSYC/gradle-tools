@@ -21,15 +21,15 @@ plugins {
 }
 ```
 
-This adds the `credentials { }` extension.
+This adds the `credentialChains { }` extension.
 
 ## Declaring a Chain
 
 ```kotlin
-val publishToken = credentials.register("publishToken") {
+val publishToken = credentialChains.register("publishToken") {
     from(onePassword.source("op://Build/Publishing/token"))
-    from(credentials.environmentVariable("PUBLISH_TOKEN")) {
-        onlyIf(credentials.environment.ci)
+    from(credentialChains.environmentVariable("PUBLISH_TOKEN")) {
+        onlyIf(credentialChains.environment.ci)
     }
 }
 
@@ -38,7 +38,7 @@ tasks.named<PublishTask>("publish") {
 }
 ```
 
-- `credentials.register(name) { … }` declares a chain; a chain exposes `value: Provider<String>` and
+- `credentialChains.register(name) { … }` declares a chain; a chain exposes `value: Provider<String>` and
   `reference: Provider<CredentialReference>`, for `*Ref` parameters of tasks and build services, including another
   store's credential parameters that accept a provider-backed reference (a chain feeding a cloud store's access key).
   `onePassword.tokenRef` does not: it is read during configuration and must name an environment variable or system
@@ -53,20 +53,20 @@ tasks.named<PublishTask>("publish") {
 
 | Link | Applies | Not found when |
 |---|---|---|
-| `credentials.environmentVariable(name)` | always | unset or empty |
-| `credentials.systemProperty(name)` | always | unset or empty |
-| `credentials.gradleProperty(name)` | always | unset or empty |
+| `credentialChains.environmentVariable(name)` | always | unset or empty |
+| `credentialChains.systemProperty(name)` | always | unset or empty |
+| `credentialChains.gradleProperty(name)` | always | unset or empty |
 | `from(description, provider)` | always | the provider is absent |
 
 ### Conditions
 
-`credentials.environment` offers lazy predicates for `onlyIf`:
+`credentialChains.environment` offers lazy predicates for `onlyIf`:
 
 - `ci`: `CI` is set, non-empty and not `false` (in any case), or one of `TF_BUILD`, `GITHUB_ACTIONS`, `GITLAB_CI`,
   `BUILDKITE`, `CIRCLECI`, `TRAVIS`, `JENKINS_URL`, `TEAMCITY_VERSION` or `BITBUCKET_BUILD_NUMBER` is set and non-empty.
 - `macOs`, `linux`, `windows`: from the `os.name` system property.
 
-Any `Provider<Boolean>` works, for example `credentials.environment.ci.map { !it }` for "not on CI".
+Any `Provider<Boolean>` works, for example `credentialChains.environment.ci.map { !it }` for "not on CI".
 
 ## Failure Semantics
 
