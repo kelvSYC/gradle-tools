@@ -124,6 +124,19 @@ accept:
 | `ResolvedAzureCredential.Sas` | wraps `com.azure.core.credential.AzureSasCredential` |
 | `ResolvedAzureCredential.NamedKey` | wraps `com.azure.core.credential.AzureNamedKeyCredential` |
 
+## Credential Chain Guards
+
+`providers.azureCredentialGuard(service)` is the guard of a [credentials-core](../credentials-core/README.md) chain link
+that reads through an Azure build service; the store cores' link factories use it. Evaluated during execution, on every
+build, it decides from the service's credential mode, without reading a secret or calling Azure, whether the link
+applies on this machine:
+
+| Credential mode | Guard |
+|---|---|
+| unset | fails the build: choose a credential mode explicitly, never a silent default |
+| `noCredentials()`, `defaultCredential()`, `managedIdentity(…)` | applies; a failure then fails the build |
+| `clientSecret(…)`, `sasToken(…)`, `sharedKey(…)` | applies when the reference is set and non-empty (a `Literal` always is); otherwise skipped, naming the missing variable or property |
+
 ## See Also
 
 - [clients-base](../clients-base) — The underlying service client infrastructure

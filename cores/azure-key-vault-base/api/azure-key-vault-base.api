@@ -1,3 +1,9 @@
+public final class com/kelvsyc/gradle/azure/keyvault/KeyVaultLinks {
+	public static final fun keyVaultSecretLink (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;Ljava/lang/String;)Lcom/kelvsyc/gradle/credentials/CredentialLink;
+	public static final fun keyVaultSecretLink (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;Ljava/lang/String;Ljava/lang/String;)Lcom/kelvsyc/gradle/credentials/CredentialLink;
+	public static synthetic fun keyVaultSecretLink$default (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/kelvsyc/gradle/credentials/CredentialLink;
+}
+
 public abstract class com/kelvsyc/gradle/azure/keyvault/KeyVaultSecretValueSource : org/gradle/api/provider/ValueSource {
 	public fun <init> ()V
 	public synthetic fun obtain ()Ljava/lang/Object;
