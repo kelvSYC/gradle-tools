@@ -117,6 +117,20 @@ abstract class TopicAdminClientBuildService : AbstractGcpClientBuildService<Topi
 | `resolveCredentials(): Credentials?` | Constructs the credentials object from `credentialSource`. Returns `null` when `credentialSource` is unset. |
 | `resolveCredentialsProvider(): CredentialsProvider?` | Wraps `resolveCredentials()` in a `FixedCredentialsProvider`, with `NoCredentialsProvider.create()` for `NONE` and `null` when unset. |
 
+## Credential Chain Guards
+
+`providers.gcpCredentialGuard(service)` is the guard of a [credentials-core](../credentials-core/README.md) chain link
+that reads through a Google Cloud build service; the store cores' link factories use it. Evaluated during execution, on
+every build, it decides from the service's credential mode, without reading a secret or calling Google Cloud, whether
+the link applies on this machine:
+
+| Credential mode | Guard |
+|---|---|
+| unset | fails the build: choose a credential mode explicitly, never a silent default |
+| `noCredentials()`, `applicationDefault()` | applies; a failure then fails the build |
+| `serviceAccount(file)`, `externalAccount(file)` | applies when the file exists; otherwise skipped |
+| `serviceAccount(json)`, `accessToken(…)`, `externalAccount(json)`, `workloadIdentity(…)` | applies when the reference is set and non-empty (a `Literal` always is); otherwise skipped, naming the missing variable or property |
+
 ## See Also
 
 - [clients-base](../clients-base) — The underlying service client infrastructure

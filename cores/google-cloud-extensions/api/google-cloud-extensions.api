@@ -32,6 +32,10 @@ public final class com/kelvsyc/gradle/google/cloud/GcpBuildServiceParamsExtensio
 	public static synthetic fun workloadIdentity$default (Lcom/kelvsyc/gradle/google/cloud/GcpBuildServiceParams;Ljava/lang/String;Lcom/kelvsyc/gradle/clients/CredentialReference;Ljava/lang/String;ILjava/lang/Object;)V
 }
 
+public final class com/kelvsyc/gradle/google/cloud/GcpCredentialGuards {
+	public static final fun gcpCredentialGuard (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Provider;
+}
+
 public final class com/kelvsyc/gradle/google/cloud/GcpCredentialSource : java/lang/Enum {
 	public static final field ACCESS_TOKEN Lcom/kelvsyc/gradle/google/cloud/GcpCredentialSource;
 	public static final field APPLICATION_DEFAULT Lcom/kelvsyc/gradle/google/cloud/GcpCredentialSource;

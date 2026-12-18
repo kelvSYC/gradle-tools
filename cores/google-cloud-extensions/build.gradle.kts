@@ -15,6 +15,7 @@ configure<DokkaExtension> {
 
 dependencies {
     api("com.kelvsyc.gradle:clients-base")
+    api("com.kelvsyc.gradle:credentials-core")
 
     api(libs.google.auth.library.credentials)
     api(libs.google.auth.library.oauth2.http)
