@@ -39,3 +39,9 @@ public abstract class com/kelvsyc/gradle/aws/kotlin/ssm/SsmClientBuildService : 
 	public synthetic fun createClient ()Ljava/lang/Object;
 }
 
+public final class com/kelvsyc/gradle/aws/kotlin/ssm/SsmLinks {
+	public static final fun ssmParameterLink (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;Ljava/lang/String;)Lcom/kelvsyc/gradle/credentials/CredentialLink;
+	public static final fun ssmParameterLink (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;Ljava/lang/String;Z)Lcom/kelvsyc/gradle/credentials/CredentialLink;
+	public static synthetic fun ssmParameterLink$default (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;Ljava/lang/String;ZILjava/lang/Object;)Lcom/kelvsyc/gradle/credentials/CredentialLink;
+}
+
