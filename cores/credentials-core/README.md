@@ -62,8 +62,10 @@ tasks.named<PublishTask>("publish") {
 
 `credentialChains.environment` offers lazy predicates for `onlyIf`:
 
-- `ci`: `CI` is set, non-empty and not `false` (in any case), or one of `TF_BUILD`, `GITHUB_ACTIONS`, `GITLAB_CI`,
-  `BUILDKITE`, `CIRCLECI`, `TRAVIS`, `JENKINS_URL`, `TEAMCITY_VERSION` or `BITBUCKET_BUILD_NUMBER` is set and non-empty.
+- `ci`: the `credentialChains.ci` Gradle property (`true` or `false`) when set, for a CI system that is not detected
+  or a machine that is wrongly detected as CI (any other value fails the build); otherwise gradle-extensions'
+  `ContinuousIntegrationProviders.detected`, which recognises the common CI platforms from their environment variables.
+  The store cores' guards use the same predicate.
 - `macOs`, `linux`, `windows`: from the `os.name` system property.
 
 Any `Provider<Boolean>` works, for example `credentialChains.environment.ci.map { !it }` for "not on CI".

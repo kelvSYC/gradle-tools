@@ -14,7 +14,8 @@ class OnePasswordGuardValueSourceSpec : FunSpec({
         tokenRef: CredentialReference? = null,
         env: Map<String, String> = mapOf("PATH" to "/usr/bin"),
         executables: Set<String> = setOf("/usr/bin/op"),
-    ): String? = guardReason(opCommand, tokenRef, env::get, { null }) { it.path in executables }
+        ci: Boolean = false,
+    ): String? = guardReason(opCommand, tokenRef, ci, Machine(env::get, { null }) { it.path in executables })
 
     test("op not on PATH is not applicable, even with a token") {
         reason(tokenRef = token, env = mapOf("PATH" to "/usr/bin", "OP_SERVICE_ACCOUNT_TOKEN" to "t"),
@@ -41,31 +42,35 @@ class OnePasswordGuardValueSourceSpec : FunSpec({
     }
 
     test("token set applies, even on CI") {
-        reason(tokenRef = token, env = mapOf("PATH" to "/usr/bin", "OP_SERVICE_ACCOUNT_TOKEN" to "t", "CI" to "true"))
+        reason(tokenRef = token, env = mapOf("PATH" to "/usr/bin", "OP_SERVICE_ACCOUNT_TOKEN" to "t"), ci = true)
             .shouldBeNull()
     }
 
     test("a token inherited from the environment applies on CI") {
-        reason(env = mapOf("PATH" to "/usr/bin", "OP_SERVICE_ACCOUNT_TOKEN" to "t", "CI" to "true")).shouldBeNull()
+        reason(env = mapOf("PATH" to "/usr/bin", "OP_SERVICE_ACCOUNT_TOKEN" to "t"), ci = true).shouldBeNull()
     }
 
     test("an empty inherited token is desktop mode") {
-        reason(env = mapOf("PATH" to "/usr/bin", "OP_SERVICE_ACCOUNT_TOKEN" to "", "CI" to "true")) shouldBe
+        reason(env = mapOf("PATH" to "/usr/bin", "OP_SERVICE_ACCOUNT_TOKEN" to ""), ci = true) shouldBe
             "desktop app mode on CI"
     }
 
     test("Connect configured applies on CI") {
-        reason(env = mapOf("PATH" to "/usr/bin", "OP_CONNECT_HOST" to "h", "OP_CONNECT_TOKEN" to "t", "CI" to "true"))
+        reason(env = mapOf("PATH" to "/usr/bin", "OP_CONNECT_HOST" to "h", "OP_CONNECT_TOKEN" to "t"), ci = true)
             .shouldBeNull()
     }
 
     test("only a Connect host is desktop mode") {
-        reason(env = mapOf("PATH" to "/usr/bin", "OP_CONNECT_HOST" to "h", "CI" to "true")) shouldBe
+        reason(env = mapOf("PATH" to "/usr/bin", "OP_CONNECT_HOST" to "h"), ci = true) shouldBe
             "desktop app mode on CI"
     }
 
     test("desktop mode on CI is not applicable") {
-        reason(env = mapOf("PATH" to "/usr/bin", "CI" to "true")) shouldBe "desktop app mode on CI"
+        reason(env = mapOf("PATH" to "/usr/bin"), ci = true) shouldBe "desktop app mode on CI"
+    }
+
+    test("CI is decided by the ci parameter, not the CI variable") {
+        reason(env = mapOf("PATH" to "/usr/bin", "CI" to "true")).shouldBeNull()
     }
 
     test("desktop mode off CI applies") {

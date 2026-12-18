@@ -23,17 +23,24 @@ class OnePasswordChainSpec : FunSpec({
         run(projectDir, ci = true).output shouldContain "token=from-file"
         File(projectDir, "op-calls.log").exists().shouldBeFalse()
     }
+
+    test("credentialChains.ci=true makes desktop mode skip off CI, without running op") {
+        val projectDir = writeChainBuild()
+
+        run(projectDir, ci = false, "-PcredentialChains.ci=true").output shouldContain "token=from-file"
+        File(projectDir, "op-calls.log").exists().shouldBeFalse()
+    }
 })
 
 private val ciVariables = setOf(
-    "CI", "TF_BUILD", "GITHUB_ACTIONS", "GITLAB_CI", "BUILDKITE", "CIRCLECI", "TRAVIS", "JENKINS_URL",
-    "TEAMCITY_VERSION", "BITBUCKET_BUILD_NUMBER", "OP_SERVICE_ACCOUNT_TOKEN", "OP_CONNECT_HOST", "OP_CONNECT_TOKEN",
+    "CI", "TF_BUILD", "GITHUB_ACTIONS", "GITLAB_CI", "BUILDKITE", "CIRCLECI", "TRAVIS", "JENKINS_URL", "BUILD_ID",
+    "TEAMCITY_VERSION", "BITBUCKET_BUILD_NUMBER", "CODEBUILD_BUILD_ID", "OP_SERVICE_ACCOUNT_TOKEN", "OP_CONNECT_HOST", "OP_CONNECT_TOKEN",
 )
 
-private fun run(projectDir: File, ci: Boolean): BuildResult = GradleRunner.create()
+private fun run(projectDir: File, ci: Boolean, vararg arguments: String): BuildResult = GradleRunner.create()
     .withProjectDir(projectDir)
     .withEnvironment(System.getenv().filterKeys { it !in ciVariables } + if (ci) mapOf("CI" to "true") else emptyMap())
-    .withArguments("show", "--configuration-cache", "--stacktrace")
+    .withArguments(listOf("show", "--configuration-cache", "--stacktrace") + arguments)
     .forwardOutput()
     .build()
 

@@ -1,7 +1,6 @@
 package com.kelvsyc.gradle.onepassword
 
 import com.kelvsyc.gradle.clients.CredentialReference
-import com.kelvsyc.gradle.credentials.isCi
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
@@ -18,7 +17,8 @@ private const val CONNECT_TOKEN = "OP_CONNECT_TOKEN"
  * a file, otherwise each `PATH` entry is searched); with a [Parameters.tokenRef], the variable or property it names
  * must be set and non-empty; otherwise a token inherited from the environment (`OP_SERVICE_ACCOUNT_TOKEN`, set and
  * non-empty) applies; otherwise a 1Password Connect environment (`OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`) applies;
- * otherwise `op` runs in desktop-app mode, which applies only when not on CI, since no one approves its prompt there.
+ * otherwise `op` runs in desktop-app mode, which applies only when not on CI ([Parameters.ci]), since no one approves its
+ * prompt there.
  *
  * ## Configuration cache and sensitive values
  *
@@ -35,29 +35,38 @@ abstract class OnePasswordGuardValueSource : ValueSource<String, OnePasswordGuar
 
         /** Where the service account token is read from; unset when no token is configured. */
         val tokenRef: Property<CredentialReference>
+
+        /** Whether the build runs on CI, from `credentialChains.environment.ci` (`credentials-core`). */
+        val ci: Property<Boolean>
     }
 
     override fun obtain(): String? = guardReason(
         parameters.opCommand.get(),
         parameters.tokenRef.orNull,
-        System::getenv,
-        System::getProperty,
-    ) { it.isFile && it.canExecute() }
+        parameters.ci.get(),
+        Machine(System::getenv, System::getProperty) { it.isFile && it.canExecute() },
+    )
 }
+
+/** What [guardReason] reads from the machine: environment variables, system properties and executable files. */
+internal class Machine(
+    val env: (String) -> String?,
+    val sysProp: (String) -> String?,
+    val executable: (File) -> Boolean,
+)
 
 /** The rule of [OnePasswordGuardValueSource], over an injectable environment. */
 internal fun guardReason(
     opCommand: String,
     tokenRef: CredentialReference?,
-    env: (String) -> String?,
-    sysProp: (String) -> String?,
-    executable: (File) -> Boolean,
+    ci: Boolean,
+    machine: Machine,
 ): String? = when {
-    !opFound(opCommand, env, executable) -> "op command '$opCommand' not found"
-    tokenRef != null -> tokenReason(tokenRef, env, sysProp)
-    !env(TOKEN_ENVIRONMENT_VARIABLE).isNullOrEmpty() -> null
-    !env(CONNECT_HOST).isNullOrEmpty() && !env(CONNECT_TOKEN).isNullOrEmpty() -> null
-    isCi(env) -> "desktop app mode on CI"
+    !opFound(opCommand, machine.env, machine.executable) -> "op command '$opCommand' not found"
+    tokenRef != null -> tokenReason(tokenRef, machine.env, machine.sysProp)
+    !machine.env(TOKEN_ENVIRONMENT_VARIABLE).isNullOrEmpty() -> null
+    !machine.env(CONNECT_HOST).isNullOrEmpty() && !machine.env(CONNECT_TOKEN).isNullOrEmpty() -> null
+    ci -> "desktop app mode on CI"
     else -> null
 }
 

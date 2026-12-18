@@ -24,6 +24,7 @@ public final class com/kelvsyc/gradle/ObjectFactoryObjectsKt {
 	public static final fun getAwsCodeBuild (Lorg/gradle/api/model/ObjectFactory;)Lcom/kelvsyc/gradle/providers/AwsCodeBuildProviders;
 	public static final fun getAzurePipelines (Lorg/gradle/api/model/ObjectFactory;)Lcom/kelvsyc/gradle/providers/AzurePipelinesProviders;
 	public static final fun getCircleCI (Lorg/gradle/api/model/ObjectFactory;)Lcom/kelvsyc/gradle/providers/CircleCIProviders;
+	public static final fun getContinuousIntegration (Lorg/gradle/api/model/ObjectFactory;)Lcom/kelvsyc/gradle/providers/ContinuousIntegrationProviders;
 	public static final fun getGithubActions (Lorg/gradle/api/model/ObjectFactory;)Lcom/kelvsyc/gradle/providers/GitHubActionsProviders;
 	public static final fun getGithubCodeBuildActions (Lorg/gradle/api/model/ObjectFactory;)Lcom/kelvsyc/gradle/providers/GitHubCodeBuildActionsProviders;
 	public static final fun getGitlabCI (Lorg/gradle/api/model/ObjectFactory;)Lcom/kelvsyc/gradle/providers/GitLabCIProviders;
@@ -60,6 +61,10 @@ public final class com/kelvsyc/gradle/internal/AzurePipelinesProvidersDelegate :
 
 public final class com/kelvsyc/gradle/internal/CircleCIProvidersDelegate : com/kelvsyc/gradle/internal/AbstractCachingDelegate {
 	public static final field INSTANCE Lcom/kelvsyc/gradle/internal/CircleCIProvidersDelegate;
+}
+
+public final class com/kelvsyc/gradle/internal/ContinuousIntegrationProvidersDelegate : com/kelvsyc/gradle/internal/AbstractCachingDelegate {
+	public static final field INSTANCE Lcom/kelvsyc/gradle/internal/ContinuousIntegrationProvidersDelegate;
 }
 
 public final class com/kelvsyc/gradle/internal/GitHubActionsProvidersDelegate : com/kelvsyc/gradle/internal/AbstractCachingDelegate {
@@ -315,6 +320,11 @@ public final class com/kelvsyc/gradle/providers/CollectionProviderExtensionsKt {
 	public static final fun mapElementsNotNull (Lorg/gradle/api/provider/Provider;Lkotlin/jvm/functions/Function1;)Lorg/gradle/api/provider/Provider;
 	public static final fun mapProviderOrElseEmpty (Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Provider;
 	public static final fun setProviderOrElseEmpty (Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Provider;
+}
+
+public class com/kelvsyc/gradle/providers/ContinuousIntegrationProviders {
+	public fun <init> (Lorg/gradle/api/provider/ProviderFactory;)V
+	public final fun getDetected ()Lorg/gradle/api/provider/Provider;
 }
 
 public final class com/kelvsyc/gradle/providers/FileProviderExtensionsKt {

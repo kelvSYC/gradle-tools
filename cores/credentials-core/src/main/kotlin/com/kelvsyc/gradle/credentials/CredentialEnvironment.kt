@@ -1,46 +1,28 @@
 package com.kelvsyc.gradle.credentials
 
+import com.kelvsyc.gradle.providers.ContinuousIntegrationProviders
+import org.gradle.api.GradleException
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 
-/** Environment variables whose presence (set and non-empty) marks a CI build, besides `CI` itself. */
-private val CI_MARKERS = listOf(
-    "TF_BUILD",
-    "GITHUB_ACTIONS",
-    "GITLAB_CI",
-    "BUILDKITE",
-    "CIRCLECI",
-    "TRAVIS",
-    "JENKINS_URL",
-    "TEAMCITY_VERSION",
-    "BITBUCKET_BUILD_NUMBER",
-)
-
-private const val CI = "CI"
-
-/**
- * Whether the environment [env] (variable name to value, `null` when unset) is a CI build: `CI` is set, non-empty and
- * not `false` (in any case), or one of `TF_BUILD`, `GITHUB_ACTIONS`, `GITLAB_CI`, `BUILDKITE`, `CIRCLECI`, `TRAVIS`,
- * `JENKINS_URL`, `TEAMCITY_VERSION` or `BITBUCKET_BUILD_NUMBER` is set and non-empty.
- *
- * This is the one definition of CI detection; [CredentialEnvironment.ci] and the store cores' guards use it.
- */
-fun isCi(env: (String) -> String?): Boolean {
-    val ci = env(CI)
-    return (!ci.isNullOrEmpty() && !ci.equals("false", ignoreCase = true)) ||
-        CI_MARKERS.any { !env(it).isNullOrEmpty() }
-}
+private const val CI_PROPERTY = "credentialChains.ci"
 
 /**
  * Lazy predicates about the environment the build runs in, for [CredentialLinkSpec.onlyIf]. Each is read during
  * execution, when a chain's value is read.
  */
 class CredentialEnvironment(providers: ProviderFactory) {
-    /** Whether the build runs on CI, by [isCi]. */
-    val ci: Provider<Boolean> = (CI_MARKERS + CI)
-        .map { name -> providers.environmentVariable(name).map { mapOf(name to it) }.orElse(emptyMap()) }
-        .reduce { a, b -> a.zip(b) { x, y -> x + y } }
-        .map { variables -> isCi(variables::get) }
+    /**
+     * Whether the build runs on CI: the `credentialChains.ci` Gradle property (`true` or `false`, in any case) when set, else
+     * [ContinuousIntegrationProviders.detected] from `gradle-extensions`. Any other value of the property fails the
+     * build when the value is read.
+     */
+    val ci: Provider<Boolean> = providers.gradleProperty(CI_PROPERTY)
+        .map { value ->
+            value.lowercase().toBooleanStrictOrNull()
+                ?: throw GradleException("Gradle property $CI_PROPERTY must be true or false, not '$value'")
+        }
+        .orElse(ContinuousIntegrationProviders(providers).detected)
 
     /** Whether the build runs on macOS. */
     val macOs: Provider<Boolean> = osNameStartsWith(providers, "Mac")

@@ -14,8 +14,8 @@ import kotlin.io.path.createTempDirectory
  */
 internal object IntegrationTestSupport {
     private val ciVariables = setOf(
-        "CI", "TF_BUILD", "GITHUB_ACTIONS", "GITLAB_CI", "BUILDKITE", "CIRCLECI", "TRAVIS", "JENKINS_URL",
-        "TEAMCITY_VERSION", "BITBUCKET_BUILD_NUMBER",
+        "CI", "TF_BUILD", "GITHUB_ACTIONS", "GITLAB_CI", "BUILDKITE", "CIRCLECI", "TRAVIS", "JENKINS_URL", "BUILD_ID",
+        "TEAMCITY_VERSION", "BITBUCKET_BUILD_NUMBER", "CODEBUILD_BUILD_ID",
     )
 
     private val hostClasspath: List<String>
@@ -42,11 +42,16 @@ internal object IntegrationTestSupport {
     fun environment(vararg extra: Pair<String, String>): Map<String, String> =
         System.getenv().filterKeys { it !in ciVariables } + extra
 
-    fun run(projectDir: File, environment: Map<String, String>, fails: Boolean = false): BuildResult {
+    fun run(
+        projectDir: File,
+        environment: Map<String, String>,
+        fails: Boolean = false,
+        arguments: List<String> = emptyList(),
+    ): BuildResult {
         val runner = GradleRunner.create()
             .withProjectDir(projectDir)
             .withEnvironment(environment)
-            .withArguments("print", "--configuration-cache", "--stacktrace")
+            .withArguments(listOf("print", "--configuration-cache", "--stacktrace") + arguments)
             .forwardOutput()
         return if (fails) runner.buildAndFail() else runner.build()
     }

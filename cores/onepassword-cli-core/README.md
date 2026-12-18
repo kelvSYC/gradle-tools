@@ -95,7 +95,8 @@ the chain moves on. The link does not apply, and the chain skips it without runn
 - `tokenRef` is set and the variable or property it names is unset or empty;
 - neither a token (`tokenRef`, or `OP_SERVICE_ACCOUNT_TOKEN` inherited from the environment) nor a 1Password Connect
   environment (`OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`) is configured, so `op` would run in desktop-app mode, and the
-  build runs on CI, where no one approves the app's prompt (see credentials-core's `ci` predicate).
+  build runs on CI, where no one approves the app's prompt (credentials-core's `ci` predicate, which the
+  `credentialChains.ci` Gradle property overrides).
 
 Once the link applies, every other `op` failure (authorization, an invalid token, an unreachable account) fails the
 build. The guard is evaluated during execution, on every build.

@@ -46,6 +46,22 @@ class ChainConfigurationCacheSpec : FunSpec({
         second shouldNotContain "VALUE=local"
     }
 
+    test("the credentialChains.ci Gradle property overrides CI detection") {
+        val dir = kotlinProject(
+            """
+            from("ci file", secret("ci.txt")) { onlyIf(credentialChains.environment.ci) }
+            from("file", secret("secret.txt"))
+            """
+        )
+        File(dir, "ci.txt").writeText("from-ci")
+        File(dir, "secret.txt").writeText("local")
+        val env = IntegrationTestSupport.environment()
+        IntegrationTestSupport.run(dir, env, arguments = listOf("-PcredentialChains.ci=true")).output shouldContain
+            "VALUE=from-ci"
+        IntegrationTestSupport.run(dir, env + ("CI" to "true"), arguments = listOf("-PcredentialChains.ci=false"))
+            .output shouldContain "VALUE=local"
+    }
+
     test("Groovy DSL") {
         val dir = IntegrationTestSupport.newProjectDir("credentials-groovy")
         File(dir, "settings.gradle").writeText("")

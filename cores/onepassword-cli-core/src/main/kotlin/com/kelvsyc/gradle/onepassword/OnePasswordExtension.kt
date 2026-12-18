@@ -1,6 +1,7 @@
 package com.kelvsyc.gradle.onepassword
 
 import com.kelvsyc.gradle.clients.CredentialReference
+import com.kelvsyc.gradle.credentials.CredentialEnvironment
 import com.kelvsyc.gradle.credentials.CredentialLink
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
@@ -98,8 +99,9 @@ abstract class OnePasswordExtension @Inject constructor(
      * moves on, and read through the same service and batch. It does not apply, and the chain skips it without
      * running `op`, when the `op` command is not found, when [tokenRef] names a variable or property that is unset or
      * empty, or when `op` would run in desktop-app mode (no token, configured or inherited as `OP_SERVICE_ACCOUNT_TOKEN`,
-     * and no 1Password Connect environment) on CI, where no
-     * one approves its prompt. See [OnePasswordGuardValueSource].
+     * and no 1Password Connect environment) on CI
+     * (`credentialChains.environment.ci`, which the `credentialChains.ci` Gradle property overrides), where no one
+     * approves its prompt. See [OnePasswordGuardValueSource].
      *
      * @param reference a field reference, `op://vault/item/[section/]field[?attribute=otp|type]`
      * @return the link
@@ -112,6 +114,7 @@ abstract class OnePasswordExtension @Inject constructor(
         val guard = providers.of(OnePasswordGuardValueSource::class.java) {
             parameters.opCommand.set(command)
             token?.let { parameters.tokenRef.set(it) }
+            parameters.ci.set(CredentialEnvironment(providers).ci)
         }
         return CredentialLink("1Password secret $reference", value, guard)
     }

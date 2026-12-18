@@ -1,17 +1,49 @@
 package com.kelvsyc.gradle.credentials
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.mockk.every
+import io.mockk.mockk
+import org.gradle.api.GradleException
+import org.gradle.api.provider.ProviderFactory
+import org.gradle.testfixtures.ProjectBuilder
 
 class CredentialEnvironmentSpec : FunSpec({
-    fun ci(vararg env: Pair<String, String>) = isCi(mapOf(*env)::get)
+    val project = ProjectBuilder.builder().build()
 
-    test("no variables is not CI") { ci() shouldBe false }
-    test("CI=true is CI") { ci("CI" to "true") shouldBe true }
-    test("CI=false is not CI") { ci("CI" to "false") shouldBe false }
-    test("CI=FALSE is not CI") { ci("CI" to "FALSE") shouldBe false }
-    test("empty CI is not CI") { ci("CI" to "") shouldBe false }
-    test("TF_BUILD is CI") { ci("TF_BUILD" to "True") shouldBe true }
-    test("GITHUB_ACTIONS is CI") { ci("GITHUB_ACTIONS" to "true") shouldBe true }
-    test("empty marker is not CI") { ci("JENKINS_URL" to "") shouldBe false }
+    fun environment(env: Map<String, String>, properties: Map<String, String> = emptyMap()): CredentialEnvironment {
+        val providers = mockk<ProviderFactory>()
+        every { providers.environmentVariable(any<String>()) } answers {
+            project.providers.provider { env[firstArg<String>()] }
+        }
+        every { providers.gradleProperty(any<String>()) } answers {
+            project.providers.provider { properties[firstArg<String>()] }
+        }
+        every { providers.systemProperty(any<String>()) } answers { project.providers.systemProperty(firstArg<String>()) }
+        return CredentialEnvironment(providers)
+    }
+
+    test("ci follows detection") {
+        environment(mapOf("CI" to "true")).ci.get() shouldBe true
+        environment(emptyMap()).ci.get() shouldBe false
+    }
+
+    test("credentialChains.ci=true overrides no detection") {
+        environment(emptyMap(), mapOf("credentialChains.ci" to "true")).ci.get() shouldBe true
+    }
+
+    test("credentialChains.ci=false overrides detection") {
+        environment(mapOf("GITHUB_ACTIONS" to "true"), mapOf("credentialChains.ci" to "false")).ci.get() shouldBe false
+    }
+
+    test("an invalid credentialChains.ci fails, naming the property and value") {
+        val e = shouldThrow<GradleException> {
+            environment(emptyMap(), mapOf("credentialChains.ci" to "yes")).ci.get()
+        }
+        e.message shouldContain "credentialChains.ci"
+        e.message shouldContain "'yes'"
+    }
 })
+

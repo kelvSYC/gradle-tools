@@ -23,5 +23,6 @@ gradlePlugin {
 
 dependencies {
     api("com.kelvsyc.gradle:clients-base")
+    implementation("com.kelvsyc.gradle:gradle-extensions")
     testImplementation(libs.mockk)
 }
