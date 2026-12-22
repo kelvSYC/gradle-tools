@@ -14,12 +14,16 @@ kotlin {
 val compatCores = listOf(
     "clients-base",
     "gradle-extensions",
+    "credentials-core",
     "aws-java-extensions",
     "aws-sts-java-base",
     "nexus-base",
     "aws-kotlin-extensions",
     "aws-sts-kotlin-base",
 )
+
+// Of those, the plugin cores, whose library is the `pluginMaven` publication rather than `maven`.
+val compatPluginCores = setOf("credentials-core")
 
 val compatRepo = layout.settingsDirectory.dir("../build/compat-repo")
 
@@ -43,7 +47,8 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     compatCores.forEach {
-        dependsOn(gradle.includedBuild(it).task(":publishMavenPublicationToCompatRepository"))
+        val publication = if (it in compatPluginCores) "PluginMaven" else "Maven"
+        dependsOn(gradle.includedBuild(it).task(":publish${publication}PublicationToCompatRepository"))
     }
     val repo = compatRepo
     val platforms = consumerPlatforms

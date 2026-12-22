@@ -1,6 +1,7 @@
 package com.kelvsyc.gradle.onepassword
 
 import com.kelvsyc.gradle.clients.CredentialReference
+import com.kelvsyc.gradle.credentials.GuardEnvironment
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -15,7 +16,9 @@ class OnePasswordGuardValueSourceSpec : FunSpec({
         env: Map<String, String> = mapOf("PATH" to "/usr/bin"),
         executables: Set<String> = setOf("/usr/bin/op"),
         ci: Boolean = false,
-    ): String? = guardReason(opCommand, tokenRef, ci, Machine(env::get, { null }) { it.path in executables })
+    ): String? = guardReason(opCommand, tokenRef, ci, GuardEnvironment(env::get, { null }) { false }) {
+        it.path in executables
+    }
 
     test("op not on PATH is not applicable, even with a token") {
         reason(tokenRef = token, env = mapOf("PATH" to "/usr/bin", "OP_SERVICE_ACCOUNT_TOKEN" to "t"),

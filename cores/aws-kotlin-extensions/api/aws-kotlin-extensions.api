@@ -25,6 +25,10 @@ public final class com/kelvsyc/gradle/aws/kotlin/AwsBuildServiceParamsExtensions
 	public static synthetic fun staticCredentials$default (Lcom/kelvsyc/gradle/aws/kotlin/AwsBuildServiceParams;Lcom/kelvsyc/gradle/clients/CredentialReference;Lcom/kelvsyc/gradle/clients/CredentialReference;ILjava/lang/Object;)V
 }
 
+public final class com/kelvsyc/gradle/aws/kotlin/AwsCredentialGuards {
+	public static final fun awsCredentialGuard (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Provider;
+}
+
 public final class com/kelvsyc/gradle/aws/kotlin/AwsCredentialSource : java/lang/Enum {
 	public static final field ANONYMOUS Lcom/kelvsyc/gradle/aws/kotlin/AwsCredentialSource;
 	public static final field DEFAULT_CHAIN Lcom/kelvsyc/gradle/aws/kotlin/AwsCredentialSource;

@@ -85,6 +85,14 @@ val secretNames: Provider<List<String>> = providers.of(ListSecretsValueSource::c
 
 A project with no secrets gives an empty list; a failed request fails the build naming the project.
 
+## In a Credential Chain
+
+`providers.secretManagerLink(service, projectId, secretId, versionId = "latest")` is a link for a credential chain of
+[credentials-core](../credentials-core/README.md). Its value is `SecretManagerValueSource`, so a secret or version that
+does not exist is not found and the chain moves on. It is skipped when the service's credentials are not set up on this
+machine, as decided by [`gcpCredentialGuard`](../google-cloud-extensions/README.md#credential-chain-guards). From
+Groovy, call `SecretManagerLinks.secretManagerLink(providers, service, projectId, secretId)`.
+
 ## WorkAction: `AddSecretVersionAction`
 
 Adds a new version to an existing secret. Only string (UTF-8) payloads are supported.

@@ -118,6 +118,29 @@ val secrets: Provider<Map<String, String>> = providers.of(SecretBatchValueSource
 A secret that does not exist is left out of the map, and nothing found gives an empty map. Any other per-secret
 error, or a binary secret, fails the build naming the secrets concerned.
 
+## In a Credential Chain
+
+`providers.secretsManagerLink(service, secretName)` is a link for a credential chain of
+[credentials-core](../credentials-core/README.md). Its value is `SecretsManagerValueSource`, so a secret that does not
+exist is not found and the chain moves on. It is skipped when the service's credentials are not set up on this machine,
+as decided by [`awsCredentialGuard`](../aws-java-extensions/README.md#credential-chain-guards):
+
+```kotlin
+val developer = gradle.sharedServices.registerIfAbsent("smDeveloper", SecretsManagerClientBuildService::class) {
+    parameters.profileCredentials("developer")
+}
+val ci = gradle.sharedServices.registerIfAbsent("smCi", SecretsManagerClientBuildService::class) {
+    parameters.staticCredentials()
+}
+
+val publishToken = credentialChains.register("publishToken") {
+    from(providers.secretsManagerLink(developer, "publish/token"))
+    from(providers.secretsManagerLink(ci, "publish/token"))
+}
+```
+
+From Groovy, call `SecretsManagerLinks.secretsManagerLink(providers, service, secretName)`.
+
 ## WorkActions
 
 ### `PutSecretValueAction`

@@ -119,6 +119,10 @@ public final class com/kelvsyc/gradle/hashicorp/vault/VaultBuildServiceParamsExt
 	public static synthetic fun tokenAuth$default (Lcom/kelvsyc/gradle/hashicorp/vault/VaultBuildServiceParams;Lcom/kelvsyc/gradle/clients/CredentialReference;ILjava/lang/Object;)V
 }
 
+public final class com/kelvsyc/gradle/hashicorp/vault/VaultCredentialGuards {
+	public static final fun vaultCredentialGuard (Lorg/gradle/api/provider/ProviderFactory;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/provider/Provider;
+}
+
 public final class com/kelvsyc/gradle/hashicorp/vault/VaultCredentialSource : java/lang/Enum {
 	public static final field APP_ROLE Lcom/kelvsyc/gradle/hashicorp/vault/VaultCredentialSource;
 	public static final field AWS_IAM Lcom/kelvsyc/gradle/hashicorp/vault/VaultCredentialSource;

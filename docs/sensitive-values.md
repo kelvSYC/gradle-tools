@@ -81,6 +81,10 @@ when its value is first read, never during configuration, and again on every bui
 configuration cache, so a cached build decides the chain again. Wire a chain's `value` or `reference` like any other
 secret provider.
 
+A store link's guard reads only whether the credentials its build service names are present (variables and properties
+set, files existing, an AWS profile defined), never their values; a bridged `Literal` from another chain is resolved
+when the service starts, which is the read the link needs anyway.
+
 ## For contributors
 
 - Every value source's KDoc carries the same "Configuration cache and sensitive values" paragraph, linking here.

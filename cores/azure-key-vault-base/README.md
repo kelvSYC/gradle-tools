@@ -65,6 +65,14 @@ exist (`ResourceNotFoundException`) is absent, so the provider has no value and 
 answers a soft-deleted secret the same way, so it is absent too. Every other failure (access denied, a disabled
 secret, throttling, authentication) fails the build with a `GradleException` naming the secret.
 
+## In a Credential Chain
+
+`providers.keyVaultSecretLink(service, secretName, version = null)` is a link for a credential chain of
+[credentials-core](../credentials-core/README.md). Its value is `KeyVaultSecretValueSource`, so a secret that does not
+exist is not found and the chain moves on. It is skipped when the service's credentials are not set up on this machine,
+as decided by [`azureCredentialGuard`](../azure-extensions/README.md#credential-chain-guards). From Groovy, call
+`KeyVaultLinks.keyVaultSecretLink(providers, service, secretName)`.
+
 ## WorkAction: `SetSecretAction`
 
 Stores a secret in Azure Key Vault. If the secret already exists, a new version is created.
